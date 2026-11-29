@@ -1,3 +1,4 @@
+using Deckbuilder.Text;
 using DG.Tweening;
 using Lean.Pool;
 using MyBox;
@@ -7,6 +8,7 @@ using UnityEngine;
 public class FloatingText : MonoBehaviour, IPoolable
 {
     [SerializeField] private TMP_Text _text;
+    [SerializeField] private AccentText _accentText;
     [SerializeField] private RectTransform _motionRoot;
 
     private Sequence _sequence;
@@ -16,6 +18,7 @@ public class FloatingText : MonoBehaviour, IPoolable
     private void Reset()
     {
         _text = GetComponentInChildren<TMP_Text>();
+        _accentText = GetComponentInChildren<AccentText>();
     }
 
     private void LateUpdate()
@@ -24,19 +27,19 @@ public class FloatingText : MonoBehaviour, IPoolable
             MoveToScreenPosition(CameraManager.Instance.MainCam.WorldToScreenPoint(_worldAnchor));
     }
 
-    public void PlayAtWorldPosition(Vector3 worldPosition, string message, FloatingTextConfig config, Color color, float stackOffset)
+    public void PlayAtWorldPosition(Vector3 worldPosition, string message, FloatingTextConfig config, Color color, float stackOffset, bool showIcons)
     {
         _worldAnchor = worldPosition;
         _followsWorldAnchor = true;
         MoveToScreenPosition(CameraManager.Instance.MainCam.WorldToScreenPoint(worldPosition));
-        Play(message, config, color, stackOffset);
+        Play(message, config, color, stackOffset, showIcons);
     }
 
-    public void PlayAtScreenPosition(Vector3 screenPosition, string message, FloatingTextConfig config)
+    public void PlayAtScreenPosition(Vector3 screenPosition, string message, FloatingTextConfig config, bool showIcons)
     {
         _followsWorldAnchor = false;
         MoveToScreenPosition(screenPosition);
-        Play(message, config, config.color, 0f);
+        Play(message, config, config.color, 0f, showIcons);
     }
 
     public void OnSpawn()
@@ -54,11 +57,11 @@ public class FloatingText : MonoBehaviour, IPoolable
         transform.position = new Vector3(screenPosition.x, screenPosition.y, 0f);
     }
 
-    private void Play(string message, FloatingTextConfig config, Color color, float stackOffset)
+    private void Play(string message, FloatingTextConfig config, Color color, float stackOffset, bool showIcons)
     {
         _sequence?.Kill();
 
-        _text.text = message;
+        _accentText.SetText(message, showIcons);
         _text.font = config.font;
         _text.fontSize = config.fontSize;
         _text.color = color.WithAlphaSetTo(config.enableFadeIn ? 0f : color.a);

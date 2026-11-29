@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Deckbuilder.Cards.Actions;
+using Deckbuilder.Text;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -28,7 +29,7 @@ namespace Deckbuilder.Cards
         [SerializeField, Required] private TMP_Text _titleLabel;
         [SerializeField, Required] private TMP_Text _costLabel;
         [SerializeField, Required] private Image _costIcon;
-        [SerializeField, Required] private TMP_Text _descriptionLabel;
+        [SerializeField, Required] private AccentText _descriptionText;
         [SerializeField, Required] private TMP_Text _hotkeyLabel;
         [SerializeField, Required] private Image _illustration;
         [SerializeField, Required] private GameObject _playableHighlight;
@@ -66,7 +67,7 @@ namespace Deckbuilder.Cards
             _titleLabel.text = BuildTitle();
             _costLabel.text = HighlightIfChanged(FormatValue(Instance.Cost), FormatValue(Config.GetCost(false)));
             _costIcon.color = Instance.CostResource.Color;
-            _descriptionLabel.text = BuildDescription();
+            _descriptionText.SetText(BuildDescription(), true);
             _illustration.sprite = Config.Illustration;
             _illustration.enabled = Config.Illustration != null;
             SetHotkey(string.Empty);

@@ -16,6 +16,7 @@ public class EntityHUDModule : EntityModule
         public string Message;
         public FloatingTextType Type;
         public Color? Color;
+        public bool ShowIcons;
     }
 
     private EntityHealthModule _healthModule;
@@ -160,9 +161,9 @@ public class EntityHUDModule : EntityModule
             QueueFloatingText($"+{delta:N0}", FloatingTextType.Heal, null);
     }
 
-    private void QueueFloatingText(string message, FloatingTextType type, Color? color)
+    private void QueueFloatingText(string message, FloatingTextType type, Color? color, bool showIcons = true)
     {
-        _pendingFloatingTexts.Enqueue(new PendingFloatingText { Message = message, Type = type, Color = color });
+        _pendingFloatingTexts.Enqueue(new PendingFloatingText { Message = message, Type = type, Color = color, ShowIcons = showIcons });
     }
 
     private void SpawnFloatingText(PendingFloatingText text)
@@ -175,7 +176,7 @@ public class EntityHUDModule : EntityModule
             _floatingTextSlotReleaseTimes.Add(0f);
         }
 
-        float lifetime = FloatingTextManager.Instance.SpawnWorldText(_hudAnchor.position, text.Message, text.Type, text.Color, slot * _floatingTextSpacing);
+        float lifetime = FloatingTextManager.Instance.SpawnWorldText(_hudAnchor.position, text.Message, text.Type, text.Color, slot * _floatingTextSpacing, text.ShowIcons);
         _floatingTextSlotReleaseTimes[slot] = Time.time + lifetime;
     }
 }

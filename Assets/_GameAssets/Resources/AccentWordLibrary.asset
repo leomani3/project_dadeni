@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50a9aa8354bf6ff4d922f3c81dd59747, type: 3}
+  m_Name: AccentWordLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.AccentWordLibrary
+  m_defaultColor: {r: 0.94, g: 0.78, b: 0.32, a: 1}
+  m_iconScale: 1.15
+  m_iconVerticalOffset: -0.2
+  m_iconSpacing: 0.15
+  m_iconSpriteAsset: {fileID: 11400000, guid: 7e4f5be0167c54e439d973076d0aa767, type: 2}
+  m_words:
+  - spellings:
+    - Vulnerable
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 21300000, guid: bd9ddce5fb87895438c15710e1b95158, type: 3}
+  - spellings:
+    - Weak
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 21300000, guid: 41a668744449bb446a4f75486993e9c1, type: 3}
+  - spellings:
+    - Frail
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6cc4480a2b50dc046ad7dff06810e8a4, type: 3}
+  - spellings:
+    - Poison
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 21300000, guid: f6a53643dca46274e9544d6e57aae8a1, type: 3}
+  - spellings:
+    - Strength
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 21300000, guid: 5686a8f73fcde9f4fa549f4a794b86f2, type: 3}
+  - spellings:
+    - Dexterity
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 21300000, guid: b8936c16b6cbbe3478dc1dab849ca550, type: 3}
+  - spellings:
+    - Block
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 21300000, guid: e13766df0c809a345b869f35489397bf, type: 3}
+  - spellings:
+    - Exhaust
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 0}
+  - spellings:
+    - Action Points
+    - Action Point
+    - AP
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
+    icon: {fileID: 0}
+  - spellings:
+    - Movement Points
+    - Movement Point
+    - MP
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 11400000, guid: 66b504c4c963d224b8eaf9e90877dd56, type: 2}
+    icon: {fileID: 0}
+  - spellings:
+    - Arrows
+    - Arrow
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 11400000, guid: 77a6b93b78cdf9a4297c6d52a56c3ec0, type: 2}
+    icon: {fileID: 0}

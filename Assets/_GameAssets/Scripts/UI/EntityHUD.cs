@@ -36,7 +36,6 @@ public class EntityHUD : MonoBehaviour
     private void Awake()
     {
         _healthBarFillColor = _healthBarFill.color;
-        _blockIcon.color = GameConfig.Instance.uiSettings.shieldColor;
         _canvasGroup.alpha = 0f;
         _fadeTween = _canvasGroup.DOFade(1f, _fadeInDuration);
     }
