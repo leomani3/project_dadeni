@@ -1,0 +1,6 @@
+OVDF v1.1
+Deckbuilder.Cards.Actions.EntityCardAction, Assembly-CSharp
+
+# m_targetTeams
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesTargetTeams"

@@ -58,6 +58,7 @@ public class GameConfig : ScriptableObject
     public class UISettings
     {
         public Color shieldColor = new Color(0.24f, 0.56f, 1f, 1f);
+        public Color tooltipValueColor = new Color(0.53f, 0.81f, 0.92f, 1f);
 
         [Space(10)]
         public bool bounceOnClick = true;

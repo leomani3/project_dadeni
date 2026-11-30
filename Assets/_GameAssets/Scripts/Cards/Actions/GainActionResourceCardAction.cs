@@ -17,6 +17,11 @@ namespace Deckbuilder.Cards.Actions
         protected override string SelfDescriptionFormat => "You gain {0} {1}";
         public override object[] DescriptionValues => new object[] { m_amount, m_resource.DisplayName };
 
+        protected override string GetGroupDescriptionFormat(string _group)
+        {
+            return $"Give {{0}} {{1}} to {_group}";
+        }
+
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
         {
             _unit.GainResource(m_resource, m_amount);

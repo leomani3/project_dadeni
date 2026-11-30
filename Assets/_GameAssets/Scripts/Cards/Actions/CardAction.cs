@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 namespace Deckbuilder.Cards.Actions
 {
@@ -22,7 +21,7 @@ namespace Deckbuilder.Cards.Actions
         public abstract object[] DescriptionValues { get; }
         public virtual bool TargetsCaster => false;
 
-        public virtual CardAmountPreview? PreviewFirstDescriptionValue(Entity _caster, IReadOnlyList<Entity> _entitiesInEffectZone)
+        public virtual CardAmountPreview? PreviewFirstDescriptionValue(CardTargets _targets)
         {
             return null;
         }
@@ -37,7 +36,7 @@ namespace Deckbuilder.Cards.Actions
         {
         }
 
-        public virtual bool Affects(Entity _entity)
+        public virtual bool Affects(Entity _entity, CardTargets _targets)
         {
             return false;
         }

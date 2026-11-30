@@ -93,6 +93,7 @@ MonoBehaviour:
   m_placementCellStyle: {fileID: 11400000, guid: dc0129db17134b52baaed9dbbb960c7c, type: 2}
   m_placementHoverStyle: {fileID: 11400000, guid: 76bac998e77f477d9a200f1e03a09d02, type: 2}
   m_enemySpawnCellStyle: {fileID: 11400000, guid: b2b5701742ce4b8db6c25718ef4495f8, type: 2}
+  m_hoveredCellStyle: {fileID: 11400000, guid: 7b738b12b1ce458f88732148504f75d0, type: 2}
   m_combatStartDelay: 0.75
   m_turnTransitionDelay: 0.35
   m_enemyTurnDuration: 0.5

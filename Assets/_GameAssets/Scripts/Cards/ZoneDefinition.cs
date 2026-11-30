@@ -7,7 +7,9 @@ namespace Deckbuilder.Cards
     [Serializable]
     public class ZoneDefinition
     {
-        [SerializeField] private GridShape m_shape;
+        public static readonly ZoneDefinition Self = new();
+
+        [SerializeField] private GridShape m_shape = GridShape.Single;
         [SerializeField] private Vector2Int m_range = new(0, 1);
 
         public GridShape Shape => m_shape;

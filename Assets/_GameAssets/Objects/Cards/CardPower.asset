@@ -10,12 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 632f287d3ec204d9b588067fb73a6eed, type: 3}
-  m_Name: CardNock
+  m_Name: CardPower
   m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Cards.CardConfig
-  m_id: card.nock
-  m_title: Nock
-  m_type: 1
-  m_illustration: {fileID: 21300000, guid: cb73d8988f813fa46afca32d589f2d8e, type: 3}
+  m_id: card.power
+  m_title: Power
+  m_type: 2
+  m_powerTrigger: 0
+  m_illustration: {fileID: 21300000, guid: 68d2feeb5b8c12b44b2016c6ef820d10, type: 3}
   m_castStyle: 2
   m_cost: 1
   m_costResource: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
@@ -25,10 +26,10 @@ MonoBehaviour:
     m_range: {x: 0, y: 1}
   m_requiresLineOfSight: 0
   m_effectZone:
-    m_shape: 0
-    m_range: {x: 0, y: 1}
+    m_shape: 2
+    m_range: {x: 0, y: 99}
   m_actions:
-  - rid: 3017391481407144346
+  - rid: 3017391549857661047
   m_costUpgraded: 1
   m_costResourceUpgraded: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
   m_exhaustsUpgraded: 0
@@ -37,20 +38,13 @@ MonoBehaviour:
     m_range: {x: 0, y: 1}
   m_requiresLineOfSightUpgraded: 0
   m_effectZoneUpgraded:
-    m_shape: 0
-    m_range: {x: 0, y: 1}
+    m_shape: 2
+    m_range: {x: 0, y: 99}
   m_actionsUpgraded:
   - rid: 3017391481407144347
   references:
     version: 2
     RefIds:
-    - rid: 3017391481407144346
-      type: {class: GainActionResourceCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
-      data:
-        m_targets: 0
-        m_targetTeams: 1
-        m_resource: {fileID: 11400000, guid: 77a6b93b78cdf9a4297c6d52a56c3ec0, type: 2}
-        m_amount: 2
     - rid: 3017391481407144347
       type: {class: GainActionResourceCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
@@ -58,3 +52,9 @@ MonoBehaviour:
         m_targetTeams: 1
         m_resource: {fileID: 11400000, guid: 77a6b93b78cdf9a4297c6d52a56c3ec0, type: 2}
         m_amount: 3
+    - rid: 3017391549857661047
+      type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 0
+        m_targetTeams: 3
+        m_damage: 5

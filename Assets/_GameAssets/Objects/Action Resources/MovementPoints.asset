@@ -15,10 +15,11 @@ MonoBehaviour:
   m_id: resource.mp
   m_displayName: Movement Points
   m_shortName: MP
+  m_description: 'Spent to move.
+
+    Refilled at the start of your turn.'
   m_color: {r: 0.62, g: 0.9, b: 0.55, a: 1}
-  m_maxSource: 0
   m_maxStat: 15
-  m_fixedMax: 0
   m_startsCombatFull: 1
   m_refillsOnTurnStart: 1
   m_gainOnTurnEnd: 0

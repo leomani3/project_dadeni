@@ -28,6 +28,7 @@ namespace Deckbuilder.Combat
         [SerializeField, Required] private CellHighlightStyle m_placementCellStyle;
         [SerializeField, Required] private CellHighlightStyle m_placementHoverStyle;
         [SerializeField, Required] private CellHighlightStyle m_enemySpawnCellStyle;
+        [SerializeField, Required] private CellHighlightStyle m_hoveredCellStyle;
         [SerializeField, Min(0f)] private float m_combatStartDelay = 0.75f;
         [SerializeField, Min(0f)] private float m_turnTransitionDelay = 0.35f;
         [SerializeField, Min(0f)] private float m_enemyTurnDuration = 0.5f;
@@ -35,6 +36,7 @@ namespace Deckbuilder.Combat
 
         public ArenaGrid Grid => m_grid;
         public CombatDeck Deck => m_deck;
+        public CombatPowers Powers { get; private set; }
         public CombatDeckView DeckView => m_combatCanvas.DeckView;
         public IReadOnlyList<Entity> Enemies => m_enemies;
         public bool IsCombatRunning { get; private set; }
@@ -47,14 +49,17 @@ namespace Deckbuilder.Combat
         private readonly List<Entity> m_enemiesTakingTurn = new();
         private readonly List<GridCell> m_placementCells = new();
         private readonly List<GridCell> m_hoveredCells = new();
+        private readonly List<GridCell> m_hoveredPlacementCells = new();
         private TurnCursor m_turnCursor;
         private Entity m_player;
+        private EntityHoverModule m_hoveredEnemy;
         private CombatCanvas m_combatCanvas;
         private Coroutine m_enemyTurnsRoutine;
         private Coroutine m_combatStartRoutine;
         private CellHighlightSource m_placementCellsHighlight;
         private CellHighlightSource m_placementHoverHighlight;
         private CellHighlightSource m_enemySpawnCellsHighlight;
+        private CellHighlightSource m_hoveredCellHighlight;
         private EntityActionResourceModule m_playerResources;
 
         private void Reset()
@@ -83,10 +88,12 @@ namespace Deckbuilder.Combat
         private void StartCombat(Entity _player, IReadOnlyList<Entity> _enemyPrefabs)
         {
             IsCombatRunning = true;
+            Powers = new CombatPowers(this);
 
             EntityManager.Instance.onEntityUnregistered += Forget;
 
             m_grid.BuildIfNeeded();
+            m_hoveredCellHighlight = m_grid.CreateHighlightSource(m_hoveredCellStyle);
             m_turnCursor = Instantiate(m_turnCursorPrefab);
             m_turnCursor.SetCellSize(m_grid.CellSize);
 
@@ -128,9 +135,12 @@ namespace Deckbuilder.Combat
             }
 
             ReleasePlacementHighlights();
+            m_hoveredCellHighlight.Release();
+            SetHoveredEnemy(null);
             UnbindPersistentListeners();
 
             m_deck.EndCombat();
+            Powers.Clear();
 
             onCombatEnded?.Invoke();
 
@@ -222,18 +232,75 @@ namespace Deckbuilder.Combat
 
         private void Update()
         {
-            if (Phase != CombatPhase.Placement)
+            if (!IsCombatRunning)
                 return;
 
-            GridCell _hoveredCell = m_grid.GetCellUnderCursor(m_cellLayerMask);
-            bool _canPlaceOnHoveredCell = _hoveredCell != null && !_hoveredCell.IsOccupied && m_placementCells.Contains(_hoveredCell);
+            Powers.ResolvePendingActivations();
 
+            GridCell _hoveredCell = m_grid.GetCellUnderCursor(m_cellLayerMask);
+
+            ShowHoveredCell(_hoveredCell);
+            SetHoveredEnemy(GetHoveredEnemy(_hoveredCell));
+
+            if (Phase == CombatPhase.Placement)
+                UpdatePlacement(_hoveredCell);
+        }
+
+        private void ShowHoveredCell(GridCell _hoveredCell)
+        {
             m_hoveredCells.Clear();
 
-            if (_canPlaceOnHoveredCell)
+            if (_hoveredCell != null)
                 m_hoveredCells.Add(_hoveredCell);
 
-            m_placementHoverHighlight.Set(m_hoveredCells);
+            m_hoveredCellHighlight.Set(m_hoveredCells);
+        }
+
+        private EntityHoverModule GetHoveredEnemy(GridCell _hoveredCell)
+        {
+            if (TryGetHoverableEnemy(m_grid.GetEntityUnderCursor(), out EntityHoverModule _enemy))
+                return _enemy;
+
+            if (_hoveredCell != null && TryGetHoverableEnemy(_hoveredCell.Occupant, out _enemy))
+                return _enemy;
+
+            return null;
+        }
+
+        private static bool TryGetHoverableEnemy(Entity _entity, out EntityHoverModule _enemy)
+        {
+            _enemy = null;
+
+            return _entity != null
+                && _entity.TryGetModule(out EntityTeamModule _team)
+                && _team.Team == Team.Enemy
+                && _entity.TryGetModule(out _enemy);
+        }
+
+        private void SetHoveredEnemy(EntityHoverModule _enemy)
+        {
+            if (m_hoveredEnemy == _enemy)
+                return;
+
+            if (m_hoveredEnemy != null)
+                m_hoveredEnemy.SetHovered(false);
+
+            m_hoveredEnemy = _enemy;
+
+            if (m_hoveredEnemy != null)
+                m_hoveredEnemy.SetHovered(true);
+        }
+
+        private void UpdatePlacement(GridCell _hoveredCell)
+        {
+            bool _canPlaceOnHoveredCell = _hoveredCell != null && !_hoveredCell.IsOccupied && m_placementCells.Contains(_hoveredCell);
+
+            m_hoveredPlacementCells.Clear();
+
+            if (_canPlaceOnHoveredCell)
+                m_hoveredPlacementCells.Add(_hoveredCell);
+
+            m_placementHoverHighlight.Set(m_hoveredPlacementCells);
 
             if (_canPlaceOnHoveredCell && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
                 MovePlacementTo(_hoveredCell);
@@ -284,12 +351,15 @@ namespace Deckbuilder.Combat
             m_deck.DrawTurnHand();
             m_combatCanvas.DeckView.SetInteractable(true);
             m_player.OnTurnStart();
+            TriggerPowersOwnedBy(m_player, PowerTrigger.OwnerTurnStart);
             m_combatCanvas.SetEndTurnButtonInteractable(true);
         }
 
         private IEnumerator PlayEnemyTurns()
         {
-            m_player.OnTurnEnd();
+            Entity _player = m_player;
+            TriggerPowersOwnedBy(_player, PowerTrigger.OwnerTurnEnd);
+            _player.OnTurnEnd();
             m_deck.DiscardHand();
 
             m_combatCanvas.ShowTurnBanner(CombatPhase.EnemyTurn);
@@ -316,11 +386,19 @@ namespace Deckbuilder.Combat
             SetActiveEntity(_enemy);
             FaceTowardsPlayer(_enemy);
             _enemy.OnTurnStart();
+            TriggerPowersOwnedBy(_enemy, PowerTrigger.OwnerTurnStart);
 
             if (m_enemies.Contains(_enemy))
                 yield return new WaitForSeconds(m_enemyTurnDuration);
 
+            TriggerPowersOwnedBy(_enemy, PowerTrigger.OwnerTurnEnd);
             _enemy.OnTurnEnd();
+        }
+
+        private void TriggerPowersOwnedBy(Entity _owner, PowerTrigger _trigger)
+        {
+            Powers.QueueTriggerOwnedBy(_owner, _trigger);
+            Powers.ResolvePendingActivations();
         }
 
         private void SetPhase(CombatPhase _phase)
@@ -452,6 +530,11 @@ namespace Deckbuilder.Combat
 
             if (m_player == _entity)
                 m_player = null;
+
+            Powers.RemoveAllOwnedBy(_entity);
+
+            if (_entity.TryGetModule(out EntityHealthModule _health) && _health.IsDead)
+                Powers.QueueTrigger(PowerTrigger.UnitDeath);
         }
     }
 }

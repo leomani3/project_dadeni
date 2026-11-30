@@ -293,6 +293,7 @@ GameObject:
   - component: {fileID: 2892532244056472109}
   - component: {fileID: 8926669493276231806}
   - component: {fileID: 2578090608954497647}
+  - component: {fileID: 3719317079687027221}
   m_Layer: 5
   m_Name: Card
   m_TagString: Untagged
@@ -380,11 +381,14 @@ MonoBehaviour:
   _costLabel: {fileID: 3805524561834017254}
   _costIcon: {fileID: 2892532244984055006}
   _descriptionText: {fileID: 72261253178706236}
+  _tooltip: {fileID: 3719317079687027221}
   _hotkeyLabel: {fileID: 6057499125177899303}
   _illustration: {fileID: 2892532244896358359}
   _playableHighlight: {fileID: 4165100663361931980}
   _upgradeHighlightColor: {r: 0.36, g: 0.9, b: 0.36, a: 1}
   _unaffordableCostColor: {r: 1, g: 0.28, b: 0.22, a: 1}
+  _increasedAmountColor: {r: 0.36, g: 0.9, b: 0.36, a: 1}
+  _decreasedAmountColor: {r: 1, g: 0.28, b: 0.22, a: 1}
   _flipPortionOfFlight: 0.3
   _shrinkPortionOfFlight: 0.35
 --- !u!225 &2578090608954497647
@@ -399,6 +403,20 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &3719317079687027221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2892532244056472104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74f253f18cc37e44fb59587f11b356a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.UI.CardTooltip
+  m_descriptionText: {fileID: 72261253178706236}
+  m_bounds: {fileID: 5182015457498957586}
 --- !u!1 &2892532244896358357
 GameObject:
   m_ObjectHideFlags: 0

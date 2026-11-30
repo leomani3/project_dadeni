@@ -73,11 +73,11 @@ public class CombatDeckView : MonoBehaviour
     private readonly List<Card> _flyingViews = new List<Card>();
     private readonly List<Card> _orderedHandViews = new List<Card>();
 
-    private readonly List<Entity> _selectedCardTargets = new List<Entity>();
-
+    private CardTargets _selectedCardTargets;
     private CombatDeck _deck;
     private Entity _caster;
     private Card _hoveredView;
+    private Card _tooltipView;
     private Card _draggedView;
     private Vector2 _pressScreenPosition;
     private bool _isDragButtonHeld;
@@ -138,7 +138,7 @@ public class CombatDeckView : MonoBehaviour
         _draggedView = null;
         _selectedCard = null;
         _caster = null;
-        _selectedCardTargets.Clear();
+        _selectedCardTargets = null;
         _isInteractable = false;
         _targetingArrow.Hide();
     }
@@ -180,10 +180,9 @@ public class CombatDeckView : MonoBehaviour
         _arrowLockedWorldPoint = _worldPoint;
     }
 
-    public void SetSelectedCardTargetsThisFrame(IReadOnlyList<Entity> _targets)
+    public void SetSelectedCardTargetsThisFrame(CardTargets _targets)
     {
-        _selectedCardTargets.Clear();
-        _selectedCardTargets.AddRange(_targets);
+        _selectedCardTargets = _targets;
     }
 
     private void OnDestroy()
@@ -225,17 +224,34 @@ public class CombatDeckView : MonoBehaviour
         _pendingSourcePiles.Clear();
         UpdateTargetingArrow();
         RefreshHandAmounts();
+        UpdateCardTooltips();
+    }
+
+    private void UpdateCardTooltips()
+    {
+        if (_tooltipView == _hoveredView)
+            return;
+
+        if (_tooltipView != null)
+            _tooltipView.Tooltip.HideTooltips();
+
+        _tooltipView = _hoveredView;
+
+        if (_tooltipView != null)
+            _tooltipView.Tooltip.ShowTooltips();
     }
 
     private void RefreshHandAmounts()
     {
         if (_caster != null)
         {
+            CardTargets _noTargets = CardTargets.None(_caster);
+
             foreach (KeyValuePair<CardInstance, Card> _pair in _handViews)
-                _pair.Value.RefreshAmounts(_caster, _pair.Key == _selectedCard ? _selectedCardTargets : (IReadOnlyList<Entity>)Array.Empty<Entity>());
+                _pair.Value.RefreshAmounts(_pair.Key == _selectedCard && _selectedCardTargets != null ? _selectedCardTargets : _noTargets);
         }
 
-        _selectedCardTargets.Clear();
+        _selectedCardTargets = null;
     }
 
     private void UpdateHotkeys()

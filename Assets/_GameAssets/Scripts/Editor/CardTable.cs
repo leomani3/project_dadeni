@@ -38,6 +38,7 @@ namespace Deckbuilder.EditorTools
             public string id;
             public string title;
             public CardType type;
+            public PowerTrigger? powerTrigger;
             public CastStyle castStyle;
             public Variant baseVariant = new Variant();
             public Variant upgradedVariant = new Variant();
@@ -160,6 +161,7 @@ namespace Deckbuilder.EditorTools
                 id = IdOf(_card),
                 title = _card.Title,
                 type = _card.Type,
+                powerTrigger = _card.Type == CardType.Power ? _card.PowerTrigger : (PowerTrigger?)null,
                 castStyle = _card.CastStyle,
                 baseVariant = VariantFromAsset(_card, false),
                 upgradedVariant = VariantFromAsset(_card, true)
@@ -192,19 +194,28 @@ namespace Deckbuilder.EditorTools
             SetField(_card, "m_type", _entry.type);
             SetField(_card, "m_castStyle", _entry.castStyle);
 
-            ApplyVariant(_card, _entry.baseVariant, false);
-            ApplyVariant(_card, _entry.upgradedVariant, true);
+            if (_entry.powerTrigger.HasValue)
+                SetField(_card, "m_powerTrigger", _entry.powerTrigger.Value);
+
+            bool _isPower = _entry.type == CardType.Power;
+            ApplyVariant(_card, _entry.baseVariant, false, _isPower);
+            ApplyVariant(_card, _entry.upgradedVariant, true, _isPower);
         }
 
-        private static void ApplyVariant(CardConfig _card, Variant _variant, bool _upgraded)
+        private static void ApplyVariant(CardConfig _card, Variant _variant, bool _upgraded, bool _isPower)
         {
             string _suffix = _upgraded ? "Upgraded" : string.Empty;
 
             SetField(_card, "m_cost" + _suffix, _variant.cost);
             SetField(_card, "m_costResource" + _suffix, _variant.costResource);
-            SetField(_card, "m_exhausts" + _suffix, _variant.exhausts);
-            SetField(_card, "m_requiresLineOfSight" + _suffix, _variant.requiresLineOfSight);
-            SetField(_card, "m_targetZone" + _suffix, _variant.targetZone);
+
+            if (!_isPower)
+            {
+                SetField(_card, "m_exhausts" + _suffix, _variant.exhausts);
+                SetField(_card, "m_requiresLineOfSight" + _suffix, _variant.requiresLineOfSight);
+                SetField(_card, "m_targetZone" + _suffix, _variant.targetZone);
+            }
+
             SetField(_card, "m_effectZone" + _suffix, _variant.effectZone);
             SetField(_card, "m_actions" + _suffix, _variant.actions);
         }
@@ -230,21 +241,31 @@ namespace Deckbuilder.EditorTools
             _builder.Append("card ").AppendLine(_entry.id);
             _builder.Append("  title  ").AppendLine(_entry.title ?? string.Empty);
             _builder.Append("  type   ").AppendLine(_entry.type.ToString());
+
+            if (_entry.powerTrigger.HasValue)
+                _builder.Append("  trigger ").AppendLine(_entry.powerTrigger.Value.ToString());
+
             _builder.Append("  cast   ").AppendLine(_entry.castStyle.ToString());
 
-            RenderVariant(_builder, "base", _entry.baseVariant);
-            RenderVariant(_builder, "upgraded", _entry.upgradedVariant);
+            bool _isPower = _entry.type == CardType.Power;
+            RenderVariant(_builder, "base", _entry.baseVariant, _isPower);
+            RenderVariant(_builder, "upgraded", _entry.upgradedVariant, _isPower);
 
             return _builder.ToString();
         }
 
-        private static void RenderVariant(StringBuilder _builder, string _label, Variant _variant)
+        private static void RenderVariant(StringBuilder _builder, string _label, Variant _variant, bool _isPower)
         {
             _builder.Append("  ").AppendLine(_label);
             _builder.Append("    cost     ").Append(_variant.cost.ToString(Invariant)).Append(' ').AppendLine(FormatValue(_variant.costResource));
-            _builder.Append("    exhausts ").AppendLine(_variant.exhausts ? "yes" : "no");
-            _builder.Append("    los      ").AppendLine(_variant.requiresLineOfSight ? "yes" : "no");
-            _builder.Append("    target   ").AppendLine(RenderObject(_variant.targetZone));
+
+            if (!_isPower)
+            {
+                _builder.Append("    exhausts ").AppendLine(_variant.exhausts ? "yes" : "no");
+                _builder.Append("    los      ").AppendLine(_variant.requiresLineOfSight ? "yes" : "no");
+                _builder.Append("    target   ").AppendLine(RenderObject(_variant.targetZone));
+            }
+
             _builder.Append("    effect   ").AppendLine(RenderObject(_variant.effectZone));
 
             if (_variant.actions == null || _variant.actions.Count == 0)
@@ -338,6 +359,14 @@ namespace Deckbuilder.EditorTools
                     continue;
                 }
 
+                if (_keyword == "trigger")
+                {
+                    if (ParseValue(_rest, typeof(PowerTrigger), _where, _errors) is PowerTrigger _powerTrigger)
+                        _entry.powerTrigger = _powerTrigger;
+
+                    continue;
+                }
+
                 if (_keyword == "cast")
                 {
                     if (ParseValue(_rest, typeof(CastStyle), _where, _errors) is CastStyle _castStyle)
@@ -396,6 +425,24 @@ namespace Deckbuilder.EditorTools
                     default:
                         _errors.Add($"{_context}: unknown key '{_keyword}'.");
                         break;
+                }
+            }
+
+            foreach (Entry _parsedEntry in _entries)
+            {
+                if (_parsedEntry.type == CardType.Power && !_parsedEntry.powerTrigger.HasValue)
+                    _errors.Add($"{_parsedEntry.id}: a Power card needs a 'trigger' line. Valid: {string.Join(", ", Enum.GetNames(typeof(PowerTrigger)))}.");
+
+                if (_parsedEntry.type != CardType.Power && _parsedEntry.powerTrigger.HasValue)
+                    _errors.Add($"{_parsedEntry.id}: only a Power card can have a 'trigger' line.");
+
+                foreach (Variant _parsedVariant in new[] { _parsedEntry.baseVariant, _parsedEntry.upgradedVariant })
+                {
+                    if (_parsedEntry.type != CardType.Power && _parsedVariant.targetZone == null)
+                        _errors.Add($"{_parsedEntry.id}: base and upgraded both need a 'target' line.");
+
+                    if (_parsedEntry.type == CardType.Power && (_parsedVariant.targetZone != null || _parsedVariant.exhausts || _parsedVariant.requiresLineOfSight))
+                        _errors.Add($"{_parsedEntry.id}: a Power card always targets its caster and exhausts; remove its 'target', 'los' and 'exhausts' lines.");
                 }
             }
 

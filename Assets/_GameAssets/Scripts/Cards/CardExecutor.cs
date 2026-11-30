@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Deckbuilder.Cards.Actions;
 using Deckbuilder.Combat;
 using Deckbuilder.Grid;
@@ -47,6 +48,12 @@ namespace Deckbuilder.Cards
                 return false;
             }
 
+            _context = CreateContext(_combatManager, _card, _caster, _targetCell);
+            return true;
+        }
+
+        public static CardActionContext CreateContext(CombatManager _combatManager, CardInstance _card, Entity _caster, GridCell _targetCell)
+        {
             List<Entity> _entitiesInEffectZone = new List<Entity>();
             foreach (GridCell _cell in _combatManager.Grid.GetCellsInZone(_targetCell.Coordinate, _card.EffectZone.Shape, _card.EffectZone.MaxRange, _card.EffectZone.MinRange))
             {
@@ -54,19 +61,27 @@ namespace Deckbuilder.Cards
                     _entitiesInEffectZone.Add(_cell.Occupant);
             }
 
-            _context = new CardActionContext(_combatManager, _card, _caster, _targetCell, _entitiesInEffectZone);
-            return true;
+            return new CardActionContext(_combatManager, _card, _targetCell, CreateTargets(_combatManager, _caster, _entitiesInEffectZone));
+        }
+
+        public static CardTargets CreateTargets(CombatManager _combatManager, Entity _caster, IReadOnlyList<Entity> _entitiesInEffectZone)
+        {
+            IEnumerable<Entity> _livingUnits = _combatManager.Grid.Cells
+                .Select(_cell => _cell.Occupant)
+                .Where(_unit => _unit != null && _unit.TryGetModule(out EntityHealthModule _health) && !_health.IsDead);
+
+            return new CardTargets(_caster, _entitiesInEffectZone, _livingUnits);
         }
 
         public static List<Entity> GetAffectedEntities(CardActionContext _context)
         {
             List<Entity> _affected = new List<Entity>();
 
-            foreach (Entity _entity in _context.EntitiesInEffectZone)
+            foreach (Entity _entity in _context.Targets.Units)
             {
                 foreach (CardAction _action in _context.Card.Actions)
                 {
-                    if (!_action.Affects(_entity))
+                    if (!_action.Affects(_entity, _context.Targets))
                         continue;
 
                     _affected.Add(_entity);
@@ -95,7 +110,7 @@ namespace Deckbuilder.Cards
                 _actions[i].ApplyToCaster(_context);
                 _actions[i].ApplyToTargetCell(_context);
 
-                foreach (Entity _entity in _context.EntitiesInEffectZone)
+                foreach (Entity _entity in _context.Targets.Units)
                     _actions[i].ApplyToEntity(_entity, _context);
             }
         }

@@ -859,6 +859,7 @@ GameObject:
   - component: {fileID: 1799564938906620050}
   - component: {fileID: 7445941731030327852}
   - component: {fileID: 742206150409046804}
+  - component: {fileID: 2720376471271774288}
   m_Layer: 0
   m_Name: DiscardPile
   m_TagString: Untagged
@@ -908,7 +909,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.7, b: 0.55, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -924,6 +925,22 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2720376471271774288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4583465173787187650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689587a52795b2c43b90ac29d98d0feb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.UI.UITooltip
+  m_rectTransform: {fileID: 1799564938906620050}
+  m_tooltips:
+  - title: Discard Pile
+    body: Played and discarded cards go here.
 --- !u!1 &5384950617283940527
 GameObject:
   m_ObjectHideFlags: 0
@@ -1211,6 +1228,7 @@ GameObject:
   - component: {fileID: 2178568998791066485}
   - component: {fileID: 4330798846063817114}
   - component: {fileID: 2130997164029632381}
+  - component: {fileID: 8584018702800892929}
   m_Layer: 0
   m_Name: DrawPile
   m_TagString: Untagged
@@ -1260,7 +1278,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.55, g: 0.75, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -1276,6 +1294,23 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8584018702800892929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6145805170670908806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689587a52795b2c43b90ac29d98d0feb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.UI.UITooltip
+  m_rectTransform: {fileID: 2178568998791066485}
+  m_tooltips:
+  - title: Draw Pile
+    body: Cards are drawn from here at the start of your turn. When it is empty,
+      the discard pile is shuffled into it.
 --- !u!1 &6621708773221382801
 GameObject:
   m_ObjectHideFlags: 0
@@ -1640,6 +1675,7 @@ GameObject:
   - component: {fileID: 7506172839405162738}
   - component: {fileID: 3617283940516273840}
   - component: {fileID: 1728394051627384951}
+  - component: {fileID: 3240213219894068207}
   m_Layer: 5
   m_Name: EndTurnButton
   m_TagString: Untagged
@@ -1766,6 +1802,22 @@ MonoBehaviour:
   m_lockedContent: {fileID: 0}
   m_highlightObject: {fileID: 0}
   m_index: 0
+--- !u!114 &3240213219894068207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8273849506172839405}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689587a52795b2c43b90ac29d98d0feb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.UI.UITooltip
+  m_rectTransform: {fileID: 4384950617283940516}
+  m_tooltips:
+  - title: End Turn (Space)
+    body: Discard your hand and let the enemies act.
 --- !u!1 &8377198447888307644
 GameObject:
   m_ObjectHideFlags: 0
@@ -1777,6 +1829,7 @@ GameObject:
   - component: {fileID: 5706669827658100320}
   - component: {fileID: 7131232186130181108}
   - component: {fileID: 3439810922847596918}
+  - component: {fileID: 4202960502332727480}
   m_Layer: 0
   m_Name: ExhaustPile
   m_TagString: Untagged
@@ -1826,7 +1879,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.6, g: 0.6, b: 0.6, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -1842,6 +1895,22 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &4202960502332727480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8377198447888307644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689587a52795b2c43b90ac29d98d0feb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.UI.UITooltip
+  m_rectTransform: {fileID: 5706669827658100320}
+  m_tooltips:
+  - title: Exhaust Pile
+    body: Exhausted cards stay here until the end of combat.
 --- !u!1 &8397908390364180415
 GameObject:
   m_ObjectHideFlags: 0

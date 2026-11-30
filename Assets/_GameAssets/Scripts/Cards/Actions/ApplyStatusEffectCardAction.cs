@@ -17,6 +17,11 @@ namespace Deckbuilder.Cards.Actions
         protected override string SelfDescriptionFormat => "Apply {0} {1} to yourself";
         public override object[] DescriptionValues => new object[] { m_stacks, m_statusEffect.DisplayName };
 
+        protected override string GetGroupDescriptionFormat(string _group)
+        {
+            return $"Apply {{0}} {{1}} to {_group}";
+        }
+
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
         {
             _unit.ApplyStatusEffect(m_statusEffect, m_stacks);

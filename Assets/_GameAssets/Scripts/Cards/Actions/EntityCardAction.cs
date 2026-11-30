@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Deckbuilder.Cards.Actions
@@ -7,7 +6,10 @@ namespace Deckbuilder.Cards.Actions
     public enum CardActionTargets
     {
         EffectZone = 0,
-        Self = 1
+        Self = 1,
+        AllEnemies = 2,
+        AllAllies = 3,
+        AllUnits = 4
     }
 
     [Serializable]
@@ -18,12 +20,23 @@ namespace Deckbuilder.Cards.Actions
 
         public CardActionTargets Targets => m_targets;
         public Team TargetTeams => m_targetTeams;
+        public bool UsesTargetTeams => m_targets == CardActionTargets.EffectZone;
 
         public override bool TargetsCaster => m_targets == CardActionTargets.Self;
-        public sealed override string DescriptionFormat => TargetsCaster ? SelfDescriptionFormat : EffectZoneDescriptionFormat;
+        public sealed override string DescriptionFormat => m_targets switch
+        {
+            CardActionTargets.EffectZone => EffectZoneDescriptionFormat,
+            CardActionTargets.Self => SelfDescriptionFormat,
+            CardActionTargets.AllEnemies => GetGroupDescriptionFormat("all enemies"),
+            CardActionTargets.AllAllies => GetGroupDescriptionFormat("all allies"),
+            CardActionTargets.AllUnits => GetGroupDescriptionFormat("all units"),
+            _ => throw new ArgumentOutOfRangeException(nameof(m_targets), m_targets, "These targets have no description.")
+        };
 
         protected abstract string EffectZoneDescriptionFormat { get; }
         protected abstract string SelfDescriptionFormat { get; }
+
+        protected abstract string GetGroupDescriptionFormat(string _group);
 
         public bool CanAffect(Entity _entity)
         {
@@ -36,14 +49,30 @@ namespace Deckbuilder.Cards.Actions
                 ApplyTo(_context.Caster, _context);
         }
 
-        public override bool Affects(Entity _entity)
+        public override bool Affects(Entity _entity, CardTargets _targets)
         {
-            return m_targets == CardActionTargets.EffectZone && CanAffect(_entity);
+            switch (m_targets)
+            {
+                case CardActionTargets.EffectZone:
+                    return _targets.IsInEffectZone(_entity) && CanAffect(_entity);
+
+                case CardActionTargets.AllEnemies:
+                    return AreOpponents(_targets.Caster, _entity);
+
+                case CardActionTargets.AllAllies:
+                    return !AreOpponents(_targets.Caster, _entity);
+
+                case CardActionTargets.AllUnits:
+                    return true;
+
+                default:
+                    return false;
+            }
         }
 
         public override void ApplyToEntity(Entity _entity, CardActionContext _context)
         {
-            if (Affects(_entity))
+            if (Affects(_entity, _context.Targets))
                 ApplyTo(_entity, _context);
         }
 
@@ -57,9 +86,9 @@ namespace Deckbuilder.Cards.Actions
                 return;
             }
 
-            foreach (UnitOutcomePreview _unit in _preview.UnitsInEffectZone)
+            foreach (UnitOutcomePreview _unit in _preview.Units)
             {
-                if (Affects(_unit.Entity))
+                if (Affects(_unit.Entity, _preview.Targets))
                     PreviewOn(_unit, _preview.Caster);
             }
         }
@@ -71,30 +100,30 @@ namespace Deckbuilder.Cards.Actions
             throw new NotSupportedException($"{GetType().Name} has an amount but does not say how status effects modify it.");
         }
 
-        public sealed override CardAmountPreview? PreviewFirstDescriptionValue(Entity _caster, IReadOnlyList<Entity> _entitiesInEffectZone)
+        public sealed override CardAmountPreview? PreviewFirstDescriptionValue(CardTargets _targets)
         {
             float? _amount = AmountBeforeStatusEffects;
 
             if (!_amount.HasValue)
                 return null;
 
-            return new CardAmountPreview(ToAppliedAmount(_amount.Value), ComputeDisplayedAmount(_caster, _entitiesInEffectZone));
+            return new CardAmountPreview(ToAppliedAmount(_amount.Value), ComputeDisplayedAmount(_targets));
         }
 
-        private int ComputeDisplayedAmount(Entity _caster, IReadOnlyList<Entity> _entitiesInEffectZone)
+        private int ComputeDisplayedAmount(CardTargets _targets)
         {
+            Entity _caster = _targets.Caster;
+
             if (TargetsCaster)
                 return ComputeAmountOn(_caster, _caster);
 
             int _amountWithoutTarget = ComputeAmountOn(_caster, null);
-            bool _ignoresAllies = AffectsAnyOpponent(_caster, _entitiesInEffectZone);
+            bool _ignoresAllies = AffectsAnyOpponent(_targets);
             int? _sharedAmount = null;
 
-            for (int i = 0; i < _entitiesInEffectZone.Count; i++)
+            foreach (Entity _entity in _targets.Units)
             {
-                Entity _entity = _entitiesInEffectZone[i];
-
-                if (!Affects(_entity) || (_ignoresAllies && !AreOpponents(_caster, _entity)))
+                if (!Affects(_entity, _targets) || (_ignoresAllies && !AreOpponents(_caster, _entity)))
                     continue;
 
                 int _amount = ComputeAmountOn(_caster, _entity);
@@ -113,11 +142,11 @@ namespace Deckbuilder.Cards.Actions
             return ToAppliedAmount(ModifyAmountByStatusEffects(_caster, _targetOrNull));
         }
 
-        private bool AffectsAnyOpponent(Entity _caster, IReadOnlyList<Entity> _entities)
+        private bool AffectsAnyOpponent(CardTargets _targets)
         {
-            for (int i = 0; i < _entities.Count; i++)
+            foreach (Entity _entity in _targets.Units)
             {
-                if (Affects(_entities[i]) && AreOpponents(_caster, _entities[i]))
+                if (Affects(_entity, _targets) && AreOpponents(_targets.Caster, _entity))
                     return true;
             }
 

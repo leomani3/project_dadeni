@@ -16,7 +16,13 @@ MonoBehaviour:
   m_type: 0
   m_displayName: Vulnerable
   m_icon: {fileID: 21300000, guid: bd9ddce5fb87895438c15710e1b95158, type: 3}
-  m_description: Take more damage
+  m_description: 'Takes {1}% more damage from attacks.
+
+    Turns left: {0}'
+  m_generalDescription: 'Takes {0}% more damage from attacks.
+
+    Loses 1 stack
+    at end of turn.'
   m_decayTiming: 2
   m_isDebuff: 1
   m_potency: 50

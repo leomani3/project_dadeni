@@ -11,6 +11,8 @@ namespace Deckbuilder.Cards
 
         public string Title => Config.Title;
         public CardType Type => Config.Type;
+        public bool IsPower => Config.IsPower;
+        public PowerTrigger PowerTrigger => Config.PowerTrigger;
         public int Cost => Config.GetCost(IsUpgraded);
         public ActionResourceConfig CostResource => Config.GetCostResource(IsUpgraded);
         public bool Exhausts => Config.GetExhausts(IsUpgraded);

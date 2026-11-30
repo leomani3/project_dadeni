@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Deckbuilder.UI;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
@@ -46,6 +48,11 @@ namespace Deckbuilder.Text
         public string PreprocessText(string _text)
         {
             return AccentWordLibrary.Instance.Accentuate(_text, _showIcons);
+        }
+
+        public void CollectTooltips(List<TooltipContent> _tooltips)
+        {
+            AccentWordLibrary.Instance.CollectTooltips(_label.text, _tooltips);
         }
 
         public void Refresh()

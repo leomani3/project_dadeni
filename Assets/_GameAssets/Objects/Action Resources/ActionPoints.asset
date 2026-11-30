@@ -15,6 +15,9 @@ MonoBehaviour:
   m_id: resource.ap
   m_displayName: Action Points
   m_shortName: AP
+  m_description: 'Spent to play cards.
+
+    Refilled at the start of your turn.'
   m_color: {r: 0, g: 0.8156863, b: 0.972549, a: 1}
   m_maxStat: 16
   m_startsCombatFull: 1

@@ -15,6 +15,11 @@ namespace Deckbuilder.Cards.Actions
         protected override string SelfDescriptionFormat => "You take {0} damage";
         public override object[] DescriptionValues => new object[] { m_damage };
 
+        protected override string GetGroupDescriptionFormat(string _group)
+        {
+            return $"Deal {{0}} damage to {_group}";
+        }
+
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
         {
             _unit.TakeDamage(_caster.ModifyDamageDealt(m_damage));

@@ -46,6 +46,21 @@ namespace Deckbuilder.Actions
                 return;
             }
 
+            if (m_card.IsPower)
+            {
+                m_combatManager.Powers.Add(m_card, m_caster);
+                return;
+            }
+
+            m_combatManager.Powers.BeginCardResolution();
+            ApplyEffects(_context, _move, _casterAnimation);
+
+            if (m_projectilesInFlight == 0)
+                m_combatManager.Powers.EndCardResolution();
+        }
+
+        private void ApplyEffects(CardActionContext _context, AnimationMove _move, EntityAnimationModule _casterAnimation)
+        {
             CardExecutor.ApplyOnRelease(_context);
 
             if (_move.Delivery == ImpactDelivery.Instant)
@@ -90,6 +105,9 @@ namespace Deckbuilder.Actions
             {
                 m_projectilesInFlight--;
                 _onArrival();
+
+                if (m_projectilesInFlight == 0)
+                    m_combatManager.Powers.EndCardResolution();
             });
         }
     }

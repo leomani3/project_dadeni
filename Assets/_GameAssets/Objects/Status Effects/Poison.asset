@@ -16,7 +16,10 @@ MonoBehaviour:
   m_type: 3
   m_displayName: Poison
   m_icon: {fileID: 21300000, guid: f6a53643dca46274e9544d6e57aae8a1, type: 3}
-  m_description: Deals damage at the start of each turn, then decreases by 1
+  m_description: Takes {2} damage at the start of its turn, then Poison decreases
+    by 1.
+  m_generalDescription: At the start of its turn, takes {0} damage per stack, then
+    loses 1 stack.
   m_decayTiming: 1
   m_isDebuff: 1
   m_potency: 1

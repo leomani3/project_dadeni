@@ -1,3 +1,4 @@
+using Deckbuilder.UI;
 using Stats;
 using UnityEngine;
 
@@ -9,6 +10,7 @@ namespace Deckbuilder.ActionResources
         [SerializeField] private string m_id;
         [SerializeField] private string m_displayName;
         [SerializeField] private string m_shortName;
+        [SerializeField, TextArea] private string m_description;
         [SerializeField] private Color m_color = Color.white;
         [SerializeField] private StatType m_maxStat;
         [SerializeField] private bool m_startsCombatFull = true;
@@ -23,5 +25,10 @@ namespace Deckbuilder.ActionResources
         public bool StartsCombatFull => m_startsCombatFull;
         public bool RefillsOnTurnStart => m_refillsOnTurnStart;
         public int GainOnTurnEnd => m_gainOnTurnEnd;
+
+        public string BuildDescription()
+        {
+            return TooltipContent.FormatBody(m_description, m_gainOnTurnEnd);
+        }
     }
 }

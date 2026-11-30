@@ -355,21 +355,36 @@ namespace Deckbuilder.Grid
 
         public GridCell GetCellUnderCursor(LayerMask _cellLayerMask)
         {
+            return TryRaycastUnderCursor(_cellLayerMask, out RaycastHit _hit)
+                ? _hit.collider.GetComponentInParent<GridCell>()
+                : null;
+        }
+
+        public Entity GetEntityUnderCursor()
+        {
+            return TryRaycastUnderCursor(Physics.DefaultRaycastLayers, out RaycastHit _hit)
+                && EntityManager.Instance.TryGetEntityFromCollider(_hit.collider, out Entity _entity)
+                ? _entity
+                : null;
+        }
+
+        private static bool TryRaycastUnderCursor(LayerMask _layerMask, out RaycastHit _hit)
+        {
+            _hit = default;
+
             if (UIManager.Instance.IsOverUI)
-                return null;
+                return false;
 
             if (CameraManager.Instance == null || Mouse.current == null)
-                return null;
+                return false;
 
             Camera _camera = CameraManager.Instance.MainCam;
             if (_camera == null)
-                return null;
+                return false;
 
             Ray _ray = _camera.ScreenPointToRay(Mouse.current.position.ReadValue());
 
-            return Physics.Raycast(_ray, out RaycastHit _hit, Mathf.Infinity, _cellLayerMask)
-                ? _hit.collider.GetComponentInParent<GridCell>()
-                : null;
+            return Physics.Raycast(_ray, out _hit, Mathf.Infinity, _layerMask);
         }
 
         public GridCell GetCell(Vector2Int _coordinate)

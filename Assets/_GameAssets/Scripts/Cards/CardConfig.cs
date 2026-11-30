@@ -11,6 +11,7 @@ namespace Deckbuilder.Cards
         [SerializeField] private string m_id;
         [SerializeField] private string m_title;
         [SerializeField] private CardType m_type;
+        [SerializeField, Tooltip("Only used by Power cards: the event that applies the actions.")] private PowerTrigger m_powerTrigger;
         [SerializeField] private Sprite m_illustration;
         [SerializeField] private CastStyle m_castStyle;
 
@@ -33,6 +34,8 @@ namespace Deckbuilder.Cards
         public string Id => m_id;
         public string Title => m_title;
         public CardType Type => m_type;
+        public bool IsPower => m_type == CardType.Power;
+        public PowerTrigger PowerTrigger => m_powerTrigger;
         public Sprite Illustration => m_illustration;
         public CastStyle CastStyle => m_castStyle;
 
@@ -48,17 +51,20 @@ namespace Deckbuilder.Cards
 
         public bool GetExhausts(bool _upgraded)
         {
-            return _upgraded ? m_exhaustsUpgraded : m_exhausts;
+            return IsPower || (_upgraded ? m_exhaustsUpgraded : m_exhausts);
         }
 
         public ZoneDefinition GetTargetZone(bool _upgraded)
         {
+            if (IsPower)
+                return ZoneDefinition.Self;
+
             return _upgraded ? m_targetZoneUpgraded : m_targetZone;
         }
 
         public bool GetRequiresLineOfSight(bool _upgraded)
         {
-            return _upgraded ? m_requiresLineOfSightUpgraded : m_requiresLineOfSight;
+            return !IsPower && (_upgraded ? m_requiresLineOfSightUpgraded : m_requiresLineOfSight);
         }
 
         public ZoneDefinition GetEffectZone(bool _upgraded)

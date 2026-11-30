@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Deckbuilder.Cards.Actions;
 using Deckbuilder.Text;
+using Deckbuilder.UI;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -30,6 +31,7 @@ namespace Deckbuilder.Cards
         [SerializeField, Required] private TMP_Text _costLabel;
         [SerializeField, Required] private Image _costIcon;
         [SerializeField, Required] private AccentText _descriptionText;
+        [SerializeField, Required] private CardTooltip _tooltip;
         [SerializeField, Required] private TMP_Text _hotkeyLabel;
         [SerializeField, Required] private Image _illustration;
         [SerializeField, Required] private GameObject _playableHighlight;
@@ -46,6 +48,7 @@ namespace Deckbuilder.Cards
         private readonly List<CardAmountPreview?> _amountPreviews = new List<CardAmountPreview?>();
 
         public CardInstance Instance { get; private set; }
+        public CardTooltip Tooltip => _tooltip;
         public RectTransform RectTransform => _rectTransform;
         public bool IsFaceUp { get; private set; } = true;
 
@@ -77,14 +80,14 @@ namespace Deckbuilder.Cards
             SetHotkey(string.Empty);
         }
 
-        public void RefreshAmounts(Entity _caster, IReadOnlyList<Entity> _entitiesInEffectZone)
+        public void RefreshAmounts(CardTargets _targets)
         {
             IReadOnlyList<CardAction> _actions = Instance.Actions;
             bool _hasChanged = false;
 
             for (int i = 0; i < _actions.Count; i++)
             {
-                CardAmountPreview? _preview = _actions[i].PreviewFirstDescriptionValue(_caster, _entitiesInEffectZone);
+                CardAmountPreview? _preview = _actions[i].PreviewFirstDescriptionValue(_targets);
 
                 if (i == _amountPreviews.Count)
                     _amountPreviews.Add(null);
@@ -263,10 +266,28 @@ namespace Deckbuilder.Cards
                 _lines.Add(BuildActionLine(_displayedActions[i], _comparedAction));
             }
 
+            if (Instance.IsPower)
+                return Instance.PowerTrigger.GetDescriptionPrefix() + JoinAsSentence(_lines);
+
             if (Instance.Exhausts)
                 _lines.Add(Config.GetExhausts(false) ? EXHAUST_KEYWORD : Highlight(EXHAUST_KEYWORD));
 
             return string.Join("\n", _lines);
+        }
+
+        private static string JoinAsSentence(List<string> _parts)
+        {
+            if (_parts.Count < 2)
+                return string.Concat(_parts);
+
+            int _lastIndex = _parts.Count - 1;
+            return string.Join(", ", _parts.GetRange(0, _lastIndex)) + " and " + _parts[_lastIndex];
+        }
+
+        private string GetActionFormat(CardAction _action)
+        {
+            string _format = _action.DescriptionFormat;
+            return Instance.IsPower ? char.ToLowerInvariant(_format[0]) + _format.Substring(1) : _format;
         }
 
         private string BuildPreviewedActionLine(CardAction _action, CardAmountPreview _preview)
@@ -280,7 +301,7 @@ namespace Deckbuilder.Cards
                 _amount = Colorize(_amount, _decreasedAmountColor);
 
             _values[0] = _amount;
-            return Format(_action.DescriptionFormat, _values);
+            return Format(GetActionFormat(_action), _values);
         }
 
         private string BuildActionLine(CardAction _action, CardAction _comparedAction)
@@ -289,14 +310,14 @@ namespace Deckbuilder.Cards
             bool _isSameKindOfAction = _comparedAction != null && _comparedAction.GetType() == _action.GetType() && _comparedAction.DescriptionFormat == _action.DescriptionFormat;
 
             if (!_isSameKindOfAction)
-                return Highlight(Format(_action.DescriptionFormat, _values));
+                return Highlight(Format(GetActionFormat(_action), _values));
 
             object[] _comparedValues = _comparedAction.DescriptionValues;
             object[] _displayedValues = new object[_values.Length];
             for (int i = 0; i < _values.Length; i++)
                 _displayedValues[i] = HighlightIfChanged(FormatValue(_values[i]), FormatValue(_comparedValues[i]));
 
-            return Format(_action.DescriptionFormat, _displayedValues);
+            return Format(GetActionFormat(_action), _displayedValues);
         }
 
         private string HighlightIfChanged(string _displayedText, string _comparedText)

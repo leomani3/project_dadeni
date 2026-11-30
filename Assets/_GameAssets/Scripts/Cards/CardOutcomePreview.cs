@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Deckbuilder.ActionResources;
 using Deckbuilder.Cards.Actions;
 using Deckbuilder.StatusEffects;
@@ -9,26 +10,28 @@ namespace Deckbuilder.Cards
     public class CardOutcomePreview
     {
         private readonly List<UnitOutcomePreview> m_units = new();
-        private readonly List<UnitOutcomePreview> m_unitsInEffectZone = new();
 
         public UnitOutcomePreview Caster { get; }
         public IReadOnlyList<UnitOutcomePreview> Units => m_units;
-        public IReadOnlyList<UnitOutcomePreview> UnitsInEffectZone => m_unitsInEffectZone;
+        public CardTargets Targets { get; }
 
-        public CardOutcomePreview(CardInstance _card, Entity _caster, IReadOnlyList<Entity> _entitiesInEffectZone)
+        public CardOutcomePreview(CardInstance _card, CardTargets _targets)
         {
-            Caster = new UnitOutcomePreview(_caster);
+            Targets = _targets;
+            Caster = new UnitOutcomePreview(_targets.Caster);
             Caster.PayCost(_card.CostResource, _card.Cost);
             m_units.Add(Caster);
 
-            foreach (Entity _entity in _entitiesInEffectZone)
+            foreach (Entity _entity in _targets.Units)
             {
-                UnitOutcomePreview _unit = _entity == _caster ? Caster : new UnitOutcomePreview(_entity);
-                m_unitsInEffectZone.Add(_unit);
+                bool _isConcerned = _targets.IsInEffectZone(_entity) || _card.Actions.Any(_action => _action.Affects(_entity, _targets));
 
-                if (_unit != Caster)
-                    m_units.Add(_unit);
+                if (_entity != _targets.Caster && _isConcerned)
+                    m_units.Add(new UnitOutcomePreview(_entity));
             }
+
+            if (_card.IsPower)
+                return;
 
             foreach (CardAction _action in _card.Actions)
                 _action.Preview(this);

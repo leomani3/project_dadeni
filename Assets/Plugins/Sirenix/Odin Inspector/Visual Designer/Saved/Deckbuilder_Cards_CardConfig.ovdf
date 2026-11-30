@@ -39,28 +39,62 @@ Position: $VuVKs7cMo2pPSSQBM1iXAX:0
 Position: $VuVKs7cMo2pPSSQBM1iXAX:1
 
 # m_targetZone
-Position: $VqDZ2JPxxe642x91nTcEiJ:1
+Position: $VqDZ2JPxxe642x91nTcEiJ:4
++ [Sirenix.OdinInspector.HideIfAttribute]
+	Condition = "IsPower"
 
 # m_requiresLineOfSight
-Position: $VqDZ2JPxxe642x91nTcEiJ:0
+Position: $VqDZ2JPxxe642x91nTcEiJ:3
++ [Sirenix.OdinInspector.HideIfAttribute]
+	Condition = "IsPower"
 
 # m_effectZone
-Position: $VqDZ2JPxxe642x91nTcEiJ:2
+Position: $VqDZ2JPxxe642x91nTcEiJ:5
 
 # m_castAnimation
 Position: $VuVKs7cMo2pPSSQBM1iXAX:2
 
 # m_actions
-Position: $VqDZ2JPxxe642x91nTcEiJ:3
+Position: $VqDZ2JPxxe642x91nTcEiJ:6
 
 # m_targetZoneUpgraded
-Position: $SCyes4m3mcF3VfDyJUzsCP:1
+Position: $SCyes4m3mcF3VfDyJUzsCP:4
++ [Sirenix.OdinInspector.HideIfAttribute]
+	Condition = "IsPower"
 
 # m_requiresLineOfSightUpgraded
-Position: $SCyes4m3mcF3VfDyJUzsCP:0
+Position: $SCyes4m3mcF3VfDyJUzsCP:3
++ [Sirenix.OdinInspector.HideIfAttribute]
+	Condition = "IsPower"
 
 # m_effectZoneUpgraded
-Position: $SCyes4m3mcF3VfDyJUzsCP:2
+Position: $SCyes4m3mcF3VfDyJUzsCP:5
 
 # m_actionsUpgraded
-Position: $SCyes4m3mcF3VfDyJUzsCP:3
+Position: $SCyes4m3mcF3VfDyJUzsCP:6
+
+# m_cost
+Position: $VqDZ2JPxxe642x91nTcEiJ:0
+
+# m_costResource
+Position: $VqDZ2JPxxe642x91nTcEiJ:1
+
+# m_exhausts
+Position: $VqDZ2JPxxe642x91nTcEiJ:2
++ [Sirenix.OdinInspector.HideIfAttribute]
+	Condition = "IsPower"
+
+# m_costUpgraded
+Position: $SCyes4m3mcF3VfDyJUzsCP:0
+
+# m_costResourceUpgraded
+Position: $SCyes4m3mcF3VfDyJUzsCP:1
+
+# m_exhaustsUpgraded
+Position: $SCyes4m3mcF3VfDyJUzsCP:2
++ [Sirenix.OdinInspector.HideIfAttribute]
+	Condition = "IsPower"
+
+# m_powerTrigger
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "IsPower"

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Deckbuilder.ActionResources;
+using Deckbuilder.StatusEffects;
+using Deckbuilder.UI;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
@@ -48,6 +50,8 @@ namespace Deckbuilder.Text
             public Color customColor = Color.white;
             public ActionResourceConfig actionResource;
             public Sprite icon;
+            public StatusEffectConfig statusEffect;
+            [TextArea] public string tooltip;
         }
 
         [SerializeField] private Color m_defaultColor = new Color(0.94f, 0.78f, 0.32f);
@@ -59,6 +63,7 @@ namespace Deckbuilder.Text
 
         private readonly StringBuilder m_builder = new StringBuilder();
         private readonly List<AccentWordMatch> m_matches = new List<AccentWordMatch>();
+        private readonly HashSet<int> m_wordsWithTooltip = new HashSet<int>();
         [NonSerialized] private AccentWordMatcher m_matcher;
 
         public string Accentuate(string _text, bool _showIcons)
@@ -66,8 +71,7 @@ namespace Deckbuilder.Text
             if (string.IsNullOrEmpty(_text))
                 return _text;
 
-            m_matcher ??= new AccentWordMatcher(m_words.Select(_word => _word.spellings).ToList());
-            m_matcher.FindMatches(_text, m_matches);
+            FindMatches(_text);
 
             if (m_matches.Count == 0)
                 return _text;
@@ -84,6 +88,38 @@ namespace Deckbuilder.Text
 
             m_builder.Append(_text, _copiedUntil, _text.Length - _copiedUntil);
             return m_builder.ToString();
+        }
+
+        public void CollectTooltips(string _text, List<TooltipContent> _tooltips)
+        {
+            if (string.IsNullOrEmpty(_text))
+                return;
+
+            FindMatches(_text);
+            m_wordsWithTooltip.Clear();
+
+            foreach (AccentWordMatch _match in m_matches)
+            {
+                AccentWord _word = m_words[_match.WordIndex];
+                string _body = BuildTooltipBody(_word);
+
+                if (!string.IsNullOrEmpty(_body) && m_wordsWithTooltip.Add(_match.WordIndex))
+                    _tooltips.Add(new TooltipContent(_word.spellings[0], _body));
+            }
+        }
+
+        private static string BuildTooltipBody(AccentWord _word)
+        {
+            if (_word.statusEffect != null)
+                return _word.statusEffect.BuildGeneralDescription();
+
+            return _word.actionResource != null ? _word.actionResource.BuildDescription() : _word.tooltip;
+        }
+
+        private void FindMatches(string _text)
+        {
+            m_matcher ??= new AccentWordMatcher(m_words.Select(_word => _word.spellings).ToList());
+            m_matcher.FindMatches(_text, m_matches);
         }
 
         private void AppendAccentedWord(string _text, AccentWordMatch _match, bool _showIcons)

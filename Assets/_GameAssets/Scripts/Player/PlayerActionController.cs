@@ -260,8 +260,11 @@ namespace Deckbuilder.Player
                 m_effectZoneHighlight.Set(m_zoneCells);
 
                 CollectTargetedEntities(_entityCell);
-                _deckView.SetSelectedCardTargetsThisFrame(m_targetedEntities);
-                ShowOutcomePreviews(_card);
+                CardTargets _targets = _card.IsPower
+                    ? CardTargets.None(Owner)
+                    : CardExecutor.CreateTargets(m_combatManager, Owner, m_targetedEntities);
+                _deckView.SetSelectedCardTargetsThisFrame(_targets);
+                ShowOutcomePreviews(_card, _targets);
 
                 m_hoveredCells.Clear();
                 m_hoveredCells.Add(_targetCell);
@@ -292,9 +295,9 @@ namespace Deckbuilder.Player
                 _deckView.CancelSelection();
         }
 
-        private void ShowOutcomePreviews(CardInstance _card)
+        private void ShowOutcomePreviews(CardInstance _card, CardTargets _targets)
         {
-            CardOutcomePreview _preview = new CardOutcomePreview(_card, Owner, m_targetedEntities);
+            CardOutcomePreview _preview = new CardOutcomePreview(_card, _targets);
 
             foreach (UnitOutcomePreview _unit in _preview.Units)
             {

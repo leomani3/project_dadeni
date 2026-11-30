@@ -14,6 +14,11 @@ namespace Deckbuilder.Cards.Actions
         protected override string SelfDescriptionFormat => "You recover {0} health";
         public override object[] DescriptionValues => new object[] { m_healAmount };
 
+        protected override string GetGroupDescriptionFormat(string _group)
+        {
+            return $"Heal {_group} for {{0}} health";
+        }
+
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
         {
             _unit.Heal(m_healAmount);

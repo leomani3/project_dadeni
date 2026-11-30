@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Deckbuilder.Combat;
 using Deckbuilder.Grid;
 
@@ -8,17 +7,17 @@ namespace Deckbuilder.Cards.Actions
     {
         public readonly CombatManager CombatManager;
         public readonly CardInstance Card;
-        public readonly Entity Caster;
         public readonly GridCell TargetCell;
-        public readonly IReadOnlyList<Entity> EntitiesInEffectZone;
+        public readonly CardTargets Targets;
 
-        public CardActionContext(CombatManager _combatManager, CardInstance _card, Entity _caster, GridCell _targetCell, IReadOnlyList<Entity> _entitiesInEffectZone)
+        public Entity Caster => Targets.Caster;
+
+        public CardActionContext(CombatManager _combatManager, CardInstance _card, GridCell _targetCell, CardTargets _targets)
         {
             CombatManager = _combatManager;
             Card = _card;
-            Caster = _caster;
             TargetCell = _targetCell;
-            EntitiesInEffectZone = _entitiesInEffectZone;
+            Targets = _targets;
         }
     }
 }

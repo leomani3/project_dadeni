@@ -27,6 +27,11 @@ namespace Deckbuilder.Cards.Actions
             return _targetStatusEffects.ModifyBlockGained(m_block);
         }
 
+        protected override string GetGroupDescriptionFormat(string _group)
+        {
+            return $"Give {{0}} block to {_group}";
+        }
+
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
         {
             _unit.GainBlock(m_block);

@@ -15,6 +15,9 @@ MonoBehaviour:
   m_id: resource.arrows
   m_displayName: Arrows
   m_shortName: Arrows
+  m_description: 'Spent to play some cards.
+
+    Gain {0} at the end of your turn.'
   m_color: {r: 1, g: 0.66, b: 0.25, a: 1}
   m_maxStat: 17
   m_startsCombatFull: 1
