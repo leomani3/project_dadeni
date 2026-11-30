@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _bootStraightIntoCombat: 1
   _character: {fileID: 11400000, guid: f7632b9646c47ea45a2c622ca17210a3, type: 2}
-  _seed: COMBAT
+  _seed: 
   _enemies:
   - prefab: {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
     count: 3

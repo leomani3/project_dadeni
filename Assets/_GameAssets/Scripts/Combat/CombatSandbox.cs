@@ -35,7 +35,7 @@ public class CombatSandbox : ScriptableObject
 
     [SerializeField] private bool _bootStraightIntoCombat = true;
     [SerializeField, Required] private CharacterConfig _character;
-    [SerializeField] private string _seed = "COMBAT";
+    [SerializeField] private string _seed = string.Empty;
     [SerializeField] private List<EnemyEntry> _enemies = new List<EnemyEntry>();
 
     public bool BootStraightIntoCombat => _bootStraightIntoCombat;
