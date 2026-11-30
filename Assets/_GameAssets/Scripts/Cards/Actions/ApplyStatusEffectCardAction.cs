@@ -13,8 +13,14 @@ namespace Deckbuilder.Cards.Actions
         public StatusEffectConfig StatusEffect => m_statusEffect;
         public int Stacks => m_stacks;
 
-        public override string DescriptionFormat => "Apply {0} {1}";
+        protected override string EffectZoneDescriptionFormat => "Apply {0} {1}";
+        protected override string SelfDescriptionFormat => "Apply {0} {1} to yourself";
         public override object[] DescriptionValues => new object[] { m_stacks, m_statusEffect.DisplayName };
+
+        protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
+        {
+            _unit.ApplyStatusEffect(m_statusEffect, m_stacks);
+        }
 
         protected override void ApplyTo(Entity _entity, CardActionContext _context)
         {

@@ -10,8 +10,14 @@ namespace Deckbuilder.Cards.Actions
 
         public float HealAmount => m_healAmount;
 
-        public override string DescriptionFormat => "Heal {0} health";
+        protected override string EffectZoneDescriptionFormat => "Heal {0} health";
+        protected override string SelfDescriptionFormat => "You recover {0} health";
         public override object[] DescriptionValues => new object[] { m_healAmount };
+
+        protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
+        {
+            _unit.Heal(m_healAmount);
+        }
 
         protected override void ApplyTo(Entity _entity, CardActionContext _context)
         {

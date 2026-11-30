@@ -392,7 +392,7 @@ namespace Deckbuilder.Combat
             m_player.TryGetModule(out PlayerDeckModule _playerDeck);
 
             m_deck.StartCombat(_playerDeck.Cards, RunRandom.GetStream(RandomChannel.Combat));
-            m_combatCanvas.DeckView.Bind(m_deck);
+            m_combatCanvas.DeckView.Bind(m_deck, m_player);
         }
 
         private void SpawnEnemies(IReadOnlyList<Entity> _enemyPrefabs)

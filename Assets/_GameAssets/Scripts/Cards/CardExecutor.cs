@@ -79,18 +79,24 @@ namespace Deckbuilder.Cards
 
         public static void ApplyOnRelease(CardActionContext _context)
         {
-            foreach (CardAction _action in _context.Card.Actions)
-                _action.ApplyToCaster(_context);
+            IReadOnlyList<CardAction> _actions = _context.Card.Actions;
+            int _firstArrivalIndex = GetFirstArrivalIndex(_actions);
+
+            for (int i = 0; i < _firstArrivalIndex; i++)
+                _actions[i].ApplyToCaster(_context);
         }
 
-        public static void ApplyToZone(CardActionContext _context)
+        public static void ApplyOnArrival(CardActionContext _context)
         {
-            foreach (CardAction _action in _context.Card.Actions)
+            IReadOnlyList<CardAction> _actions = _context.Card.Actions;
+
+            for (int i = GetFirstArrivalIndex(_actions); i < _actions.Count; i++)
             {
-                _action.ApplyToTargetCell(_context);
+                _actions[i].ApplyToCaster(_context);
+                _actions[i].ApplyToTargetCell(_context);
 
                 foreach (Entity _entity in _context.EntitiesInEffectZone)
-                    _action.ApplyToEntity(_entity, _context);
+                    _actions[i].ApplyToEntity(_entity, _context);
             }
         }
 
@@ -100,10 +106,23 @@ namespace Deckbuilder.Cards
                 _action.ApplyToEntity(_entity, _context);
         }
 
-        public static void ApplyToTargetCell(CardActionContext _context)
+        public static void ApplyOnLastArrival(CardActionContext _context)
         {
-            foreach (CardAction _action in _context.Card.Actions)
-                _action.ApplyToTargetCell(_context);
+            IReadOnlyList<CardAction> _actions = _context.Card.Actions;
+
+            for (int i = GetFirstArrivalIndex(_actions); i < _actions.Count; i++)
+            {
+                _actions[i].ApplyToCaster(_context);
+                _actions[i].ApplyToTargetCell(_context);
+            }
+        }
+
+        private static int GetFirstArrivalIndex(IReadOnlyList<CardAction> _actions)
+        {
+            int _index = 0;
+            while (_index < _actions.Count && _actions[_index].TargetsCaster)
+                _index++;
+            return _index;
         }
     }
 }

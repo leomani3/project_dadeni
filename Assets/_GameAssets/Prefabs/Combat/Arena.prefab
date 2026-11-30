@@ -68,8 +68,10 @@ MonoBehaviour:
   m_lightTileMaterial: {fileID: 2100000, guid: 794b2a3b15cd447a96fd1eb42bf0b6aa, type: 2}
   m_darkTileMaterial: {fileID: 2100000, guid: 77c0025a5ff1459c86de51aa5f4246a4, type: 2}
   m_obstacleMaterial: {fileID: 2100000, guid: 790a150a28965c74abb7dbe71629658a, type: 2}
-  m_tileBaseColor: {r: 0.784, g: 0.682, b: 0.494, a: 1}
-  m_tileToneContrast: 0.12
+  m_tileBaseColor: {r: 0.46996263, g: 0.49014038, b: 0.5566038, a: 1}
+  m_tileToneContrast: 0.1
+  m_appliedTileBaseColor: {r: 0.46996263, g: 0.49014038, b: 0.5566038, a: 1}
+  m_appliedTileToneContrast: 0.1
 --- !u!114 &6733381892473109271
 MonoBehaviour:
   m_ObjectHideFlags: 0

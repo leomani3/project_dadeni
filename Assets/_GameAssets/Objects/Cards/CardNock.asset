@@ -47,14 +47,14 @@ MonoBehaviour:
     - rid: 3017391481407144346
       type: {class: GainActionResourceCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
-        m_targets: 1
+        m_targets: 0
         m_targetTeams: 1
         m_resource: {fileID: 11400000, guid: 77a6b93b78cdf9a4297c6d52a56c3ec0, type: 2}
         m_amount: 2
     - rid: 3017391481407144347
       type: {class: GainActionResourceCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
-        m_targets: 1
+        m_targets: 0
         m_targetTeams: 1
         m_resource: {fileID: 11400000, guid: 77a6b93b78cdf9a4297c6d52a56c3ec0, type: 2}
         m_amount: 3

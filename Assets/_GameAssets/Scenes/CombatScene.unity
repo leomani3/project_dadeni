@@ -8656,38 +8656,6 @@ PrefabInstance:
       propertyPath: m_layout
       value: 
       objectReference: {fileID: 11400000, guid: e7268ea14eb7a1041aff5392fa314bac, type: 2}
-    - target: {fileID: 6794819141009247680, guid: c480e6302649b9540aadebdeb71582f0, type: 3}
-      propertyPath: m_tileBaseColor.b
-      value: 0.5566038
-      objectReference: {fileID: 0}
-    - target: {fileID: 6794819141009247680, guid: c480e6302649b9540aadebdeb71582f0, type: 3}
-      propertyPath: m_tileBaseColor.g
-      value: 0.49014038
-      objectReference: {fileID: 0}
-    - target: {fileID: 6794819141009247680, guid: c480e6302649b9540aadebdeb71582f0, type: 3}
-      propertyPath: m_tileBaseColor.r
-      value: 0.46996263
-      objectReference: {fileID: 0}
-    - target: {fileID: 6794819141009247680, guid: c480e6302649b9540aadebdeb71582f0, type: 3}
-      propertyPath: m_tileToneContrast
-      value: 0.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6794819141009247680, guid: c480e6302649b9540aadebdeb71582f0, type: 3}
-      propertyPath: m_appliedTileBaseColor.b
-      value: 0.5566038
-      objectReference: {fileID: 0}
-    - target: {fileID: 6794819141009247680, guid: c480e6302649b9540aadebdeb71582f0, type: 3}
-      propertyPath: m_appliedTileBaseColor.g
-      value: 0.49014038
-      objectReference: {fileID: 0}
-    - target: {fileID: 6794819141009247680, guid: c480e6302649b9540aadebdeb71582f0, type: 3}
-      propertyPath: m_appliedTileBaseColor.r
-      value: 0.46996263
-      objectReference: {fileID: 0}
-    - target: {fileID: 6794819141009247680, guid: c480e6302649b9540aadebdeb71582f0, type: 3}
-      propertyPath: m_appliedTileToneContrast
-      value: 0.1
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 8389815744286295235, guid: c480e6302649b9540aadebdeb71582f0, type: 3}

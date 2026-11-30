@@ -46,6 +46,11 @@ public class GenericGauge : MonoBehaviour
     [SerializeField] private float _chunkShakeIntensity = 8f;
     [SerializeField] private float _barShakeIntensity = 6f;
 
+    [Header("Preview")]
+    [SerializeField] private Image _previewFillImage;
+    [SerializeField] private Color _previewLossColor = new Color(1f, 0.6f, 0.1f);
+    [SerializeField] private Color _previewGainColor = new Color(0.36f, 0.9f, 0.36f);
+
     [Header("Pooling")]
     [SerializeField] private Image _damageChunkPrefab;
     [SerializeField] private int _chunkPoolSize = 4;
@@ -59,6 +64,9 @@ public class GenericGauge : MonoBehaviour
     private Tween _fadeTween;
     private Tween _hideDelayTween;
     private float _currentNormalized;
+    private float _currentValue;
+    private float _maxValue;
+    private bool _isPreviewing;
 
     private void Reset()
     {
@@ -92,6 +100,8 @@ public class GenericGauge : MonoBehaviour
         maxValue = Mathf.Max(maxValue, 0.0001f);
         float targetNormalized = Mathf.Clamp01(currentValue / maxValue);
 
+        _currentValue = currentValue;
+        _maxValue = maxValue;
         UpdateLabel(currentValue, maxValue);
 
         if (targetNormalized >= 1f && _hideWhenFull)
@@ -117,6 +127,32 @@ public class GenericGauge : MonoBehaviour
 
         if (_hideWhenFull && Mathf.Approximately(targetNormalized, 1f))
             HideGauge();
+    }
+
+    public void ShowPreview(float previewedValue)
+    {
+        float previewedNormalized = Mathf.Clamp01(previewedValue / _maxValue);
+        bool isLoss = previewedNormalized < _currentNormalized;
+
+        _isPreviewing = true;
+        _fillTween?.Kill();
+        _fillImage.fillAmount = Mathf.Min(previewedNormalized, _currentNormalized);
+        _previewFillImage.fillAmount = Mathf.Max(previewedNormalized, _currentNormalized);
+        _previewFillImage.color = isLoss ? _previewLossColor : _previewGainColor;
+        _previewFillImage.gameObject.SetActive(!Mathf.Approximately(previewedNormalized, _currentNormalized));
+        UpdateLabel(previewedValue, _maxValue);
+    }
+
+    public void HidePreview()
+    {
+        if (!_isPreviewing)
+            return;
+
+        _isPreviewing = false;
+        _fillTween?.Kill();
+        _fillImage.fillAmount = _currentNormalized;
+        _previewFillImage.gameObject.SetActive(false);
+        UpdateLabel(_currentValue, _maxValue);
     }
 
     public void HideGauge(bool instant = false, TweenCallback onComplete = null)
@@ -216,7 +252,7 @@ public class GenericGauge : MonoBehaviour
         chunkRect.localScale = Vector3.one;
         chunkRect.pivot = isDamage ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 0.5f);
 
-        chunk.color = _chunkColor;
+        chunk.color = isDamage ? _previewLossColor : _chunkColor;
     }
 
     private void AnimateChunk(Image chunk)

@@ -1,23 +1,26 @@
 using Deckbuilder.StatusEffects;
+using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-[RequireComponent(typeof(Image))]
 public class StatusEffectDisplay : MonoBehaviour
 {
-    [SerializeField] private Image _icon;
-    [SerializeField] private TMP_Text _stacksLabel;
+    [SerializeField, Required] private Image _icon;
+    [SerializeField, Required] private TMP_Text _stacksLabel;
 
-    private void Reset()
+    public int CurrentStacks { get; set; }
+    public int ShownStacks { get; private set; }
+
+    public void Setup(StatusEffectConfig config)
     {
-        _icon = GetComponent<Image>();
-        _stacksLabel = GetComponentInChildren<TMP_Text>();
+        _icon.sprite = config.Icon;
     }
 
-    public void Refresh(StatusEffect statusEffect)
+    public void ShowStacks(int stacks, Color color)
     {
-        _icon.sprite = statusEffect.Config.Icon;
-        _stacksLabel.text = statusEffect.Stacks.ToString();
+        ShownStacks = stacks;
+        _stacksLabel.text = stacks.ToString();
+        _stacksLabel.color = color;
     }
 }

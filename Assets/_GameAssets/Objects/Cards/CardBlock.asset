@@ -47,12 +47,12 @@ MonoBehaviour:
     - rid: 3017391413039464558
       type: {class: GainBlockCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
-        m_targets: 1
+        m_targets: 0
         m_targetTeams: 1
         m_block: 5
     - rid: 3017391413039464559
       type: {class: GainBlockCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
-        m_targets: 1
+        m_targets: 0
         m_targetTeams: 1
         m_block: 8

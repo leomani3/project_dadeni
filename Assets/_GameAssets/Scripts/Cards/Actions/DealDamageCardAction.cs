@@ -11,8 +11,14 @@ namespace Deckbuilder.Cards.Actions
 
         public float Damage => m_damage;
 
-        public override string DescriptionFormat => "Deal {0} damage";
+        protected override string EffectZoneDescriptionFormat => "Deal {0} damage";
+        protected override string SelfDescriptionFormat => "You take {0} damage";
         public override object[] DescriptionValues => new object[] { m_damage };
+
+        protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
+        {
+            _unit.TakeDamage(_caster.ModifyDamageDealt(m_damage));
+        }
 
         protected override void ApplyTo(Entity _entity, CardActionContext _context)
         {
@@ -20,19 +26,23 @@ namespace Deckbuilder.Cards.Actions
                 _health.TakeDamage(GetDamageDealtBy(_context.Caster), false);
         }
 
+        protected override float? AmountBeforeStatusEffects => m_damage;
+
+        protected override float ModifyAmountByStatusEffects(Entity _caster, Entity _targetOrNull)
+        {
+            float _damage = GetDamageDealtBy(_caster);
+
+            if (_targetOrNull == null)
+                return _damage;
+
+            _targetOrNull.TryGetModule(out StatusEffectModule _targetStatusEffects);
+            return _targetStatusEffects.ModifyDamageTaken(_damage);
+        }
+
         private float GetDamageDealtBy(Entity _caster)
         {
             _caster.TryGetModule(out StatusEffectModule _casterStatusEffects);
-
-            float _damage = m_damage;
-
-            if (_casterStatusEffects.TryGetStatusEffect(StatusEffectType.Strength, out StatusEffect _strength))
-                _damage += _strength.Stacks * _strength.Config.Potency;
-
-            if (_casterStatusEffects.TryGetStatusEffect(StatusEffectType.Weak, out StatusEffect _weak))
-                _damage *= 1f - _weak.Config.Potency / 100f;
-
-            return _damage;
+            return _casterStatusEffects.ModifyDamageDealt(m_damage);
         }
     }
 }

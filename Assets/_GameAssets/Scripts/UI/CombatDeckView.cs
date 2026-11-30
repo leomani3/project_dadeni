@@ -73,7 +73,10 @@ public class CombatDeckView : MonoBehaviour
     private readonly List<Card> _flyingViews = new List<Card>();
     private readonly List<Card> _orderedHandViews = new List<Card>();
 
+    private readonly List<Entity> _selectedCardTargets = new List<Entity>();
+
     private CombatDeck _deck;
+    private Entity _caster;
     private Card _hoveredView;
     private Card _draggedView;
     private Vector2 _pressScreenPosition;
@@ -93,10 +96,11 @@ public class CombatDeckView : MonoBehaviour
 
     private Camera EventCamera => _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
 
-    public void Bind(CombatDeck _combatDeck)
+    public void Bind(CombatDeck _combatDeck, Entity _cardCaster)
     {
         Unbind();
 
+        _caster = _cardCaster;
         _deck = _combatDeck;
         foreach (CardPile _pile in EnumeratePiles())
         {
@@ -133,6 +137,8 @@ public class CombatDeckView : MonoBehaviour
         _hoveredView = null;
         _draggedView = null;
         _selectedCard = null;
+        _caster = null;
+        _selectedCardTargets.Clear();
         _isInteractable = false;
         _targetingArrow.Hide();
     }
@@ -174,6 +180,12 @@ public class CombatDeckView : MonoBehaviour
         _arrowLockedWorldPoint = _worldPoint;
     }
 
+    public void SetSelectedCardTargetsThisFrame(IReadOnlyList<Entity> _targets)
+    {
+        _selectedCardTargets.Clear();
+        _selectedCardTargets.AddRange(_targets);
+    }
+
     private void OnDestroy()
     {
         UnsubscribeFromDeck();
@@ -212,6 +224,18 @@ public class CombatDeckView : MonoBehaviour
         DespawnUnclaimedDetachedViews();
         _pendingSourcePiles.Clear();
         UpdateTargetingArrow();
+        RefreshHandAmounts();
+    }
+
+    private void RefreshHandAmounts()
+    {
+        if (_caster != null)
+        {
+            foreach (KeyValuePair<CardInstance, Card> _pair in _handViews)
+                _pair.Value.RefreshAmounts(_caster, _pair.Key == _selectedCard ? _selectedCardTargets : (IReadOnlyList<Entity>)Array.Empty<Entity>());
+        }
+
+        _selectedCardTargets.Clear();
     }
 
     private void UpdateHotkeys()

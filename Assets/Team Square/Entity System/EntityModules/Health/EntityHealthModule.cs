@@ -114,8 +114,8 @@ public class EntityHealthModule : EntityModule
     {
         if (_isDead || amount <= 0f) return;
 
-        if (!ignoreVulnerable && _statusEffectModule.TryGetStatusEffect(StatusEffectType.Vulnerable, out StatusEffect vulnerable))
-            amount *= 1f + vulnerable.Config.Potency / 100f;
+        if (!ignoreVulnerable)
+            amount = _statusEffectModule.ModifyDamageTaken(amount);
 
         int damage = Mathf.FloorToInt(amount);
 
@@ -146,13 +146,7 @@ public class EntityHealthModule : EntityModule
     {
         if (_isDead || amount <= 0f) return;
 
-        if (_statusEffectModule.TryGetStatusEffect(StatusEffectType.Dexterity, out StatusEffect dexterity))
-            amount += dexterity.Stacks * dexterity.Config.Potency;
-
-        if (_statusEffectModule.TryGetStatusEffect(StatusEffectType.Frail, out StatusEffect frail))
-            amount *= 1f - frail.Config.Potency / 100f;
-
-        int gainedBlock = Mathf.FloorToInt(amount);
+        int gainedBlock = Mathf.FloorToInt(_statusEffectModule.ModifyBlockGained(amount));
         if (gainedBlock <= 0) return;
 
         SetBlock(_block + gainedBlock);

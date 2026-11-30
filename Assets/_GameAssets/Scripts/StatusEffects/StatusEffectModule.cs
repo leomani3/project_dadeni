@@ -56,6 +56,61 @@ namespace Deckbuilder.StatusEffects
             return _statusEffects.TryGetValue(type, out statusEffect);
         }
 
+        public float ModifyDamageDealt(float damage)
+        {
+            return ModifyDamageDealt(_statusEffects, damage);
+        }
+
+        public static float ModifyDamageDealt(IReadOnlyDictionary<StatusEffectType, StatusEffect> statusEffects, float damage)
+        {
+            if (statusEffects.TryGetValue(StatusEffectType.Strength, out StatusEffect strength))
+                damage += strength.Stacks * strength.Config.Potency;
+
+            if (statusEffects.TryGetValue(StatusEffectType.Weak, out StatusEffect weak))
+                damage *= 1f - weak.Config.Potency / 100f;
+
+            return damage;
+        }
+
+        public float ModifyDamageTaken(float damage)
+        {
+            return ModifyDamageTaken(_statusEffects, damage);
+        }
+
+        public static float ModifyDamageTaken(IReadOnlyDictionary<StatusEffectType, StatusEffect> statusEffects, float damage)
+        {
+            if (statusEffects.TryGetValue(StatusEffectType.Vulnerable, out StatusEffect vulnerable))
+                damage *= 1f + vulnerable.Config.Potency / 100f;
+
+            return damage;
+        }
+
+        public float ModifyBlockGained(float block)
+        {
+            return ModifyBlockGained(_statusEffects, block);
+        }
+
+        public static float ModifyBlockGained(IReadOnlyDictionary<StatusEffectType, StatusEffect> statusEffects, float block)
+        {
+            if (statusEffects.TryGetValue(StatusEffectType.Dexterity, out StatusEffect dexterity))
+                block += dexterity.Stacks * dexterity.Config.Potency;
+
+            if (statusEffects.TryGetValue(StatusEffectType.Frail, out StatusEffect frail))
+                block *= 1f - frail.Config.Potency / 100f;
+
+            return block;
+        }
+
+        public Dictionary<StatusEffectType, StatusEffect> CopyStatusEffects()
+        {
+            Dictionary<StatusEffectType, StatusEffect> copy = new Dictionary<StatusEffectType, StatusEffect>(_statusEffects.Count);
+
+            foreach (StatusEffect statusEffect in _statusEffects.Values)
+                copy.Add(statusEffect.Config.Type, new StatusEffect(statusEffect.Config) { Stacks = statusEffect.Stacks });
+
+            return copy;
+        }
+
         public void ApplyStatusEffect(StatusEffectConfig config, int stacks)
         {
             if (config.IsDebuff && stacks > 0 && TryNegateWithArtifact())

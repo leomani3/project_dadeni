@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Deckbuilder.Cards;
 using Deckbuilder.StatusEffects;
 using UnityEngine;
 
@@ -23,6 +24,7 @@ public class EntityHUDModule : EntityModule
     private StatusEffectModule _statusEffectModule;
     private EntityHUD _hud;
     private int _lastBlock;
+    private bool _isOutcomePreviewShownThisFrame;
     private float _nextFloatingTextTime;
     private readonly Queue<PendingFloatingText> _pendingFloatingTexts = new Queue<PendingFloatingText>();
     private readonly List<float> _floatingTextSlotReleaseTimes = new List<float>();
@@ -68,6 +70,20 @@ public class EntityHUDModule : EntityModule
 
         SpawnFloatingText(_pendingFloatingTexts.Dequeue());
         _nextFloatingTextTime = Time.time + _floatingTextInterval;
+    }
+
+    private void LateUpdate()
+    {
+        if (_hud != null && !_isOutcomePreviewShownThisFrame)
+            _hud.HideOutcomePreview();
+
+        _isOutcomePreviewShownThisFrame = false;
+    }
+
+    public void ShowOutcomePreviewThisFrame(UnitOutcomePreview unit)
+    {
+        _isOutcomePreviewShownThisFrame = true;
+        _hud.ShowOutcomePreview(unit);
     }
 
     private void OnEnable()

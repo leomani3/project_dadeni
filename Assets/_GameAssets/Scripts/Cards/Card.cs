@@ -35,12 +35,15 @@ namespace Deckbuilder.Cards
         [SerializeField, Required] private GameObject _playableHighlight;
         [SerializeField] private Color _upgradeHighlightColor = new Color(0.36f, 0.9f, 0.36f);
         [SerializeField] private Color _unaffordableCostColor = new Color(1f, 0.28f, 0.22f);
+        [SerializeField] private Color _increasedAmountColor = new Color(0.36f, 0.9f, 0.36f);
+        [SerializeField] private Color _decreasedAmountColor = new Color(1f, 0.28f, 0.22f);
         [SerializeField, Range(0f, 1f)] private float _flipPortionOfFlight = 0.3f;
         [SerializeField, Range(0.01f, 1f)] private float _shrinkPortionOfFlight = 0.35f;
 
         private bool _highlightUpgradeDifferences;
         private Color _affordableCostColor;
         private Sequence _motionTween;
+        private readonly List<CardAmountPreview?> _amountPreviews = new List<CardAmountPreview?>();
 
         public CardInstance Instance { get; private set; }
         public RectTransform RectTransform => _rectTransform;
@@ -62,6 +65,7 @@ namespace Deckbuilder.Cards
         public void Initialize(CardInstance _instance, bool _highlightDifferences)
         {
             Instance = _instance;
+            _amountPreviews.Clear();
             _highlightUpgradeDifferences = Instance.IsUpgraded && _highlightDifferences;
 
             _titleLabel.text = BuildTitle();
@@ -71,6 +75,29 @@ namespace Deckbuilder.Cards
             _illustration.sprite = Config.Illustration;
             _illustration.enabled = Config.Illustration != null;
             SetHotkey(string.Empty);
+        }
+
+        public void RefreshAmounts(Entity _caster, IReadOnlyList<Entity> _entitiesInEffectZone)
+        {
+            IReadOnlyList<CardAction> _actions = Instance.Actions;
+            bool _hasChanged = false;
+
+            for (int i = 0; i < _actions.Count; i++)
+            {
+                CardAmountPreview? _preview = _actions[i].PreviewFirstDescriptionValue(_caster, _entitiesInEffectZone);
+
+                if (i == _amountPreviews.Count)
+                    _amountPreviews.Add(null);
+
+                if (_amountPreviews[i]?.CurrentAmount == _preview?.CurrentAmount)
+                    continue;
+
+                _amountPreviews[i] = _preview;
+                _hasChanged = true;
+            }
+
+            if (_hasChanged)
+                _descriptionText.SetText(BuildDescription(), true);
         }
 
         public void SetBlocksRaycasts(bool _blocksRaycasts)
@@ -224,6 +251,14 @@ namespace Deckbuilder.Cards
 
             for (int i = 0; i < _displayedActions.Count; i++)
             {
+                CardAmountPreview? _preview = i < _amountPreviews.Count ? _amountPreviews[i] : null;
+
+                if (_preview.HasValue)
+                {
+                    _lines.Add(BuildPreviewedActionLine(_displayedActions[i], _preview.Value));
+                    continue;
+                }
+
                 CardAction _comparedAction = i < _baseActions.Count ? _baseActions[i] : null;
                 _lines.Add(BuildActionLine(_displayedActions[i], _comparedAction));
             }
@@ -232,6 +267,20 @@ namespace Deckbuilder.Cards
                 _lines.Add(Config.GetExhausts(false) ? EXHAUST_KEYWORD : Highlight(EXHAUST_KEYWORD));
 
             return string.Join("\n", _lines);
+        }
+
+        private string BuildPreviewedActionLine(CardAction _action, CardAmountPreview _preview)
+        {
+            object[] _values = _action.DescriptionValues;
+            string _amount = FormatValue(_preview.CurrentAmount);
+
+            if (_preview.CurrentAmount > _preview.BaseAmount)
+                _amount = Colorize(_amount, _increasedAmountColor);
+            else if (_preview.CurrentAmount < _preview.BaseAmount)
+                _amount = Colorize(_amount, _decreasedAmountColor);
+
+            _values[0] = _amount;
+            return Format(_action.DescriptionFormat, _values);
         }
 
         private string BuildActionLine(CardAction _action, CardAction _comparedAction)
@@ -260,7 +309,12 @@ namespace Deckbuilder.Cards
             if (!_highlightUpgradeDifferences)
                 return _text;
 
-            return $"<color=#{ColorUtility.ToHtmlStringRGBA(_upgradeHighlightColor)}>{_text}</color>";
+            return Colorize(_text, _upgradeHighlightColor);
+        }
+
+        private static string Colorize(string _text, Color _color)
+        {
+            return $"<color=#{ColorUtility.ToHtmlStringRGBA(_color)}>{_text}</color>";
         }
 
         private static string Format(string _format, object[] _values)

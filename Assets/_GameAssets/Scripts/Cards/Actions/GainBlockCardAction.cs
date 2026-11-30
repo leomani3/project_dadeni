@@ -1,4 +1,5 @@
 using System;
+using Deckbuilder.StatusEffects;
 using UnityEngine;
 
 namespace Deckbuilder.Cards.Actions
@@ -10,8 +11,26 @@ namespace Deckbuilder.Cards.Actions
 
         public float Block => m_block;
 
-        public override string DescriptionFormat => "Gain {0} block";
+        protected override string EffectZoneDescriptionFormat => "Gain {0} block";
+        protected override string SelfDescriptionFormat => "You gain {0} block";
         public override object[] DescriptionValues => new object[] { m_block };
+
+        protected override float? AmountBeforeStatusEffects => m_block;
+
+        protected override float ModifyAmountByStatusEffects(Entity _caster, Entity _targetOrNull)
+        {
+            if (m_block <= 0f)
+                return m_block;
+
+            Entity _receiver = _targetOrNull != null ? _targetOrNull : _caster;
+            _receiver.TryGetModule(out StatusEffectModule _targetStatusEffects);
+            return _targetStatusEffects.ModifyBlockGained(m_block);
+        }
+
+        protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
+        {
+            _unit.GainBlock(m_block);
+        }
 
         protected override void ApplyTo(Entity _entity, CardActionContext _context)
         {

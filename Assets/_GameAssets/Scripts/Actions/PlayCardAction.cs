@@ -50,7 +50,7 @@ namespace Deckbuilder.Actions
 
             if (_move.Delivery == ImpactDelivery.Instant)
             {
-                CardExecutor.ApplyToZone(_context);
+                CardExecutor.ApplyOnArrival(_context);
                 return;
             }
 
@@ -59,7 +59,7 @@ namespace Deckbuilder.Actions
 
             if (_move.Delivery == ImpactDelivery.ProjectileToTargetCell || _targets.Count == 0)
             {
-                LaunchProjectile(_move.Projectile, _origin, m_targetCell.transform.position, Vector3.up, () => CardExecutor.ApplyToZone(_context));
+                LaunchProjectile(_move.Projectile, _origin, m_targetCell.transform.position, Vector3.up, () => CardExecutor.ApplyOnArrival(_context));
                 return;
             }
 
@@ -76,7 +76,7 @@ namespace Deckbuilder.Actions
                     CardExecutor.ApplyToEntity(_context, _target);
 
                     if (--_remaining == 0)
-                        CardExecutor.ApplyToTargetCell(_context);
+                        CardExecutor.ApplyOnLastArrival(_context);
                 });
             }
         }

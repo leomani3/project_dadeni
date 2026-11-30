@@ -13,8 +13,14 @@ namespace Deckbuilder.Cards.Actions
         public ActionResourceConfig Resource => m_resource;
         public int Amount => m_amount;
 
-        public override string DescriptionFormat => "Gain {0} {1}";
+        protected override string EffectZoneDescriptionFormat => "Gain {0} {1}";
+        protected override string SelfDescriptionFormat => "You gain {0} {1}";
         public override object[] DescriptionValues => new object[] { m_amount, m_resource.DisplayName };
+
+        protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
+        {
+            _unit.GainResource(m_resource, m_amount);
+        }
 
         protected override void ApplyTo(Entity _entity, CardActionContext _context)
         {

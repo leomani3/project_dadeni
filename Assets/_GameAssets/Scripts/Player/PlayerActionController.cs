@@ -41,6 +41,7 @@ namespace Deckbuilder.Player
         private readonly List<GridCell> m_targetCells = new();
         private readonly List<GridCell> m_blockedTargetCells = new();
         private readonly List<GridCell> m_hoveredCells = new();
+        private readonly List<Entity> m_targetedEntities = new();
         private readonly List<RaycastResult> m_uiRaycastResults = new();
 
         protected override void OnInitialize()
@@ -258,6 +259,10 @@ namespace Deckbuilder.Player
                 m_grid.GetCellsInZone(_targetCell.Coordinate, _effectZone.Shape, _effectZone.MaxRange, _effectZone.MinRange, m_zoneCells);
                 m_effectZoneHighlight.Set(m_zoneCells);
 
+                CollectTargetedEntities(_entityCell);
+                _deckView.SetSelectedCardTargetsThisFrame(m_targetedEntities);
+                ShowOutcomePreviews(_card);
+
                 m_hoveredCells.Clear();
                 m_hoveredCells.Add(_targetCell);
                 m_targetCellHighlight.Set(m_hoveredCells);
@@ -285,6 +290,34 @@ namespace Deckbuilder.Player
                 PlayCard(_card, _targetCell);
             else if (Mouse.current.leftButton.wasPressedThisFrame && !_isLockedOnSelf)
                 _deckView.CancelSelection();
+        }
+
+        private void ShowOutcomePreviews(CardInstance _card)
+        {
+            CardOutcomePreview _preview = new CardOutcomePreview(_card, Owner, m_targetedEntities);
+
+            foreach (UnitOutcomePreview _unit in _preview.Units)
+            {
+                _unit.Entity.TryGetModule(out EntityHUDModule _hud);
+                _hud.ShowOutcomePreviewThisFrame(_unit);
+            }
+        }
+
+        private void CollectTargetedEntities(GridCell _ownerEffectiveCell)
+        {
+            m_targetedEntities.Clear();
+
+            foreach (GridCell _cell in m_zoneCells)
+            {
+                Entity _entity = _cell == _ownerEffectiveCell ? Owner : _cell.Occupant;
+                bool _isLeftByOwner = _entity == Owner && _cell != _ownerEffectiveCell;
+
+                if (_entity == null || _isLeftByOwner)
+                    continue;
+
+                if (_entity.TryGetModule(out EntityHealthModule _health) && !_health.IsDead)
+                    m_targetedEntities.Add(_entity);
+            }
         }
 
         private bool IsLockedOnSelf(GridCell _entityCell)
