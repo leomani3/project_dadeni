@@ -250,7 +250,25 @@ Card actions that act on the combat piles all resolve in `CardAction.ApplyToCard
 - `CardActionContext.Resolution.LastSelectedCardCount` is what `drawsThatMany` reads.
 - Change a card in a pile, then call `CombatDeck.NotifyCardChanged`: the hand view refreshes, and a card outside the hand is revealed mid-screen. New cards are revealed the same way.
 
-`CardChoice<T>` (Core) holds the picks and their limits. Hand choices happen in the hand itself (`CombatDeckView`: click or number keys, picks move to a row above); pile choices open the scrollable grid of `CardChoiceView`, with a button (Tab) to look at the board. Space or Enter confirms. The draw pile is shown sorted so its order stays hidden.
+`CardChoice<T>` (Core) holds the picks and their limits. Hand choices happen in the hand itself (`CombatDeckView`: click or number keys, picks move to a row above); pile choices open `CardChoiceView`, as a row when the cards fit in one and as a scrollable grid otherwise, with a button (Tab) to look at the board. Space or Enter confirms. The draw pile is shown sorted so its order stays hidden.
+
+### Card layouts (`_GameAssets/Scripts/UI/CardLayouts/`)
+**Any screen that lines up cards drops in one of the two prefabs of `Prefabs/UI/Card Layouts/`**, never a hand-made layout: `CardLayout_Horizontal` (one centred row, overlapping once it is wider than its rect) and `CardLayout_Grid` (columns deduced from its width, incomplete rows aligned left, vertical scroll). Resize the instance's rect and override card scale, spacing or max columns on it; selecting it outlines the cards in the Scene view. Both follow their rect when it is resized.
+
+`Show(cards)`, `Add`, `Remove` and `Clear` own the pooled `Card` views, hover scale and tooltips. The screen listens to `onCardClicked` / `onCardHoverChanged` and calls `SetEmphasized` on its selected cards. **`Clear` a layout before its screen is destroyed**, since it parents pooled clones. A view owned elsewhere (the picked cards of the hand) only borrows the positions, through `GetWorldPosition`.
+
+Unity's `LayoutGroup`s are not used on cards: they overwrite the anchors of pooled views and fight their tweens. The positions are `CardArrangement` in `Dadeni.Core`.
+
+| Where | Layout | Component |
+|---|---|---|
+| Picked cards of a hand choice | `CardLayout_Horizontal` (positions only) | `CombatDeckView._pickedRow` |
+| Pile choice, cards fitting in one row | `CardLayout_Horizontal` | `CardChoiceView._pileRow` |
+| Pile choice, more cards | `CardLayout_Grid` | `CardChoiceView._pileGrid` |
+| Pile viewer | `CardLayout_Grid` | `CardPileView._grid` |
+
+Minimal use: `_layout.onCardClicked += HandleCardClicked; _layout.Show(cards);` and later `_layout.Clear();`. Keep the table up to date when a screen starts using one.
+
+**Clicking a combat pile opens `CardPileView`** (draw, discard, exhaust), which closes only with its button or Escape, and follows the pile while open. `CombatDeck.GetCardsForDisplay` orders it: the draw pile sorted so its real order stays hidden, the others most recent first. While it is open `CombatManager.IsViewingPile` blocks the board, the hand and the hotkeys. It cannot open during a card choice, and a choice closes it.
 
 ### Action resources (`_GameAssets/Scripts/ActionResources/`)
 **AP, MP and every character-specific resource are one concept: an `ActionResourceConfig` asset** (`Objects/Action Resources/`: `ActionPoints`, `MovementPoints`, `Arrows`). It carries the display data (name, short name, colour — the colour tints the card's cost icon, `CardRessourceType_Energy.png`, which is stored in greyscale for that reason; AP's colour is the icon's original cyan) and the rules: the max is **always a stat** (`m_maxStat`, read from the entity's stats at combat start and every turn start, so meta-progression and modifiers raise it like any other stat), whether combat starts full, whether it refills at turn start, and how much is gained at turn end (clamped to the max). Arrows read `StatType.MaxArrows` (3 on `Player_StatDefinition`), start full, do not refill, and gain 1 per turn end. A new resource therefore also needs its own `StatType` entry and a base value on the stat definition of every entity that has it.
@@ -264,7 +282,7 @@ Cards name their cost resource per variant (`m_costResource` / `m_costResourceUp
 
 **A label opts in by carrying an `AccentText` component**, which installs itself as the label's TMP `textPreprocessor`. **Whether icons show is the caller's choice, made per call**: `accentText.SetText(text, withIcons)`, so the same word can appear with its icon in one place and without it in another; there is no per-word or per-label setting. Icons always come after the word. For now every caller shows icons and every word uses the library default colour: card descriptions pass `true`, and the `showIcons` parameter of `QueueFloatingText` / `SpawnWorldText` / `SpawnScreenText` defaults to `true`. Text authored in the inspector or assigned to the label's `.text` is accented too, with the icon choice of the last `SetText` (none by default). Callers never write accent tags themselves. TMP only runs the preprocessor for `.text` and the serialized text, not for `SetText` calls that bypass it.
 
-Matching is `AccentWordMatcher` in `Dadeni.Core`: case-insensitive, whole words only, longest spelling first, ignoring the inside of rich-text tags. **An explicit `<color>` wins** (the rest-site upgrade green stays green; the word only gains its icon), and `<noparse>` opts a word out.
+Matching is `AccentWordMatcher` in `Dadeni.Core`: case-insensitive, whole words only, longest spelling first, ignoring the inside of rich-text tags. **An explicit `<color>` wins** (the rest-site upgrade green stays green; the word only gains its icon), and `<noparse>` opts a word out. **A card name written in a text goes through `CardInstance.AccentedName`**, which tags it `<card>`: it gets the library default colour and is never read as an accent word, so a card named Block shows no block icon or tooltip. Only `AccentText` labels understand the tag.
 
 Icons are packed into one generated TMP sprite asset, `Resources/Sprite Assets/AccentWordIcons`, which must stay in a `Resources/Sprite Assets` folder because TMP loads it by name. **Never edit it by hand.** It rebuilds itself when the set of icons changes; press `RebuildIconSpriteAsset` on the library after changing icon scale or offset, or repainting a sprite. Icons are addressed by sprite name, so two different icons may not share one.
 
@@ -278,7 +296,7 @@ A hoverable thing carries a `TooltipSource`, which returns an ordered list of `T
 - `EntityStatusTooltip` (on `Enemy.prefab`, driven by `EntityHoverModule`) — one tooltip per active status effect.
 - `CardTooltip` (on `Card.prefab`) — first a full preview of each card the actions create (`CardAction.TryGetReferencedCard`: added cards and transform results), then one tooltip per distinct accent word of the card description, in reading order. `CombatDeckView` drives it from its hovered view, so it hides while a card is dragged or selected.
 
-A `TooltipContent` is either text or a card. `TooltipCanvas` keeps its own unpooled `Card` views for the latter, because it moves their anchors, and lays both out in one stack. Card previews show real values like the hand, using the hovered card's caster.
+A `TooltipContent` is either text or a card. `TooltipCanvas` keeps its own unpooled `Card` views for the latter, because it moves their anchors, and lays both out in one stack. Card previews show real values like the hand, using the hovered card's caster. `m_cardSize` is as wide as the card's body, so bodies line up with the text tooltips and the ribbon overhangs; `CardTooltip.m_boundsHorizontalInset` brings every card's tooltips closer.
 
 `TooltipView` (`Prefabs/UI/Tooltip.prefab`) sizes itself to its text; tune padding, min and max text width there. Titles and bodies go through `AccentText`, so accent words bring their own colour and icon. `StatusEffectConfig` descriptions are format strings: `{0}` stacks, `{1}` potency, `{2}` stacks × potency, with .NET formats allowed (`{2:+0;-0}`).
 
@@ -300,6 +318,7 @@ Where pooling is used it is direct Lean Pool: `LeanPool.Spawn(prefab, ...)` / `L
 
 ## Conventions
 
+- **Showing several cards on a screen always goes through a card layout prefab** (`Prefabs/UI/Card Layouts/`, see Card layouts): never spawn and position cards by hand, never put a Unity `LayoutGroup` on them.
 - Serialized private fields use `_camelCase`; method parameters are often `_camelCase`; public SO/data fields are plain `camelCase`.
 - Logging goes through the `DrowsyLogger` extension methods on `UnityEngine.Object`: `this.Log(msg)`, `this.LogWarning(msg)`, `this.LogError(msg)` — colored and prefixed with the object name. Prefer these over raw `Debug.Log` in new MonoBehaviours.
 - Inspector-visible dictionaries/sets use `Utils.SerializableDictionary` / `SerializableHashSet`.

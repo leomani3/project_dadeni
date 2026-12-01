@@ -85,7 +85,7 @@ namespace Deckbuilder.Cards.Actions
             if (m_pile != CardPileType.DrawPile || m_lookedAtCount > 0)
                 return _cards;
 
-            return _cards.OrderBy(_card => _card.Type).ThenBy(_card => _card.Title, StringComparer.Ordinal).ThenBy(_card => _card.IsUpgraded);
+            return CombatDeck.SortToHideOrder(_cards);
         }
     }
 }

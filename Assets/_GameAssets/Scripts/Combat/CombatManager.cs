@@ -45,6 +45,7 @@ namespace Deckbuilder.Combat
         public bool IsPlayerTurn => Phase == CombatPhase.PlayerTurn;
         public bool IsEndTurnQueued { get; private set; }
         public bool IsChoosingCards { get; private set; }
+        public bool IsViewingPile => m_combatCanvas.IsViewingPile;
 
         private readonly List<Entity> m_enemies = new();
         private readonly List<Entity> m_enemiesTakingTurn = new();
@@ -102,6 +103,7 @@ namespace Deckbuilder.Combat
             m_combatCanvas.onEndTurnClicked += EndPlayerTurn;
             m_combatCanvas.onEndCombatClicked += EndCombat;
             m_combatCanvas.onLockPlacementClicked += LockPlacement;
+            m_combatCanvas.onPileClicked += ShowPile;
             m_combatCanvas.Open();
 
             m_player = _player;
@@ -156,6 +158,8 @@ namespace Deckbuilder.Combat
             m_combatCanvas.onEndTurnClicked -= EndPlayerTurn;
             m_combatCanvas.onEndCombatClicked -= EndCombat;
             m_combatCanvas.onLockPlacementClicked -= LockPlacement;
+            m_combatCanvas.onPileClicked -= ShowPile;
+            m_combatCanvas.HidePile();
             m_combatCanvas.HideCardChoice();
             m_combatCanvas.DeckView.Unbind();
             m_combatCanvas.ClearResources();
@@ -188,9 +192,16 @@ namespace Deckbuilder.Combat
             StartCoroutine(PlayEnemyTurns());
         }
 
+        private void ShowPile(CardPileType _pile)
+        {
+            if (IsCombatRunning && !IsChoosingCards)
+                m_combatCanvas.ShowPile(m_deck, _pile, m_player);
+        }
+
         public IEnumerator ChooseCards(CardChoice<CardInstance> _choice, CardPileType _pile, string _prompt)
         {
             IsChoosingCards = true;
+            m_combatCanvas.HidePile();
             m_combatCanvas.DeckView.BeginCardChoice(_pile == CardPileType.Hand ? _choice : null);
 
             while (m_combatCanvas.DeckView.IsReceivingCards)
@@ -250,9 +261,9 @@ namespace Deckbuilder.Combat
             GridCell _hoveredCell = m_grid.GetCellUnderCursor(m_cellLayerMask);
 
             ShowHoveredCell(_hoveredCell);
-            SetHoveredEnemy(GetHoveredEnemy(_hoveredCell));
+            SetHoveredEnemy(IsViewingPile ? null : GetHoveredEnemy(_hoveredCell));
 
-            if (Phase == CombatPhase.Placement)
+            if (Phase == CombatPhase.Placement && !IsViewingPile)
                 UpdatePlacement(_hoveredCell);
         }
 

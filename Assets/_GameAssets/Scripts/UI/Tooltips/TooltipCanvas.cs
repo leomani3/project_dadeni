@@ -12,7 +12,7 @@ namespace Deckbuilder.UI
         [SerializeField, Required] private TooltipView m_tooltipPrefab;
         [SerializeField, Required] private Card m_cardPrefab;
         [SerializeField, Min(0f)] private float m_cardScale = 1f;
-        [SerializeField] private Vector2 m_cardSize = new Vector2(280f, 364f);
+        [SerializeField] private Vector2 m_cardSize = new Vector2(230f, 364f);
         [SerializeField, Min(0f)] private float m_tooltipSpacing = 8f;
         [SerializeField, Min(0f)] private float m_sourceDistance = 12f;
         [SerializeField, Min(0f)] private float m_screenMargin = 12f;

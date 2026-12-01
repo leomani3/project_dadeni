@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Utils;
 
@@ -164,6 +165,24 @@ namespace Deckbuilder.Cards
                 default:
                     throw new ArgumentOutOfRangeException(nameof(_pile), _pile, "This pile is not part of the combat deck.");
             }
+        }
+
+        public List<CardInstance> GetCardsForDisplay(CardPileType _pile)
+        {
+            if (_pile == CardPileType.DrawPile)
+                return SortToHideOrder(DrawPile.Cards);
+
+            List<CardInstance> _cards = GetPile(_pile).Cards.ToList();
+
+            if (_pile != CardPileType.Hand)
+                _cards.Reverse();
+
+            return _cards;
+        }
+
+        public static List<CardInstance> SortToHideOrder(IEnumerable<CardInstance> _cards)
+        {
+            return _cards.OrderBy(_card => _card.Type).ThenBy(_card => _card.Title, StringComparer.Ordinal).ThenBy(_card => _card.IsUpgraded).ToList();
         }
 
         public List<CardInstance> GetSelectableCardsTopFirst(CardPileType _pile)

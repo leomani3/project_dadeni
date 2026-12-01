@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Deckbuilder.ActionResources;
 using Deckbuilder.Cards.Actions;
+using Deckbuilder.Text;
 
 namespace Deckbuilder.Cards
 {
@@ -10,6 +11,7 @@ namespace Deckbuilder.Cards
         public bool IsUpgraded { get; private set; }
 
         public string Title => Config.Title;
+        public string AccentedName => AccentWordMatcher.TagCardName(ToString());
         public CardType Type => Config.Type;
         public bool IsPower => Config.IsPower;
         public PowerTrigger PowerTrigger => Config.PowerTrigger;

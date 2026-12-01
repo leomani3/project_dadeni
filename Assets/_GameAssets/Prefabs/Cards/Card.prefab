@@ -386,6 +386,7 @@ MonoBehaviour:
   _illustration: {fileID: 2892532244896358359}
   _playableHighlight: {fileID: 4165100663361931980}
   _upgradeHighlightColor: {r: 0.36, g: 0.9, b: 0.36, a: 1}
+  _affordableCostColor: {r: 0.98039216, g: 0.9647059, b: 0.9137255, a: 1}
   _unaffordableCostColor: {r: 1, g: 0.28, b: 0.22, a: 1}
   _increasedAmountColor: {r: 0.36, g: 0.9, b: 0.36, a: 1}
   _decreasedAmountColor: {r: 1, g: 0.28, b: 0.22, a: 1}

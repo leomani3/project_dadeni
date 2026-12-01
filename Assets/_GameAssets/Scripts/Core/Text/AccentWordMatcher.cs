@@ -21,6 +21,10 @@ namespace Deckbuilder.Text
 
     public class AccentWordMatcher
     {
+        public const int CARD_NAME_INDEX = -1;
+
+        private const string CARD_NAME_OPENING_TAG = "<card>";
+        private const string CARD_NAME_CLOSING_TAG = "</card>";
         private const string NO_PARSE_OPENING_TAG = "<noparse>";
         private const string NO_PARSE_CLOSING_TAG = "</noparse>";
 
@@ -55,6 +59,20 @@ namespace Deckbuilder.Text
                 _spellings.Sort((_a, _b) => _b.Text.Length.CompareTo(_a.Text.Length));
         }
 
+        public static string TagCardName(string _name)
+        {
+            return CARD_NAME_OPENING_TAG + _name + CARD_NAME_CLOSING_TAG;
+        }
+
+        public static string GetMatchedText(string _text, AccentWordMatch _match)
+        {
+            if (_match.WordIndex != CARD_NAME_INDEX)
+                return _text.Substring(_match.Start, _match.Length);
+
+            int _nameLength = _match.Length - CARD_NAME_OPENING_TAG.Length - CARD_NAME_CLOSING_TAG.Length;
+            return _text.Substring(_match.Start + CARD_NAME_OPENING_TAG.Length, _nameLength);
+        }
+
         public void FindMatches(string _text, List<AccentWordMatch> _matches)
         {
             _matches.Clear();
@@ -71,6 +89,19 @@ namespace Deckbuilder.Text
                         int _end = _text.IndexOf(NO_PARSE_CLOSING_TAG, _position, StringComparison.OrdinalIgnoreCase);
                         _position = _end < 0 ? _text.Length : _end + NO_PARSE_CLOSING_TAG.Length;
                         continue;
+                    }
+
+                    if (StartsWith(_text, _position, CARD_NAME_OPENING_TAG))
+                    {
+                        int _closingTag = _text.IndexOf(CARD_NAME_CLOSING_TAG, _position, StringComparison.OrdinalIgnoreCase);
+
+                        if (_closingTag >= 0)
+                        {
+                            int _length = _closingTag + CARD_NAME_CLOSING_TAG.Length - _position;
+                            _matches.Add(new AccentWordMatch(_position, _length, CARD_NAME_INDEX, _colorDepth > 0));
+                            _position += _length;
+                            continue;
+                        }
                     }
 
                     if (StartsWith(_text, _position, "<color=") || StartsWith(_text, _position, "<#"))

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Deckbuilder.Cards;
+using Deckbuilder.UI;
 using Lean.Pool;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -57,9 +58,7 @@ public class CombatDeckView : MonoBehaviour
     [SerializeField] private Vector2 _selectedPosition = new Vector2(0f, 150f);
     [SerializeField, Min(0f)] private float _selectedScale = 1.1f;
 
-    [SerializeField] private Vector2 _pickedRowPosition = new Vector2(0f, 520f);
-    [SerializeField, Min(0f)] private float _pickedSpacing = 250f;
-    [SerializeField, Min(0f)] private float _pickedRowMaxWidth = 1300f;
+    [SerializeField, Required] private HorizontalCardLayout _pickedRow;
     [SerializeField] private float _unselectableDrop = 60f;
 
     [SerializeField] private Vector2 _revealPosition = new Vector2(0f, 480f);
@@ -84,6 +83,7 @@ public class CombatDeckView : MonoBehaviour
 
     private CardChoice<CardInstance> _handChoice;
     private bool _isChoosingCards;
+    private bool _isInputBlocked;
     private int _revealedThisFrame;
     private CardTargets _selectedCardTargets;
     private CombatDeck _deck;
@@ -107,7 +107,7 @@ public class CombatDeckView : MonoBehaviour
     public bool IsTransferring => _flyingViews.Count > 0 || _arrivingViews.Count > 0;
     public bool IsReceivingCards => _arrivingViews.Count > 0;
 
-    private bool CanPlayCards => _isInteractable && !_isChoosingCards;
+    private bool CanPlayCards => _isInteractable && !_isChoosingCards && !_isInputBlocked;
     private bool CanHoverCards => _handChoice != null || CanPlayCards;
     private Camera EventCamera => _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
 
@@ -159,6 +159,7 @@ public class CombatDeckView : MonoBehaviour
         _isInteractable = false;
         StopListeningToHandChoice();
         _isChoosingCards = false;
+        _isInputBlocked = false;
         _targetingArrow.Hide();
     }
 
@@ -174,6 +175,13 @@ public class CombatDeckView : MonoBehaviour
         }
 
         RefreshHandLayout();
+    }
+
+    public void SetInputBlocked(bool _isBlocked)
+    {
+        _isInputBlocked = _isBlocked;
+        _hoveredView = null;
+        CancelSelection();
     }
 
     public void BeginCardChoice(CardChoice<CardInstance> _handChoiceOrNull)
@@ -712,7 +720,6 @@ public class CombatDeckView : MonoBehaviour
     private void LayOutPicks()
     {
         int _count = _handChoice.Picks.Count;
-        float _spacing = _count > 1 ? Mathf.Min(_pickedSpacing, _pickedRowMaxWidth / (_count - 1)) : 0f;
 
         for (int i = 0; i < _count; i++)
         {
@@ -720,7 +727,7 @@ public class CombatDeckView : MonoBehaviour
                 continue;
 
             _view.RectTransform.SetAsLastSibling();
-            _view.MoveTo(_pickedRowPosition + Vector2.right * ((i - (_count - 1) * 0.5f) * _spacing), 0f, 1f, _layoutDuration);
+            _view.MoveTo(_cardContainer.InverseTransformPoint(_pickedRow.GetWorldPosition(i, _count)), 0f, _pickedRow.CardScale, _layoutDuration);
         }
     }
 

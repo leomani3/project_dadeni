@@ -12,6 +12,7 @@ namespace Deckbuilder.UI
         [SerializeField, Required] private Card m_card;
         [SerializeField, Required] private AccentText m_descriptionText;
         [SerializeField, Required] private RectTransform m_bounds;
+        [SerializeField, Min(0f)] private float m_boundsHorizontalInset = 10f;
 
         private readonly Vector3[] m_corners = new Vector3[4];
 
@@ -48,7 +49,8 @@ namespace Deckbuilder.UI
                 _max = Vector2.Max(_max, _corner);
             }
 
-            return Rect.MinMaxRect(_min.x, _min.y, _max.x, _max.y);
+            float _inset = m_boundsHorizontalInset * m_bounds.lossyScale.x;
+            return Rect.MinMaxRect(_min.x + _inset, _min.y, _max.x - _inset, _max.y);
         }
     }
 }

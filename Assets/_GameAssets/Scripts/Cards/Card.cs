@@ -38,6 +38,7 @@ namespace Deckbuilder.Cards
         [SerializeField, Required] private Image _illustration;
         [SerializeField, Required] private GameObject _playableHighlight;
         [SerializeField] private Color _upgradeHighlightColor = new Color(0.36f, 0.9f, 0.36f);
+        [SerializeField] private Color _affordableCostColor = Color.white;
         [SerializeField] private Color _unaffordableCostColor = new Color(1f, 0.28f, 0.22f);
         [SerializeField] private Color _increasedAmountColor = new Color(0.36f, 0.9f, 0.36f);
         [SerializeField] private Color _decreasedAmountColor = new Color(1f, 0.28f, 0.22f);
@@ -50,7 +51,6 @@ namespace Deckbuilder.Cards
         private CardInstance _displayedCard;
         private bool _isUpgradePreviewed;
         private bool _highlightUpgradeDifferences;
-        private Color _affordableCostColor;
         private Sequence _motionTween;
         private Tween _punchTween;
         private readonly List<CardAmountPreview?> _amountPreviews = new List<CardAmountPreview?>();
@@ -63,11 +63,6 @@ namespace Deckbuilder.Cards
         public bool IsFaceUp { get; private set; } = true;
 
         private CardConfig Config => Instance.Config;
-
-        private void Awake()
-        {
-            _affordableCostColor = _costLabel.color;
-        }
 
         private void Reset()
         {

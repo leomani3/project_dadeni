@@ -100,6 +100,9 @@ namespace Deckbuilder.Text
 
             foreach (AccentWordMatch _match in m_matches)
             {
+                if (_match.WordIndex == AccentWordMatcher.CARD_NAME_INDEX)
+                    continue;
+
                 AccentWord _word = m_words[_match.WordIndex];
                 string _body = BuildTooltipBody(_word);
 
@@ -124,22 +127,32 @@ namespace Deckbuilder.Text
 
         private void AppendAccentedWord(string _text, AccentWordMatch _match, bool _showIcons)
         {
+            string _displayedText = AccentWordMatcher.GetMatchedText(_text, _match);
+
+            if (_match.WordIndex == AccentWordMatcher.CARD_NAME_INDEX)
+            {
+                AppendColored(_displayedText, m_defaultColor, _match.HasExplicitColor);
+                return;
+            }
+
             AccentWord _word = m_words[_match.WordIndex];
             bool _displaysIcon = _showIcons && _word.icon != null;
 
             if (_displaysIcon)
                 m_builder.Append("<nobr>");
 
-            if (!_match.HasExplicitColor)
-                m_builder.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(ResolveColor(_word))).Append('>');
-
-            m_builder.Append(_text, _match.Start, _match.Length);
-
-            if (!_match.HasExplicitColor)
-                m_builder.Append("</color>");
+            AppendColored(_displayedText, ResolveColor(_word), _match.HasExplicitColor);
 
             if (_displaysIcon)
                 m_builder.Append(FormattableString.Invariant($"<space={m_iconSpacing}em><sprite=\"{m_iconSpriteAsset.name}\" name=\"{_word.icon.name}\"></nobr>"));
+        }
+
+        private void AppendColored(string _text, Color _color, bool _hasExplicitColor)
+        {
+            if (_hasExplicitColor)
+                m_builder.Append(_text);
+            else
+                m_builder.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(_color)).Append('>').Append(_text).Append("</color>");
         }
 
         private Color ResolveColor(AccentWord _word)

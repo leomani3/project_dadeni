@@ -14,6 +14,7 @@ public class CombatCanvas : CanvasHandler
     public Action onEndTurnClicked;
     public Action onEndCombatClicked;
     public Action onLockPlacementClicked;
+    public Action<CardPileType> onPileClicked;
 
     [SerializeField] private CustomButton _endTurnButton;
     [SerializeField] private CustomButton _endCombatButton;
@@ -21,6 +22,10 @@ public class CombatCanvas : CanvasHandler
     [SerializeField, Required] private TurnBanner _turnBanner;
     [SerializeField, Required] private CombatDeckView _deckView;
     [SerializeField, Required] private CardChoiceView _cardChoiceView;
+    [SerializeField, Required] private CardPileView _cardPileView;
+    [SerializeField, Required] private CustomButton _drawPileButton;
+    [SerializeField, Required] private CustomButton _discardPileButton;
+    [SerializeField, Required] private CustomButton _exhaustPileButton;
     [SerializeField, Required] private RectTransform _resourceLabelContainer;
     [SerializeField, Required] private TMP_Text _resourceLabelPrefab;
     [SerializeField, Min(0f)] private float _resourceLabelSpacing = 48f;
@@ -34,6 +39,7 @@ public class CombatCanvas : CanvasHandler
     private readonly Dictionary<TMP_Text, Sequence> _resourceShakeTweens = new Dictionary<TMP_Text, Sequence>();
 
     public CombatDeckView DeckView => _deckView;
+    public bool IsViewingPile => _cardPileView.IsOpen;
 
     public override void Init()
     {
@@ -42,11 +48,15 @@ public class CombatCanvas : CanvasHandler
         _endCombatButton.onClick += HandleEndCombatButtonClicked;
         _lockPlacementButton.onClick += HandleLockPlacementButtonClicked;
         _deckView.onUnaffordableCardRejected += HandleUnaffordableCardRejected;
+        _drawPileButton.onClick += _ => onPileClicked?.Invoke(CardPileType.DrawPile);
+        _discardPileButton.onClick += _ => onPileClicked?.Invoke(CardPileType.DiscardPile);
+        _exhaustPileButton.onClick += _ => onPileClicked?.Invoke(CardPileType.ExhaustPile);
+        _cardPileView.onClosed += HandlePileViewClosed;
     }
 
     private void Update()
     {
-        if (!IsOpen || Keyboard.current == null || !Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (!IsOpen || IsViewingPile || Keyboard.current == null || !Keyboard.current.spaceKey.wasPressedThisFrame)
             return;
 
         CustomButton _spaceButton = _lockPlacementButton.gameObject.activeInHierarchy ? _lockPlacementButton : _endTurnButton;
@@ -144,6 +154,22 @@ public class CombatCanvas : CanvasHandler
     {
         _cardChoiceView.Close();
         _endTurnButton.SetActive(true);
+    }
+
+    public void ShowPile(CombatDeck deck, CardPileType pile, Entity caster)
+    {
+        _cardPileView.Open(deck, pile, caster);
+        _deckView.SetInputBlocked(true);
+    }
+
+    public void HidePile()
+    {
+        _cardPileView.Close();
+    }
+
+    private void HandlePileViewClosed()
+    {
+        _deckView.SetInputBlocked(false);
     }
 
     public void ShowTurnBanner(CombatPhase phase)
