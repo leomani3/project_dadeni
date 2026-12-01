@@ -1,4 +1,5 @@
 using System;
+using Deckbuilder.Effects;
 using Deckbuilder.StatusEffects;
 using UnityEngine;
 
@@ -7,10 +8,10 @@ namespace Deckbuilder.Cards.Actions
     [Serializable]
     public class ApplyStatusEffectCardAction : EntityCardAction
     {
-        [SerializeField] private StatusEffectConfig m_statusEffect;
+        [SerializeField] private EffectConfig m_statusEffect;
         [SerializeField] private int m_stacks = 1;
 
-        public StatusEffectConfig StatusEffect => m_statusEffect;
+        public EffectConfig StatusEffect => m_statusEffect;
         public int Stacks => m_stacks;
 
         protected override string EffectZoneDescriptionFormat => "Apply {0} {1}";

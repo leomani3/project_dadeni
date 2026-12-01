@@ -589,6 +589,7 @@ MonoBehaviour:
   _blockLabel: {fileID: 21041075042951387}
   _statusEffectContainer: {fileID: 3272054784019116278}
   _statusEffectDisplayPrefab: {fileID: 5617294017736128404, guid: 91f9ebe048194d319b01644528cd5d03, type: 3}
+  _triggeredEffectDisplayPrefab: {fileID: 3073032075892467588, guid: 389699262ff68a3468cad71a9393286f, type: 3}
   _damagePreview: {fileID: 5110698209377889537}
   _damagePreviewLabel: {fileID: 6555136617688288013}
   _lethalIcon: {fileID: 5426801105702790905}

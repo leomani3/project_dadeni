@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Deckbuilder.ActionResources;
 using Deckbuilder.Cards.Actions;
+using Deckbuilder.Effects;
 using Deckbuilder.StatusEffects;
 using UnityEngine;
 
@@ -18,7 +19,7 @@ namespace Deckbuilder.Cards
         public CardOutcomePreview(CardInstance _card, CardTargets _targets)
         {
             Targets = _targets;
-            Caster = new UnitOutcomePreview(_targets.Caster);
+            Caster = new UnitOutcomePreview(_targets.Caster, _card.Type == CardType.Attack);
             Caster.PayCost(_card.CostResource, _card.Cost);
             m_units.Add(Caster);
 
@@ -27,7 +28,7 @@ namespace Deckbuilder.Cards
                 bool _isConcerned = _targets.IsInEffectZone(_entity) || _card.Actions.Any(_action => _action.Affects(_entity, _targets));
 
                 if (_entity != _targets.Caster && _isConcerned)
-                    m_units.Add(new UnitOutcomePreview(_entity));
+                    m_units.Add(new UnitOutcomePreview(_entity, false));
             }
 
             if (_card.IsPower)
@@ -44,6 +45,7 @@ namespace Deckbuilder.Cards
         private readonly List<KeyValuePair<ActionResourceConfig, int>> m_resourceGains = new();
         private readonly EntityActionResourceModule m_resources;
         private readonly float m_maxHealth;
+        private readonly bool m_isAttacking;
         private float m_health;
         private int m_block;
         private ActionResourceConfig m_costResource;
@@ -61,8 +63,9 @@ namespace Deckbuilder.Cards
         public IReadOnlyDictionary<StatusEffectType, StatusEffect> StatusEffects => m_statusEffects;
         public IReadOnlyList<KeyValuePair<ActionResourceConfig, int>> ResourceGains => m_resourceGains;
 
-        public UnitOutcomePreview(Entity _entity)
+        public UnitOutcomePreview(Entity _entity, bool _isAttacking)
         {
+            m_isAttacking = _isAttacking;
             Entity = _entity;
             _entity.TryGetModule(out EntityHealthModule _healthModule);
             _entity.TryGetModule(out StatusEffectModule _statusEffectModule);
@@ -82,7 +85,7 @@ namespace Deckbuilder.Cards
 
         public float ModifyDamageDealt(float _damage)
         {
-            return StatusEffectModule.ModifyDamageDealt(m_statusEffects, _damage);
+            return StatusEffectModule.ModifyDamageDealt(m_statusEffects, _damage, m_isAttacking);
         }
 
         public void TakeDamage(float _amount)
@@ -126,7 +129,7 @@ namespace Deckbuilder.Cards
             HealthGained += _healthGained;
         }
 
-        public void ApplyStatusEffect(StatusEffectConfig _config, int _stacks)
+        public void ApplyStatusEffect(EffectConfig _config, int _stacks)
         {
             if (IsKilled)
                 return;
@@ -148,7 +151,8 @@ namespace Deckbuilder.Cards
             int _index = m_resourceGains.FindIndex(_gain => _gain.Key == _resource);
             int _alreadyGained = _index < 0 ? 0 : m_resourceGains[_index].Value;
             int _remaining = m_resources.GetRemaining(_resource) - (_resource == m_costResource ? m_cost : 0);
-            int _total = Mathf.Clamp(_remaining + _alreadyGained + _amount, 0, m_resources.GetMax(_resource)) - _remaining;
+            int _current = _remaining + _alreadyGained;
+            int _total = Mathf.Max(0, _current + _resource.LimitGain(_amount, _current, m_resources.GetMax(_resource))) - _remaining;
 
             KeyValuePair<ActionResourceConfig, int> _change = new KeyValuePair<ActionResourceConfig, int>(_resource, _total);
 
@@ -158,7 +162,7 @@ namespace Deckbuilder.Cards
                 m_resourceGains[_index] = _change;
         }
 
-        private void AddStacks(StatusEffectConfig _config, int _stacks)
+        private void AddStacks(EffectConfig _config, int _stacks)
         {
             if (!m_statusEffects.TryGetValue(_config.Type, out StatusEffect _statusEffect))
             {

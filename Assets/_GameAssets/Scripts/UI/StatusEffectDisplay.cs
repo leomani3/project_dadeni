@@ -1,4 +1,3 @@
-using Deckbuilder.StatusEffects;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
@@ -12,9 +11,14 @@ public class StatusEffectDisplay : MonoBehaviour
     public int CurrentStacks { get; set; }
     public int ShownStacks { get; private set; }
 
-    public void Setup(StatusEffectConfig config)
+    public void Setup(Sprite icon)
     {
-        _icon.sprite = config.Icon;
+        _icon.sprite = icon;
+    }
+
+    public void ShowCopies(int copies)
+    {
+        _stacksLabel.text = copies > 1 ? copies.ToString() : string.Empty;
     }
 
     public void ShowStacks(int stacks, Color color)

@@ -19,60 +19,11 @@ MonoBehaviour:
   m_iconSpriteAsset: {fileID: 11400000, guid: 7e4f5be0167c54e439d973076d0aa767, type: 2}
   m_words:
   - spellings:
-    - Vulnerable
-    colorSource: 0
-    customColor: {r: 1, g: 1, b: 1, a: 1}
-    actionResource: {fileID: 0}
-    icon: {fileID: 21300000, guid: bd9ddce5fb87895438c15710e1b95158, type: 3}
-    statusEffect: {fileID: 11400000, guid: a8a16ffbf07bded2ce12d76a35c17b9d, type: 2}
-    tooltip: 
-  - spellings:
-    - Weak
-    colorSource: 0
-    customColor: {r: 1, g: 1, b: 1, a: 1}
-    actionResource: {fileID: 0}
-    icon: {fileID: 21300000, guid: 41a668744449bb446a4f75486993e9c1, type: 3}
-    statusEffect: {fileID: 11400000, guid: fb3ed79fc416c0ffe2bd34be49e8d60d, type: 2}
-    tooltip: 
-  - spellings:
-    - Frail
-    colorSource: 0
-    customColor: {r: 1, g: 1, b: 1, a: 1}
-    actionResource: {fileID: 0}
-    icon: {fileID: 21300000, guid: 6cc4480a2b50dc046ad7dff06810e8a4, type: 3}
-    statusEffect: {fileID: 11400000, guid: 73cc2ddab9a64497a8a0b1cbd8dbe6d7, type: 2}
-    tooltip: 
-  - spellings:
-    - Poison
-    colorSource: 0
-    customColor: {r: 1, g: 1, b: 1, a: 1}
-    actionResource: {fileID: 0}
-    icon: {fileID: 21300000, guid: f6a53643dca46274e9544d6e57aae8a1, type: 3}
-    statusEffect: {fileID: 11400000, guid: 105e73f71ad64b4aafcb6dce5732689a, type: 2}
-    tooltip: 
-  - spellings:
-    - Strength
-    colorSource: 0
-    customColor: {r: 1, g: 1, b: 1, a: 1}
-    actionResource: {fileID: 0}
-    icon: {fileID: 21300000, guid: 5686a8f73fcde9f4fa549f4a794b86f2, type: 3}
-    statusEffect: {fileID: 11400000, guid: 2d0f8c72c1a14f3a9530cbf6bb5e4b20, type: 2}
-    tooltip: 
-  - spellings:
-    - Dexterity
-    colorSource: 0
-    customColor: {r: 1, g: 1, b: 1, a: 1}
-    actionResource: {fileID: 0}
-    icon: {fileID: 21300000, guid: b8936c16b6cbbe3478dc1dab849ca550, type: 3}
-    statusEffect: {fileID: 11400000, guid: cd3e7b69ebd54cbb9ae2952dd5179fe0, type: 2}
-    tooltip: 
-  - spellings:
     - Block
     colorSource: 0
     customColor: {r: 1, g: 1, b: 1, a: 1}
     actionResource: {fileID: 0}
     icon: {fileID: 21300000, guid: e13766df0c809a345b869f35489397bf, type: 3}
-    statusEffect: {fileID: 0}
     tooltip: 'Absorbs damage.
 
       Removed at the start of your turn.'
@@ -82,7 +33,6 @@ MonoBehaviour:
     customColor: {r: 1, g: 1, b: 1, a: 1}
     actionResource: {fileID: 0}
     icon: {fileID: 0}
-    statusEffect: {fileID: 0}
     tooltip: Exhausted cards are removed until the end of combat.
   - spellings:
     - Action Points
@@ -90,9 +40,8 @@ MonoBehaviour:
     - AP
     colorSource: 0
     customColor: {r: 1, g: 1, b: 1, a: 1}
-    actionResource: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
+    actionResource: {fileID: 0}
     icon: {fileID: 0}
-    statusEffect: {fileID: 0}
     tooltip: 
   - spellings:
     - Movement Points
@@ -102,7 +51,6 @@ MonoBehaviour:
     customColor: {r: 1, g: 1, b: 1, a: 1}
     actionResource: {fileID: 11400000, guid: 66b504c4c963d224b8eaf9e90877dd56, type: 2}
     icon: {fileID: 0}
-    statusEffect: {fileID: 0}
     tooltip: 
   - spellings:
     - Arrows
@@ -111,7 +59,6 @@ MonoBehaviour:
     customColor: {r: 1, g: 1, b: 1, a: 1}
     actionResource: {fileID: 11400000, guid: 77a6b93b78cdf9a4297c6d52a56c3ec0, type: 2}
     icon: {fileID: 0}
-    statusEffect: {fileID: 0}
     tooltip: 
   - spellings:
     - Retain
@@ -119,5 +66,4 @@ MonoBehaviour:
     customColor: {r: 1, g: 1, b: 1, a: 1}
     actionResource: {fileID: 0}
     icon: {fileID: 0}
-    statusEffect: {fileID: 0}
     tooltip: Retained cards stay in your hand at the end of your turn.

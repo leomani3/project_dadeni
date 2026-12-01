@@ -81,7 +81,7 @@ public class EntityActionResourceModule : EntityModule
         foreach (ActionResourceConfig _resource in m_resources)
         {
             if (_resource.GainOnTurnEnd > 0)
-                Gain(_resource, _resource.GainOnTurnEnd);
+                GainUpToMax(_resource, _resource.GainOnTurnEnd);
         }
     }
 
@@ -119,7 +119,12 @@ public class EntityActionResourceModule : EntityModule
     public void Gain(ActionResourceConfig _resource, int _amount)
     {
         ResourcePool _pool = GetPool(_resource);
-        Set(_resource, Mathf.Clamp(_pool.Remaining + _amount, 0, _pool.Max), _pool.Max);
+        Set(_resource, Mathf.Max(0, _pool.Remaining + _resource.LimitGain(_amount, _pool.Remaining, _pool.Max)), _pool.Max);
+    }
+
+    private void GainUpToMax(ActionResourceConfig _resource, int _amount)
+    {
+        Gain(_resource, ActionResourceConfig.LimitGainToMax(_amount, GetRemaining(_resource), GetMax(_resource)));
     }
 
     private int ComputeMax(ActionResourceConfig _resource)

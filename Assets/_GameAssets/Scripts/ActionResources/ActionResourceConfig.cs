@@ -15,7 +15,8 @@ namespace Deckbuilder.ActionResources
         [SerializeField] private StatType m_maxStat;
         [SerializeField] private bool m_startsCombatFull = true;
         [SerializeField] private bool m_refillsOnTurnStart = true;
-        [SerializeField, Min(0)] private int m_gainOnTurnEnd;
+        [SerializeField, Min(0), Tooltip("Never goes above the max.")] private int m_gainOnTurnEnd;
+        [SerializeField, Tooltip("Whether cards and effects can give more of it than the max.")] private bool m_canExceedMax;
 
         public string Id => m_id;
         public string DisplayName => m_displayName;
@@ -25,6 +26,17 @@ namespace Deckbuilder.ActionResources
         public bool StartsCombatFull => m_startsCombatFull;
         public bool RefillsOnTurnStart => m_refillsOnTurnStart;
         public int GainOnTurnEnd => m_gainOnTurnEnd;
+        public bool CanExceedMax => m_canExceedMax;
+
+        public int LimitGain(int _amount, int _remaining, int _max)
+        {
+            return m_canExceedMax ? _amount : LimitGainToMax(_amount, _remaining, _max);
+        }
+
+        public static int LimitGainToMax(int _amount, int _remaining, int _max)
+        {
+            return Mathf.Min(_amount, Mathf.Max(0, _max - _remaining));
+        }
 
         public string BuildDescription()
         {

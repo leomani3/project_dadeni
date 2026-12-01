@@ -23,8 +23,16 @@ namespace Deckbuilder.UI
 
         public override void CollectTooltips(List<TooltipContent> _tooltips)
         {
-            foreach (CardAction _action in m_card.DisplayedCard.Actions)
+            CollectReferencedCards(m_card.DisplayedCard.Actions, _tooltips);
+            m_descriptionText.CollectTooltips(_tooltips);
+        }
+
+        private void CollectReferencedCards(IReadOnlyList<CardAction> _actions, List<TooltipContent> _tooltips)
+        {
+            foreach (CardAction _action in _actions)
             {
+                CollectReferencedCards(_action.NestedActions, _tooltips);
+
                 if (!_action.TryGetReferencedCard(out CardInstance _referencedCard))
                     continue;
 
@@ -33,8 +41,6 @@ namespace Deckbuilder.UI
                 if (!_tooltips.Contains(_content))
                     _tooltips.Add(_content);
             }
-
-            m_descriptionText.CollectTooltips(_tooltips);
         }
 
         public override Rect GetScreenRect()

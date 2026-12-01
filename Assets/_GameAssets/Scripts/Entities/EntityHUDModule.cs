@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Deckbuilder.Cards;
+using Deckbuilder.Effects;
 using Deckbuilder.StatusEffects;
 using UnityEngine;
 
@@ -80,6 +81,12 @@ public class EntityHUDModule : EntityModule
         _isOutcomePreviewShownThisFrame = false;
     }
 
+    public void ShowTriggeredEffects(IEnumerable<TriggeredEffectIcon> icons)
+    {
+        if (_hud != null)
+            _hud.ShowTriggeredEffects(icons);
+    }
+
     public void ShowOutcomePreviewThisFrame(UnitOutcomePreview unit)
     {
         _isOutcomePreviewShownThisFrame = true;
@@ -157,7 +164,7 @@ public class EntityHUDModule : EntityModule
         _hud.RemoveStatusEffect(statusEffect);
     }
 
-    private void HandleStatusEffectApplied(StatusEffectConfig config, int stacks)
+    private void HandleStatusEffectApplied(EffectConfig config, int stacks)
     {
         if (stacks > 0)
             QueueFloatingText(config.DisplayName, FloatingTextType.StatusEffect, null);

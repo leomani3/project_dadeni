@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Deckbuilder.ActionResources;
-using Deckbuilder.StatusEffects;
+using Deckbuilder.Effects;
 using Deckbuilder.UI;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -31,6 +31,7 @@ namespace Deckbuilder.Text
             if (_instance == null)
                 throw new InvalidOperationException($"No {nameof(AccentWordLibrary)} asset was found in a Resources folder.");
 
+            _instance.ForgetWords();
             return _instance;
         }
 
@@ -50,8 +51,8 @@ namespace Deckbuilder.Text
             public Color customColor = Color.white;
             public ActionResourceConfig actionResource;
             public Sprite icon;
-            public StatusEffectConfig statusEffect;
             [TextArea] public string tooltip;
+            [NonSerialized] public EffectConfig effect;
         }
 
         [SerializeField] private Color m_defaultColor = new Color(0.94f, 0.78f, 0.32f);
@@ -64,7 +65,10 @@ namespace Deckbuilder.Text
         private readonly StringBuilder m_builder = new StringBuilder();
         private readonly List<AccentWordMatch> m_matches = new List<AccentWordMatch>();
         private readonly HashSet<int> m_wordsWithTooltip = new HashSet<int>();
+        [NonSerialized] private List<AccentWord> m_wordsAndEffects;
         [NonSerialized] private AccentWordMatcher m_matcher;
+
+        private List<AccentWord> WordsAndEffects => m_wordsAndEffects ??= m_words.Concat(EffectConfig.LoadAll().Select(ToAccentWord)).ToList();
 
         public string Accentuate(string _text, bool _showIcons)
         {
@@ -103,7 +107,7 @@ namespace Deckbuilder.Text
                 if (_match.WordIndex == AccentWordMatcher.CARD_NAME_INDEX)
                     continue;
 
-                AccentWord _word = m_words[_match.WordIndex];
+                AccentWord _word = WordsAndEffects[_match.WordIndex];
                 string _body = BuildTooltipBody(_word);
 
                 if (!string.IsNullOrEmpty(_body) && m_wordsWithTooltip.Add(_match.WordIndex))
@@ -113,15 +117,26 @@ namespace Deckbuilder.Text
 
         private static string BuildTooltipBody(AccentWord _word)
         {
-            if (_word.statusEffect != null)
-                return _word.statusEffect.BuildGeneralDescription();
+            if (_word.effect != null)
+                return _word.effect.BuildGeneralDescription();
 
             return _word.actionResource != null ? _word.actionResource.BuildDescription() : _word.tooltip;
         }
 
+        private static AccentWord ToAccentWord(EffectConfig _effect)
+        {
+            return new AccentWord { spellings = _effect.Spellings, icon = _effect.Icon, effect = _effect };
+        }
+
+        private void ForgetWords()
+        {
+            m_wordsAndEffects = null;
+            m_matcher = null;
+        }
+
         private void FindMatches(string _text)
         {
-            m_matcher ??= new AccentWordMatcher(m_words.Select(_word => _word.spellings).ToList());
+            m_matcher ??= new AccentWordMatcher(WordsAndEffects.Select(_word => _word.spellings).ToList());
             m_matcher.FindMatches(_text, m_matches);
         }
 
@@ -135,7 +150,7 @@ namespace Deckbuilder.Text
                 return;
             }
 
-            AccentWord _word = m_words[_match.WordIndex];
+            AccentWord _word = WordsAndEffects[_match.WordIndex];
             bool _displaysIcon = _showIcons && _word.icon != null;
 
             if (_displaysIcon)
@@ -144,7 +159,12 @@ namespace Deckbuilder.Text
             AppendColored(_displayedText, ResolveColor(_word), _match.HasExplicitColor);
 
             if (_displaysIcon)
-                m_builder.Append(FormattableString.Invariant($"<space={m_iconSpacing}em><sprite=\"{m_iconSpriteAsset.name}\" name=\"{_word.icon.name}\"></nobr>"));
+                m_builder.Append(BuildIconTag(_word.icon)).Append("</nobr>");
+        }
+
+        public string BuildIconTag(Sprite _icon)
+        {
+            return FormattableString.Invariant($"<space={m_iconSpacing}em><sprite=\"{m_iconSpriteAsset.name}\" name=\"{_icon.name}\">");
         }
 
         private void AppendColored(string _text, Color _color, bool _hasExplicitColor)
@@ -176,18 +196,28 @@ namespace Deckbuilder.Text
 
         private void OnValidate()
         {
-            m_matcher = null;
+            ForgetWords();
 
             UnityEditor.EditorApplication.delayCall += () =>
             {
-                if (this == null)
-                    return;
-
-                if (IsIconSpriteAssetOutdated())
-                    RebuildIconSpriteAsset();
-
-                RefreshLabels();
+                if (this != null)
+                    RefreshIconsAndLabels();
             };
+        }
+
+        public static void RefreshWords()
+        {
+            AccentWordLibrary _library = Resources.Load<AccentWordLibrary>(nameof(AccentWordLibrary));
+            _library.ForgetWords();
+            _library.RefreshIconsAndLabels();
+        }
+
+        private void RefreshIconsAndLabels()
+        {
+            if (IsIconSpriteAssetOutdated())
+                RebuildIconSpriteAsset();
+
+            RefreshLabels();
         }
 
         [Button]
@@ -206,7 +236,7 @@ namespace Deckbuilder.Text
 
         private List<Sprite> CollectIcons()
         {
-            return m_words.Where(_word => _word.icon != null).Select(_word => _word.icon).Distinct().ToList();
+            return WordsAndEffects.Where(_word => _word.icon != null).Select(_word => _word.icon).Distinct().ToList();
         }
 
         private bool IsIconSpriteAssetOutdated()

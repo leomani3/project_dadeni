@@ -15,6 +15,8 @@ MonoBehaviour:
   m_id: card.attack
   m_title: Attack
   m_type: 0
+  m_powerTrigger: 0
+  m_powerPlayedCardFilter: 0
   m_illustration: {fileID: 21300000, guid: ef180cb082ba7ea42bb91e1bf3dc7b32, type: 3}
   m_castStyle: 1
   m_cost: 1

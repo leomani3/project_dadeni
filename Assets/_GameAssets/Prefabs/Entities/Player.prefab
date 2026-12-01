@@ -25,6 +25,9 @@ GameObject:
   - component: {fileID: 6184720395817263940}
   - component: {fileID: 9140968062274493154}
   - component: {fileID: 2000000000012121212}
+  - component: {fileID: 6854682854253201501}
+  - component: {fileID: 8213502905346082670}
+  - component: {fileID: 4683023238927840112}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -320,6 +323,74 @@ MonoBehaviour:
   m_resources:
   - {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
   - {fileID: 11400000, guid: 66b504c4c963d224b8eaf9e90877dd56, type: 2}
+--- !u!114 &6854682854253201501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000000001111111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fe91dc294731a9428c0941ea7579110, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: EPO::EPOOutline.Outlinable
+  complexMaskingMode: 0
+  drawingMode: 1
+  outlineLayer: 0
+  outlineTargets: []
+  renderStyle: 2
+  outlineParameters:
+    enabled: 1
+    color: {r: 1, g: 0.22, b: 0.15, a: 1}
+    dilateShift: 1
+    blurShift: 1
+    fillPass:
+      shader: {fileID: 0}
+      serializedProperties: []
+  backParameters:
+    enabled: 0
+    color: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+    dilateShift: 1
+    blurShift: 1
+    fillPass:
+      shader: {fileID: 0}
+      serializedProperties: []
+  frontParameters:
+    enabled: 1
+    color: {r: 1, g: 1, b: 1, a: 1}
+    dilateShift: 0.3
+    blurShift: 0
+    fillPass:
+      shader: {fileID: 0}
+      serializedProperties: []
+--- !u!114 &8213502905346082670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000000001111111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8accf9ebd0be4ce4c9e3e8565b5aa88a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.UI.EntityStatusTooltip
+  m_entity: {fileID: 2000000000003333333}
+--- !u!114 &4683023238927840112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000000001111111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e51869f9fcbc6e4fa9ee83a7a3085b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EntityHoverModule
+  m_outline: {fileID: 6854682854253201501}
+  m_statusTooltip: {fileID: 8213502905346082670}
 --- !u!1 &2000000000012222221
 GameObject:
   m_ObjectHideFlags: 0

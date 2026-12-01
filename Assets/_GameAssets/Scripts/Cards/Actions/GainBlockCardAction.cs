@@ -17,7 +17,7 @@ namespace Deckbuilder.Cards.Actions
 
         protected override float? AmountBeforeStatusEffects => m_block;
 
-        protected override float ModifyAmountByStatusEffects(Entity _caster, Entity _targetOrNull)
+        protected override float ModifyAmountByStatusEffects(Entity _caster, Entity _targetOrNull, bool _isAttack)
         {
             if (m_block <= 0f)
                 return m_block;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Deckbuilder.StatusEffects;
+using Deckbuilder.Text;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -11,6 +12,9 @@ namespace Deckbuilder.UI
         private const int BOUNDS_CORNER_COUNT = 8;
 
         [SerializeField, Required] private Entity m_entity;
+        [SerializeField, Min(0f), Tooltip("World units kept free on each side, so tooltips hide neither the model nor its HUD.")] private float m_sideMargin = 1f;
+
+        private readonly List<TooltipContent> m_wordTooltips = new List<TooltipContent>();
 
         private void Reset()
         {
@@ -28,6 +32,24 @@ namespace Deckbuilder.UI
 
             foreach (StatusEffect _statusEffect in _statusEffectModule.StatusEffects)
                 _tooltips.Add(new TooltipContent(_statusEffect.Config.DisplayName, _statusEffect.Config.BuildDescription(_statusEffect.Stacks)));
+
+            m_entity.TryGetModule(out EntityCombatMoverModule _combatMover);
+            _combatMover.CombatManager.TriggeredEffects.CollectTooltips(m_entity, _tooltips);
+            CollectMentionedWords(_tooltips);
+        }
+
+        private void CollectMentionedWords(List<TooltipContent> _tooltips)
+        {
+            m_wordTooltips.Clear();
+
+            foreach (TooltipContent _tooltip in _tooltips)
+                AccentWordLibrary.Instance.CollectTooltips(_tooltip.body, m_wordTooltips);
+
+            foreach (TooltipContent _word in m_wordTooltips)
+            {
+                if (!_tooltips.Exists(_tooltip => _tooltip.title == _word.title))
+                    _tooltips.Add(_word);
+            }
         }
 
         public override Rect GetScreenRect()
@@ -49,7 +71,9 @@ namespace Deckbuilder.UI
                 _max = Vector2.Max(_max, _screenPoint);
             }
 
-            return Rect.MinMaxRect(_min.x, _min.y, _max.x, _max.y);
+            Vector3 _marginPoint = _camera.WorldToScreenPoint(_bounds.center + _camera.transform.right * m_sideMargin);
+            float _margin = _marginPoint.x - _camera.WorldToScreenPoint(_bounds.center).x;
+            return Rect.MinMaxRect(_min.x - _margin, _min.y, _max.x + _margin, _max.y);
         }
     }
 }

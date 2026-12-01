@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1349c8bde035ad897f9aa6b8a03e5964, type: 3}
+  m_Name: DoubleDamage
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.StatusEffects.StatusEffectConfig
+  m_id: status.double_damage
+  m_displayName: Double Damage
+  m_otherSpellings: []
+  m_icon: {fileID: 21300000, guid: 81403f4b23088ea46a8d408780e50a96, type: 3}
+  m_type: 7
+  m_description: Attacks deal {1} times their damage.
+  m_generalDescription: 'Attacks deal {0} times their damage.
+
+    Loses 1 stack
+    at end of turn.'
+  m_decayTiming: 3
+  m_isDebuff: 0
+  m_potency: 2

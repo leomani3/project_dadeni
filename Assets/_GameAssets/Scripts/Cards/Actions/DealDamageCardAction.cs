@@ -28,14 +28,14 @@ namespace Deckbuilder.Cards.Actions
         protected override void ApplyTo(Entity _entity, CardActionContext _context)
         {
             if (_entity.TryGetModule(out EntityHealthModule _health))
-                _health.TakeDamage(GetDamageDealtBy(_context.Caster), false);
+                _health.TakeDamage(GetDamageDealtBy(_context.Caster, _context.IsAttack), false);
         }
 
         protected override float? AmountBeforeStatusEffects => m_damage;
 
-        protected override float ModifyAmountByStatusEffects(Entity _caster, Entity _targetOrNull)
+        protected override float ModifyAmountByStatusEffects(Entity _caster, Entity _targetOrNull, bool _isAttack)
         {
-            float _damage = GetDamageDealtBy(_caster);
+            float _damage = GetDamageDealtBy(_caster, _isAttack);
 
             if (_targetOrNull == null)
                 return _damage;
@@ -44,10 +44,10 @@ namespace Deckbuilder.Cards.Actions
             return _targetStatusEffects.ModifyDamageTaken(_damage);
         }
 
-        private float GetDamageDealtBy(Entity _caster)
+        private float GetDamageDealtBy(Entity _caster, bool _isAttack)
         {
             _caster.TryGetModule(out StatusEffectModule _casterStatusEffects);
-            return _casterStatusEffects.ModifyDamageDealt(m_damage);
+            return _casterStatusEffects.ModifyDamageDealt(m_damage, _isAttack);
         }
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Deckbuilder.Effects;
 using UnityEngine;
 
 namespace Deckbuilder.StatusEffects
@@ -9,7 +10,7 @@ namespace Deckbuilder.StatusEffects
     {
         public Action<StatusEffect> OnStatusEffectChanged;
         public Action<StatusEffect> OnStatusEffectRemoved;
-        public Action<StatusEffectConfig, int> OnStatusEffectApplied;
+        public Action<EffectConfig, int> OnStatusEffectApplied;
 
         private readonly Dictionary<StatusEffectType, StatusEffect> _statusEffects = new Dictionary<StatusEffectType, StatusEffect>();
         private readonly List<StatusEffect> _statusEffectsSnapshot = new List<StatusEffect>();
@@ -49,6 +50,7 @@ namespace Deckbuilder.StatusEffects
         {
             base.OnTurnEnd();
             DecayStatusEffects(StatusEffectDecayTiming.TurnEnd);
+            DecayStatusEffects(StatusEffectDecayTiming.TurnEndIncludingCurrent);
         }
 
         public bool TryGetStatusEffect(StatusEffectType type, out StatusEffect statusEffect)
@@ -56,18 +58,21 @@ namespace Deckbuilder.StatusEffects
             return _statusEffects.TryGetValue(type, out statusEffect);
         }
 
-        public float ModifyDamageDealt(float damage)
+        public float ModifyDamageDealt(float damage, bool isAttack)
         {
-            return ModifyDamageDealt(_statusEffects, damage);
+            return ModifyDamageDealt(_statusEffects, damage, isAttack);
         }
 
-        public static float ModifyDamageDealt(IReadOnlyDictionary<StatusEffectType, StatusEffect> statusEffects, float damage)
+        public static float ModifyDamageDealt(IReadOnlyDictionary<StatusEffectType, StatusEffect> statusEffects, float damage, bool isAttack)
         {
             if (statusEffects.TryGetValue(StatusEffectType.Strength, out StatusEffect strength))
                 damage += strength.Stacks * strength.Config.Potency;
 
             if (statusEffects.TryGetValue(StatusEffectType.Weak, out StatusEffect weak))
                 damage *= 1f - weak.Config.Potency / 100f;
+
+            if (isAttack && statusEffects.TryGetValue(StatusEffectType.DoubleDamage, out StatusEffect doubleDamage))
+                damage *= doubleDamage.Config.Potency;
 
             return damage;
         }
@@ -111,8 +116,11 @@ namespace Deckbuilder.StatusEffects
             return copy;
         }
 
-        public void ApplyStatusEffect(StatusEffectConfig config, int stacks)
+        public void ApplyStatusEffect(EffectConfig config, int stacks)
         {
+            if (config.Type == StatusEffectType.None)
+                throw new ArgumentException($"{config.name} is not a status effect.");
+
             if (config.IsDebuff && stacks > 0 && TryNegateWithArtifact())
                 return;
 
@@ -193,12 +201,12 @@ namespace Deckbuilder.StatusEffects
 
     public class StatusEffect
     {
-        public StatusEffect(StatusEffectConfig config)
+        public StatusEffect(EffectConfig config)
         {
             Config = config;
         }
 
-        public StatusEffectConfig Config { get; }
+        public EffectConfig Config { get; }
         public int Stacks { get; internal set; }
         public bool SkipNextDecay { get; internal set; }
 

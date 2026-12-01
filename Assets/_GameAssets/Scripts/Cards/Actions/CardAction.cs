@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 
 namespace Deckbuilder.Cards.Actions
 {
@@ -22,8 +23,9 @@ namespace Deckbuilder.Cards.Actions
         public abstract object[] DescriptionValues { get; }
         public virtual bool TargetsCaster => false;
         public virtual bool NeedsPlayerChoice => false;
+        public virtual IReadOnlyList<CardAction> NestedActions => Array.Empty<CardAction>();
 
-        public virtual CardAmountPreview? PreviewFirstDescriptionValue(CardTargets _targets)
+        public virtual CardAmountPreview? PreviewFirstDescriptionValue(CardTargets _targets, bool _isAttack)
         {
             return null;
         }

@@ -53,7 +53,7 @@ namespace Deckbuilder.Cards
         private bool _highlightUpgradeDifferences;
         private Sequence _motionTween;
         private Tween _punchTween;
-        private readonly List<CardAmountPreview?> _amountPreviews = new List<CardAmountPreview?>();
+        private readonly Dictionary<CardAction, CardAmountPreview> _amountPreviews = new Dictionary<CardAction, CardAmountPreview>();
 
         public CardInstance Instance { get; private set; }
         public CardInstance DisplayedCard => _displayedCard;
@@ -116,25 +116,31 @@ namespace Deckbuilder.Cards
             if (_isUpgradePreviewed)
                 return;
 
-            IReadOnlyList<CardAction> _actions = Instance.Actions;
+            if (RefreshAmountPreviews(Instance.Actions, _targets, CardTargets.None(_targets.Caster), Instance.Type == CardType.Attack))
+                _descriptionText.SetText(BuildDescription(), true);
+        }
+
+        private bool RefreshAmountPreviews(IReadOnlyList<CardAction> _actions, CardTargets _targets, CardTargets _triggeredTargets, bool _isAttack)
+        {
             bool _hasChanged = false;
 
-            for (int i = 0; i < _actions.Count; i++)
+            foreach (CardAction _action in _actions)
             {
-                CardAmountPreview? _preview = _actions[i].PreviewFirstDescriptionValue(_targets);
+                _hasChanged |= RefreshAmountPreviews(_action.NestedActions, _triggeredTargets, _triggeredTargets, false);
 
-                if (i == _amountPreviews.Count)
-                    _amountPreviews.Add(null);
+                CardAmountPreview? _preview = _action.PreviewFirstDescriptionValue(_targets, _isAttack);
 
-                if (_amountPreviews[i]?.CurrentAmount == _preview?.CurrentAmount)
+                if (!_preview.HasValue)
                     continue;
 
-                _amountPreviews[i] = _preview;
+                if (_amountPreviews.TryGetValue(_action, out CardAmountPreview _shown) && _shown.CurrentAmount == _preview.Value.CurrentAmount)
+                    continue;
+
+                _amountPreviews[_action] = _preview.Value;
                 _hasChanged = true;
             }
 
-            if (_hasChanged)
-                _descriptionText.SetText(BuildDescription(), true);
+            return _hasChanged;
         }
 
         public void SetBlocksRaycasts(bool _blocksRaycasts)
@@ -303,26 +309,10 @@ namespace Deckbuilder.Cards
 
         private string BuildDescription()
         {
-            IReadOnlyList<CardAction> _displayedActions = _displayedCard.Actions;
-            IReadOnlyList<CardAction> _baseActions = Config.GetActions(false);
-            List<string> _lines = new List<string>(_displayedActions.Count + 1);
-
-            for (int i = 0; i < _displayedActions.Count; i++)
-            {
-                CardAmountPreview? _preview = i < _amountPreviews.Count ? _amountPreviews[i] : null;
-
-                if (_preview.HasValue)
-                {
-                    _lines.Add(BuildPreviewedActionLine(_displayedActions[i], _preview.Value));
-                    continue;
-                }
-
-                CardAction _comparedAction = i < _baseActions.Count ? _baseActions[i] : null;
-                _lines.Add(BuildActionLine(_displayedActions[i], _comparedAction));
-            }
+            List<string> _lines = CardText.BuildLines(_displayedCard.Actions, Config.GetActions(false), Instance.IsPower, BuildActionLine);
 
             if (Instance.IsPower)
-                return Instance.PowerTrigger.GetDescriptionPrefix() + JoinAsSentence(_lines) + (Instance.IsRetainedThisTurn ? "\n" + RETAIN_KEYWORD : string.Empty);
+                return TriggerWording.GetPrefix(Instance.PowerSchedule) + CardText.JoinAsSentence(_lines) + (Instance.IsRetainedThisTurn ? "\n" + RETAIN_KEYWORD : string.Empty);
 
             if (Instance.IsRetainedThisTurn)
                 _lines.Add(RETAIN_KEYWORD);
@@ -333,22 +323,7 @@ namespace Deckbuilder.Cards
             return string.Join("\n", _lines);
         }
 
-        private static string JoinAsSentence(List<string> _parts)
-        {
-            if (_parts.Count < 2)
-                return string.Concat(_parts);
-
-            int _lastIndex = _parts.Count - 1;
-            return string.Join(", ", _parts.GetRange(0, _lastIndex)) + " and " + _parts[_lastIndex];
-        }
-
-        private string GetActionFormat(CardAction _action)
-        {
-            string _format = _action.DescriptionFormat;
-            return Instance.IsPower ? char.ToLowerInvariant(_format[0]) + _format.Substring(1) : _format;
-        }
-
-        private string BuildPreviewedActionLine(CardAction _action, CardAmountPreview _preview)
+        private string BuildPreviewedActionLine(CardAction _action, CardAmountPreview _preview, bool _isClause)
         {
             object[] _values = _action.DescriptionValues;
             string _amount = FormatValue(_preview.CurrentAmount);
@@ -359,23 +334,26 @@ namespace Deckbuilder.Cards
                 _amount = Colorize(_amount, _decreasedAmountColor);
 
             _values[0] = _amount;
-            return Format(GetActionFormat(_action), _values);
+            return CardText.FormatAction(_action, _values, _isClause);
         }
 
-        private string BuildActionLine(CardAction _action, CardAction _comparedAction)
+        private string BuildActionLine(CardAction _action, CardAction _comparedAction, bool _isClause)
         {
+            if (_amountPreviews.TryGetValue(_action, out CardAmountPreview _preview))
+                return BuildPreviewedActionLine(_action, _preview, _isClause);
+
             object[] _values = _action.DescriptionValues;
             bool _isSameKindOfAction = _comparedAction != null && _comparedAction.GetType() == _action.GetType() && _comparedAction.DescriptionFormat == _action.DescriptionFormat;
 
             if (!_isSameKindOfAction)
-                return Highlight(Format(GetActionFormat(_action), _values));
+                return Highlight(CardText.FormatAction(_action, _values, _isClause));
 
             object[] _comparedValues = _comparedAction.DescriptionValues;
             object[] _displayedValues = new object[_values.Length];
             for (int i = 0; i < _values.Length; i++)
                 _displayedValues[i] = HighlightIfChanged(FormatValue(_values[i]), FormatValue(_comparedValues[i]));
 
-            return Format(GetActionFormat(_action), _displayedValues);
+            return CardText.FormatAction(_action, _displayedValues, _isClause);
         }
 
         private string HighlightIfChanged(string _displayedText, string _comparedText)
@@ -394,11 +372,6 @@ namespace Deckbuilder.Cards
         private static string Colorize(string _text, Color _color)
         {
             return $"<color=#{ColorUtility.ToHtmlStringRGBA(_color)}>{_text}</color>";
-        }
-
-        private static string Format(string _format, object[] _values)
-        {
-            return string.Format(CultureInfo.InvariantCulture, _format, _values);
         }
 
         private static string FormatValue(object _value)

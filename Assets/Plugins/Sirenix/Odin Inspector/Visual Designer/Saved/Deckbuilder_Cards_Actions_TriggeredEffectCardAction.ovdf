@@ -1,0 +1,10 @@
+OVDF v1.1
+Deckbuilder.Cards.Actions.TriggeredEffectCardAction, Assembly-CSharp
+
+# m_playedCardFilter
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesPlayedCardFilter"
+
+# m_turnCount
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesTurnCount"

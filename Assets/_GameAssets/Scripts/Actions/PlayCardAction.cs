@@ -32,13 +32,13 @@ namespace Deckbuilder.Actions
 
         public IEnumerator Execute()
         {
-            while (m_combatManager.IsCombatRunning && m_combatManager.Powers.IsResolving)
+            while (m_combatManager.IsCombatRunning && m_combatManager.TriggeredEffects.IsResolving)
                 yield return null;
 
             if (!m_combatManager.IsCombatRunning)
                 yield break;
 
-            m_combatManager.Powers.BeginCardResolution();
+            m_combatManager.TriggeredEffects.BeginCardResolution();
             m_runningEffects = 1;
 
             if (!m_card.IsPower && CardExecutor.NeedsPlayerChoiceOnRelease(m_card) && TryResolve())
@@ -72,7 +72,9 @@ namespace Deckbuilder.Actions
 
             m_isResolved = CardExecutor.TryResolve(m_combatManager, m_card, m_caster, m_targetCell, out m_context);
 
-            if (!m_isResolved)
+            if (m_isResolved)
+                m_combatManager.TriggeredEffects.QueueCardPlayed(m_card, m_caster);
+            else
                 m_caster.LogWarning($"Failed to play '{m_card.Title}' on {m_targetCell.name}.");
 
             return m_isResolved;
@@ -86,7 +88,7 @@ namespace Deckbuilder.Actions
             if (TryResolve())
             {
                 if (m_card.IsPower)
-                    m_combatManager.Powers.Add(m_card, m_caster);
+                    m_combatManager.TriggeredEffects.AddPower(m_card, m_caster);
                 else
                     StartEffects(ApplyEffects(_move, _casterAnimation));
             }
@@ -180,7 +182,7 @@ namespace Deckbuilder.Actions
         private void EndEffects()
         {
             if (--m_runningEffects == 0)
-                m_combatManager.Powers.EndCardResolution();
+                m_combatManager.TriggeredEffects.EndCardResolution();
         }
     }
 }

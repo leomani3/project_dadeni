@@ -95,29 +95,29 @@ namespace Deckbuilder.Cards.Actions
 
         protected virtual float? AmountBeforeStatusEffects => null;
 
-        protected virtual float ModifyAmountByStatusEffects(Entity _caster, Entity _targetOrNull)
+        protected virtual float ModifyAmountByStatusEffects(Entity _caster, Entity _targetOrNull, bool _isAttack)
         {
             throw new NotSupportedException($"{GetType().Name} has an amount but does not say how status effects modify it.");
         }
 
-        public sealed override CardAmountPreview? PreviewFirstDescriptionValue(CardTargets _targets)
+        public sealed override CardAmountPreview? PreviewFirstDescriptionValue(CardTargets _targets, bool _isAttack)
         {
             float? _amount = AmountBeforeStatusEffects;
 
             if (!_amount.HasValue)
                 return null;
 
-            return new CardAmountPreview(ToAppliedAmount(_amount.Value), ComputeDisplayedAmount(_targets));
+            return new CardAmountPreview(ToAppliedAmount(_amount.Value), ComputeDisplayedAmount(_targets, _isAttack));
         }
 
-        private int ComputeDisplayedAmount(CardTargets _targets)
+        private int ComputeDisplayedAmount(CardTargets _targets, bool _isAttack)
         {
             Entity _caster = _targets.Caster;
 
             if (TargetsCaster)
-                return ComputeAmountOn(_caster, _caster);
+                return ComputeAmountOn(_caster, _caster, _isAttack);
 
-            int _amountWithoutTarget = ComputeAmountOn(_caster, null);
+            int _amountWithoutTarget = ComputeAmountOn(_caster, null, _isAttack);
             bool _ignoresAllies = AffectsAnyOpponent(_targets);
             int? _sharedAmount = null;
 
@@ -126,7 +126,7 @@ namespace Deckbuilder.Cards.Actions
                 if (!Affects(_entity, _targets) || (_ignoresAllies && !AreOpponents(_caster, _entity)))
                     continue;
 
-                int _amount = ComputeAmountOn(_caster, _entity);
+                int _amount = ComputeAmountOn(_caster, _entity, _isAttack);
 
                 if (_sharedAmount.HasValue && _sharedAmount.Value != _amount)
                     return _amountWithoutTarget;
@@ -137,9 +137,9 @@ namespace Deckbuilder.Cards.Actions
             return _sharedAmount ?? _amountWithoutTarget;
         }
 
-        private int ComputeAmountOn(Entity _caster, Entity _targetOrNull)
+        private int ComputeAmountOn(Entity _caster, Entity _targetOrNull, bool _isAttack)
         {
-            return ToAppliedAmount(ModifyAmountByStatusEffects(_caster, _targetOrNull));
+            return ToAppliedAmount(ModifyAmountByStatusEffects(_caster, _targetOrNull, _isAttack));
         }
 
         private bool AffectsAnyOpponent(CardTargets _targets)

@@ -31,4 +31,7 @@ MonoBehaviour:
   - card: {fileID: 11400000, guid: 04ce310ca6457aa49b083dc308ab1438, type: 2}
     upgraded: 0
     copies: 1
+  - card: {fileID: 11400000, guid: 5a991942bc962424ba1e5f5e4ec6a1e5, type: 2}
+    upgraded: 0
+    copies: 5
   _unlockedByDefault: 1

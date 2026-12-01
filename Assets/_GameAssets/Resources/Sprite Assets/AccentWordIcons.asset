@@ -84,49 +84,69 @@ MonoBehaviour:
     m_Unicode: 65534
     m_GlyphIndex: 0
     m_Scale: 1
-    m_Name: Vulnerable
+    m_Name: Icon_Shield
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 1
     m_Scale: 1
-    m_Name: Weak
+    m_Name: Effect_BlockOnAttack
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 2
     m_Scale: 1
-    m_Name: Frail
+    m_Name: Dexterity
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 3
     m_Scale: 1
-    m_Name: Poison
+    m_Name: DoubleDamage
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 4
     m_Scale: 1
-    m_Name: Strength
+    m_Name: Frail
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 5
     m_Scale: 1
-    m_Name: Dexterity
+    m_Name: Effect_DamageBurst
   - m_ElementType: 2
     m_Unicode: 65534
     m_GlyphIndex: 6
     m_Scale: 1
-    m_Name: Icon_Shield
+    m_Name: Poison
+  - m_ElementType: 2
+    m_Unicode: 65534
+    m_GlyphIndex: 7
+    m_Scale: 1
+    m_Name: Effect_NextTurn
+  - m_ElementType: 2
+    m_Unicode: 65534
+    m_GlyphIndex: 8
+    m_Scale: 1
+    m_Name: Strength
+  - m_ElementType: 2
+    m_Unicode: 65534
+    m_GlyphIndex: 9
+    m_Scale: 1
+    m_Name: Vulnerable
+  - m_ElementType: 2
+    m_Unicode: 65534
+    m_GlyphIndex: 10
+    m_Scale: 1
+    m_Name: Weak
   m_GlyphTable:
   - m_Index: 0
     m_Metrics:
-      m_Width: 128
+      m_Width: 112
       m_Height: 128
       m_HorizontalBearingX: 0
       m_HorizontalBearingY: 105.73913
-      m_HorizontalAdvance: 128
+      m_HorizontalAdvance: 112
     m_GlyphRect:
       m_X: 8
       m_Y: 8
-      m_Width: 128
+      m_Width: 112
       m_Height: 128
     m_Scale: 1.15
     m_AtlasIndex: 0
@@ -172,8 +192,8 @@ MonoBehaviour:
       m_HorizontalBearingY: 105.73913
       m_HorizontalAdvance: 128
     m_GlyphRect:
-      m_X: 8
-      m_Y: 152
+      m_X: 440
+      m_Y: 8
       m_Width: 128
       m_Height: 128
     m_Scale: 1.15
@@ -188,7 +208,7 @@ MonoBehaviour:
       m_HorizontalBearingY: 105.73913
       m_HorizontalAdvance: 128
     m_GlyphRect:
-      m_X: 152
+      m_X: 8
       m_Y: 152
       m_Width: 128
       m_Height: 128
@@ -204,7 +224,7 @@ MonoBehaviour:
       m_HorizontalBearingY: 105.73913
       m_HorizontalAdvance: 128
     m_GlyphRect:
-      m_X: 296
+      m_X: 152
       m_Y: 152
       m_Width: 128
       m_Height: 128
@@ -214,15 +234,79 @@ MonoBehaviour:
     sprite: {fileID: 0}
   - m_Index: 6
     m_Metrics:
-      m_Width: 112
+      m_Width: 128
       m_Height: 128
       m_HorizontalBearingX: 0
       m_HorizontalBearingY: 105.73913
-      m_HorizontalAdvance: 112
+      m_HorizontalAdvance: 128
+    m_GlyphRect:
+      m_X: 296
+      m_Y: 152
+      m_Width: 128
+      m_Height: 128
+    m_Scale: 1.15
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+    sprite: {fileID: 0}
+  - m_Index: 7
+    m_Metrics:
+      m_Width: 128
+      m_Height: 128
+      m_HorizontalBearingX: 0
+      m_HorizontalBearingY: 105.73913
+      m_HorizontalAdvance: 128
+    m_GlyphRect:
+      m_X: 440
+      m_Y: 152
+      m_Width: 128
+      m_Height: 128
+    m_Scale: 1.15
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+    sprite: {fileID: 0}
+  - m_Index: 8
+    m_Metrics:
+      m_Width: 128
+      m_Height: 128
+      m_HorizontalBearingX: 0
+      m_HorizontalBearingY: 105.73913
+      m_HorizontalAdvance: 128
     m_GlyphRect:
       m_X: 8
       m_Y: 296
-      m_Width: 112
+      m_Width: 128
+      m_Height: 128
+    m_Scale: 1.15
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+    sprite: {fileID: 0}
+  - m_Index: 9
+    m_Metrics:
+      m_Width: 128
+      m_Height: 128
+      m_HorizontalBearingX: 0
+      m_HorizontalBearingY: 105.73913
+      m_HorizontalAdvance: 128
+    m_GlyphRect:
+      m_X: 152
+      m_Y: 296
+      m_Width: 128
+      m_Height: 128
+    m_Scale: 1.15
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+    sprite: {fileID: 0}
+  - m_Index: 10
+    m_Metrics:
+      m_Width: 128
+      m_Height: 128
+      m_HorizontalBearingX: 0
+      m_HorizontalBearingY: 105.73913
+      m_HorizontalAdvance: 128
+    m_GlyphRect:
+      m_X: 296
+      m_Y: 296
+      m_Width: 128
       m_Height: 128
     m_Scale: 1.15
     m_AtlasIndex: 0

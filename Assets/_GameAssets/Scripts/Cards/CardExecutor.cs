@@ -53,16 +53,28 @@ namespace Deckbuilder.Cards
             return true;
         }
 
-        public static CardActionContext CreateContext(CombatManager _combatManager, CardInstance _card, Entity _caster, GridCell _targetCell)
+        private static CardActionContext CreateContext(CombatManager _combatManager, CardInstance _card, Entity _caster, GridCell _targetCell)
+        {
+            CardTargets _targets = CreateTargets(_combatManager, _caster, GetEntitiesInZone(_combatManager, _card.EffectZone, _targetCell));
+            return new CardActionContext(_combatManager, _card, _card.Actions, _card.EffectZone, _targetCell, _targets, new CardResolution(), _card.Type == CardType.Attack);
+        }
+
+        public static CardActionContext CreateTriggeredContext(CombatManager _combatManager, CardInstance _card, IReadOnlyList<CardAction> _actions, ZoneDefinition _effectZone, Entity _owner, GridCell _targetCell, CardResolution _resolution)
+        {
+            CardTargets _targets = CreateTargets(_combatManager, _owner, GetEntitiesInZone(_combatManager, _effectZone, _targetCell));
+            return new CardActionContext(_combatManager, _card, _actions, _effectZone, _targetCell, _targets, _resolution, false);
+        }
+
+        private static List<Entity> GetEntitiesInZone(CombatManager _combatManager, ZoneDefinition _zone, GridCell _centerCell)
         {
             List<Entity> _entitiesInEffectZone = new List<Entity>();
-            foreach (GridCell _cell in _combatManager.Grid.GetCellsInZone(_targetCell.Coordinate, _card.EffectZone.Shape, _card.EffectZone.MaxRange, _card.EffectZone.MinRange))
+            foreach (GridCell _cell in _combatManager.Grid.GetCellsInZone(_centerCell.Coordinate, _zone.Shape, _zone.MaxRange, _zone.MinRange))
             {
                 if (_cell.Occupant != null)
                     _entitiesInEffectZone.Add(_cell.Occupant);
             }
 
-            return new CardActionContext(_combatManager, _card, _targetCell, CreateTargets(_combatManager, _caster, _entitiesInEffectZone));
+            return _entitiesInEffectZone;
         }
 
         public static CardTargets CreateTargets(CombatManager _combatManager, Entity _caster, IReadOnlyList<Entity> _entitiesInEffectZone)
@@ -80,7 +92,7 @@ namespace Deckbuilder.Cards
 
             foreach (Entity _entity in _context.Targets.Units)
             {
-                foreach (CardAction _action in _context.Card.Actions)
+                foreach (CardAction _action in _context.Actions)
                 {
                     if (!_action.Affects(_entity, _context.Targets))
                         continue;
@@ -109,7 +121,7 @@ namespace Deckbuilder.Cards
 
         public static IEnumerator ApplyOnRelease(CardActionContext _context)
         {
-            IReadOnlyList<CardAction> _actions = _context.Card.Actions;
+            IReadOnlyList<CardAction> _actions = _context.Actions;
             int _firstArrivalIndex = GetFirstArrivalIndex(_actions);
 
             for (int i = 0; i < _firstArrivalIndex; i++)
@@ -122,7 +134,7 @@ namespace Deckbuilder.Cards
 
         public static IEnumerator ApplyOnArrival(CardActionContext _context)
         {
-            IReadOnlyList<CardAction> _actions = _context.Card.Actions;
+            IReadOnlyList<CardAction> _actions = _context.Actions;
 
             for (int i = GetFirstArrivalIndex(_actions); i < _actions.Count; i++)
             {
@@ -139,13 +151,13 @@ namespace Deckbuilder.Cards
 
         public static void ApplyToEntity(CardActionContext _context, Entity _entity)
         {
-            foreach (CardAction _action in _context.Card.Actions)
+            foreach (CardAction _action in _context.Actions)
                 _action.ApplyToEntity(_entity, _context);
         }
 
         public static IEnumerator ApplyOnLastArrival(CardActionContext _context)
         {
-            IReadOnlyList<CardAction> _actions = _context.Card.Actions;
+            IReadOnlyList<CardAction> _actions = _context.Actions;
 
             for (int i = GetFirstArrivalIndex(_actions); i < _actions.Count; i++)
             {

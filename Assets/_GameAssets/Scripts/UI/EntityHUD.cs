@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using Deckbuilder.ActionResources;
 using Deckbuilder.Cards;
+using Deckbuilder.Effects;
 using Deckbuilder.StatusEffects;
 using Deckbuilder.Text;
 using DG.Tweening;
@@ -21,6 +22,7 @@ public class EntityHUD : MonoBehaviour
     [SerializeField] private TMP_Text _blockLabel;
     [SerializeField] private RectTransform _statusEffectContainer;
     [SerializeField] private StatusEffectDisplay _statusEffectDisplayPrefab;
+    [SerializeField, Required] private StatusEffectDisplay _triggeredEffectDisplayPrefab;
     [SerializeField, Required] private GameObject _damagePreview;
     [SerializeField, Required] private TMP_Text _damagePreviewLabel;
     [SerializeField, Required] private GameObject _lethalIcon;
@@ -35,6 +37,7 @@ public class EntityHUD : MonoBehaviour
     [SerializeField] private float _blockGainPunchDuration = 0.3f;
 
     private readonly Dictionary<StatusEffectType, StatusEffectDisplay> _statusEffectDisplays = new Dictionary<StatusEffectType, StatusEffectDisplay>();
+    private readonly List<StatusEffectDisplay> _triggeredEffectDisplays = new List<StatusEffectDisplay>();
     private readonly StringBuilder _outcomePreviewBuilder = new StringBuilder();
     private readonly List<StatusEffectType> _unusedStatusEffectDisplays = new List<StatusEffectType>();
     private string _shownOutcomePreview = string.Empty;
@@ -103,6 +106,22 @@ public class EntityHUD : MonoBehaviour
         RefreshStatusEffectDisplays();
     }
 
+    public void ShowTriggeredEffects(IEnumerable<TriggeredEffectIcon> icons)
+    {
+        foreach (StatusEffectDisplay display in _triggeredEffectDisplays)
+            Destroy(display.gameObject);
+
+        _triggeredEffectDisplays.Clear();
+
+        foreach (TriggeredEffectIcon icon in icons)
+        {
+            StatusEffectDisplay display = Instantiate(_triggeredEffectDisplayPrefab, _statusEffectContainer);
+            display.Setup(icon.Sprite);
+            display.ShowCopies(icon.Copies);
+            _triggeredEffectDisplays.Add(display);
+        }
+    }
+
     public void SetHidden(bool _isHidden)
     {
         _fadeTween?.Kill();
@@ -151,12 +170,13 @@ public class EntityHUD : MonoBehaviour
         _blockLabel.color = GetValueColor(shownBlock, _block);
     }
 
-    private StatusEffectDisplay GetOrCreateStatusEffectDisplay(StatusEffectConfig config)
+    private StatusEffectDisplay GetOrCreateStatusEffectDisplay(EffectConfig config)
     {
         if (!_statusEffectDisplays.TryGetValue(config.Type, out StatusEffectDisplay display))
         {
             display = Instantiate(_statusEffectDisplayPrefab, _statusEffectContainer);
-            display.Setup(config);
+            display.transform.SetSiblingIndex(_statusEffectDisplays.Count);
+            display.Setup(config.Icon);
             _statusEffectDisplays.Add(config.Type, display);
         }
 
