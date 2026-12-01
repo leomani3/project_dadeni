@@ -41,7 +41,7 @@ namespace Deckbuilder.Actions
             m_combatManager.TriggeredEffects.BeginCardResolution();
             m_runningEffects = 1;
 
-            if (!m_card.IsPower && CardExecutor.NeedsPlayerChoiceOnRelease(m_card) && TryResolve())
+            if (CardExecutor.NeedsPlayerChoiceOnRelease(m_card) && TryResolve())
             {
                 m_hasAppliedRelease = true;
                 StartEffects(CardExecutor.ApplyOnRelease(m_context));
@@ -86,12 +86,7 @@ namespace Deckbuilder.Actions
                 return;
 
             if (TryResolve())
-            {
-                if (m_card.IsPower)
-                    m_combatManager.TriggeredEffects.AddPower(m_card, m_caster);
-                else
-                    StartEffects(ApplyEffects(_move, _casterAnimation));
-            }
+                StartEffects(ApplyEffects(_move, _casterAnimation));
 
             EndEffects();
         }
@@ -181,8 +176,13 @@ namespace Deckbuilder.Actions
 
         private void EndEffects()
         {
-            if (--m_runningEffects == 0)
-                m_combatManager.TriggeredEffects.EndCardResolution();
+            if (--m_runningEffects > 0)
+                return;
+
+            if (m_isResolved)
+                m_combatManager.Deck.CountAsPlayed(m_card);
+
+            m_combatManager.TriggeredEffects.EndCardResolution();
         }
     }
 }

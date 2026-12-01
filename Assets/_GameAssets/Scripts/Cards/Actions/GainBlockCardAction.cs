@@ -1,5 +1,5 @@
 using System;
-using Deckbuilder.StatusEffects;
+using Deckbuilder.Effects;
 using UnityEngine;
 
 namespace Deckbuilder.Cards.Actions
@@ -23,13 +23,18 @@ namespace Deckbuilder.Cards.Actions
                 return m_block;
 
             Entity _receiver = _targetOrNull != null ? _targetOrNull : _caster;
-            _receiver.TryGetModule(out StatusEffectModule _targetStatusEffects);
+            _receiver.TryGetModule(out EffectModule _targetStatusEffects);
             return _targetStatusEffects.ModifyBlockGained(m_block);
         }
 
         protected override string GetGroupDescriptionFormat(string _group)
         {
             return $"Give {{0}} block to {_group}";
+        }
+
+        protected override void MultiplyAmount(int _multiplier)
+        {
+            m_block *= _multiplier;
         }
 
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)

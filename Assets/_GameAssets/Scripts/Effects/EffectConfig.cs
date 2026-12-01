@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using Deckbuilder.StatusEffects;
+using Deckbuilder.Cards;
 using Deckbuilder.Text;
 using Deckbuilder.UI;
 using Sirenix.OdinInspector;
@@ -17,30 +17,57 @@ namespace Deckbuilder.Effects
         [SerializeField] private string m_displayName;
         [SerializeField, Tooltip("Other ways texts write the name, such as a plural or an abbreviation.")] private List<string> m_otherSpellings = new List<string>();
         [SerializeField, Required] private Sprite m_icon;
-        [SerializeField, Tooltip("None for an effect that only names a triggered effect or a power.")] private StatusEffectType m_type = StatusEffectType.None;
-        [SerializeField, TextArea] private string m_description;
-        [SerializeField, TextArea] private string m_generalDescription;
-        [SerializeField] private StatusEffectDecayTiming m_decayTiming;
         [SerializeField] private bool m_isDebuff;
-        [SerializeField] private float m_potency;
+        [SerializeField, Tooltip("Off: the unit has the effect or not, and applying it again does not add up.")] private bool m_usesAmount = true;
+        [SerializeField, Tooltip("Only for an effect whose single behaviour reacts to an event. On: a card applying it to its caster writes the whole rule instead of the effect's name.")] private bool m_isSpelledOut;
+        [SerializeReference] private List<EffectBehaviour> m_behaviours = new List<EffectBehaviour>();
+        [SerializeField, TextArea, Tooltip("On a unit: {0} amount, {1} value of the first number change without its sign, {2} both multiplied. Empty: written from the rule when the single behaviour reacts to an event.")] private string m_description;
+        [SerializeField, TextArea, Tooltip("On the effect's name: {0} value of the first number change without its sign.")] private string m_generalDescription;
 
         public string Id => m_id;
-        public StatusEffectType Type => m_type;
         public string DisplayName => m_displayName;
         public List<string> Spellings => m_otherSpellings.Prepend(m_displayName).ToList();
         public Sprite Icon => m_icon;
-        public StatusEffectDecayTiming DecayTiming => m_decayTiming;
         public bool IsDebuff => m_isDebuff;
-        public float Potency => m_potency;
+        public bool UsesAmount => m_usesAmount;
+        public bool HasDescription => !string.IsNullOrEmpty(m_description);
+        public IEnumerable<ReactToEventBehaviour> Reactions => m_behaviours.OfType<ReactToEventBehaviour>();
+        public ReactToEventBehaviour OnlyReaction => m_behaviours.Count == 1 ? m_behaviours[0] as ReactToEventBehaviour : null;
+        public bool IsSpelledOut => m_isSpelledOut && OnlyReaction != null;
+        public bool LosesAmount => m_behaviours.OfType<LoseAmountBehaviour>().Any();
+        public bool NegatesDebuffs => m_behaviours.OfType<NegateDebuffsBehaviour>().Any();
 
-        public string BuildDescription(int _stacks)
+        private float FirstChangedValue => Mathf.Abs(m_behaviours.OfType<ModifyNumberBehaviour>().FirstOrDefault()?.Value ?? 1f);
+
+        public bool LosesAmountAt(AmountLossTiming _timing)
         {
-            return TooltipContent.FormatBody(m_description, _stacks, m_potency, _stacks * m_potency);
+            return m_behaviours.OfType<LoseAmountBehaviour>().Any(_loss => _loss.Timing == _timing);
+        }
+
+        public int LimitAmount(int _total)
+        {
+            return m_usesAmount ? _total : 1;
+        }
+
+        public bool IsExpiredAt(int _total)
+        {
+            return m_usesAmount && (LosesAmount ? _total <= 0 : _total == 0);
+        }
+
+        public void AddTo(NumberModifiers _modifiers, ModifiedNumber _number, int _amount, bool _isAttack)
+        {
+            foreach (ModifyNumberBehaviour _change in m_behaviours.OfType<ModifyNumberBehaviour>())
+                _change.AddTo(_modifiers, _number, _amount, _isAttack);
+        }
+
+        public string BuildDescription(int _amount)
+        {
+            return TooltipContent.FormatBody(m_description, _amount, FirstChangedValue, _amount * FirstChangedValue);
         }
 
         public string BuildGeneralDescription()
         {
-            return TooltipContent.FormatBody(m_generalDescription, m_potency);
+            return TooltipContent.FormatBody(m_generalDescription, FirstChangedValue);
         }
 
         public static EffectConfig[] LoadAll()
@@ -51,6 +78,9 @@ namespace Deckbuilder.Effects
 #if UNITY_EDITOR
         private void OnValidate()
         {
+            foreach (ReactToEventBehaviour _reaction in Reactions)
+                _reaction.ForgetActions();
+
             UnityEditor.EditorApplication.delayCall -= AccentWordLibrary.RefreshWords;
             UnityEditor.EditorApplication.delayCall += AccentWordLibrary.RefreshWords;
         }

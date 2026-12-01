@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Deckbuilder.StatusEffects;
+using Deckbuilder.Effects;
 using Deckbuilder.Text;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -28,13 +28,8 @@ namespace Deckbuilder.UI
             if (_health.IsDead)
                 return;
 
-            m_entity.TryGetModule(out StatusEffectModule _statusEffectModule);
-
-            foreach (StatusEffect _statusEffect in _statusEffectModule.StatusEffects)
-                _tooltips.Add(new TooltipContent(_statusEffect.Config.DisplayName, _statusEffect.Config.BuildDescription(_statusEffect.Stacks)));
-
-            m_entity.TryGetModule(out EntityCombatMoverModule _combatMover);
-            _combatMover.CombatManager.TriggeredEffects.CollectTooltips(m_entity, _tooltips);
+            m_entity.TryGetModule(out EffectModule _effects);
+            _effects.CollectTooltips(_tooltips);
             CollectMentionedWords(_tooltips);
         }
 

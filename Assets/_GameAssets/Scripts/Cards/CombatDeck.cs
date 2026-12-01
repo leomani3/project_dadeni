@@ -16,6 +16,7 @@ namespace Deckbuilder.Cards
         [SerializeField, Min(1)] private int m_maxHandSize = 10;
 
         private readonly HashSet<CardInstance> m_cardsBeingPlayed = new();
+        private readonly List<CardType> m_typesPlayedThisTurn = new();
         private RandomStream m_random;
 
         public CardPile DrawPile { get; } = new CardPile("Draw");
@@ -23,6 +24,7 @@ namespace Deckbuilder.Cards
         public CardPile DiscardPile { get; } = new CardPile("Discard");
         public CardPile ExhaustPile { get; } = new CardPile("Exhaust");
 
+        public IReadOnlyList<CardType> TypesPlayedThisTurn => m_typesPlayedThisTurn;
         public RandomStream Random => m_random;
         public bool IsHandFull => Hand.Count >= m_maxHandSize;
 
@@ -118,6 +120,11 @@ namespace Deckbuilder.Cards
                 DiscardPile.AddToBottom(_card);
         }
 
+        public void CountAsPlayed(CardInstance _card)
+        {
+            m_typesPlayedThisTurn.Add(_card.Type);
+        }
+
         public void FinishPlaying(CardInstance _card)
         {
             m_cardsBeingPlayed.Remove(_card);
@@ -130,6 +137,8 @@ namespace Deckbuilder.Cards
 
         public void EndTurn()
         {
+            m_typesPlayedThisTurn.Clear();
+
             foreach (CardInstance _card in Hand.FindAll(_card => !_card.IsRetainedThisTurn))
                 MoveCard(_card, CardDestination.DiscardPile);
 
@@ -319,6 +328,7 @@ namespace Deckbuilder.Cards
         private void ClearAllPiles()
         {
             m_cardsBeingPlayed.Clear();
+            m_typesPlayedThisTurn.Clear();
 
             foreach (CardPile _pile in EnumeratePiles())
                 _pile.Clear();

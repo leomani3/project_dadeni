@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections;
-using Deckbuilder.StatusEffects;
+using Deckbuilder.Effects;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using Stats;
@@ -36,7 +36,7 @@ public class EntityHealthModule : EntityModule
     protected bool _isDead;
     private Tween _damagePunchTween;
     protected EntityStatModule _statModule;
-    protected StatusEffectModule _statusEffectModule;
+    protected EffectModule _effectModule;
     private EntityAnimationModule _animationModule;
 
     public bool IsDead => _isDead;
@@ -65,7 +65,7 @@ public class EntityHealthModule : EntityModule
     {
         base.OnAllModuleInitialized();
         Owner.TryGetModule(out _statModule);
-        Owner.TryGetModule(out _statusEffectModule);
+        Owner.TryGetModule(out _effectModule);
 
         if (!Owner.TryGetModule(out _animationModule))
             throw new MissingComponentException($"{Owner.name} has an EntityHealthModule but no EntityAnimationModule to play its death.");
@@ -115,7 +115,7 @@ public class EntityHealthModule : EntityModule
         if (_isDead || amount <= 0f) return;
 
         if (!ignoreVulnerable)
-            amount = _statusEffectModule.ModifyDamageTaken(amount);
+            amount = _effectModule.ModifyDamageTaken(amount);
 
         int damage = Mathf.FloorToInt(amount);
 
@@ -146,7 +146,7 @@ public class EntityHealthModule : EntityModule
     {
         if (_isDead || amount <= 0f) return;
 
-        int gainedBlock = Mathf.FloorToInt(_statusEffectModule.ModifyBlockGained(amount));
+        int gainedBlock = Mathf.FloorToInt(_effectModule.ModifyBlockGained(amount));
         if (gainedBlock <= 0) return;
 
         SetBlock(_block + gainedBlock);

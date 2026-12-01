@@ -136,6 +136,60 @@ namespace Dadeni.Core.Tests
         }
 
         [Test]
+        public void DelaysAndDurationsReadNaturally()
+        {
+            Assert.AreEqual(string.Empty, TriggerWording.GetDelayPrefix(0));
+            Assert.AreEqual("Next turn, ", TriggerWording.GetDelayPrefix(1));
+            Assert.AreEqual("In 2 turns, ", TriggerWording.GetDelayPrefix(2));
+            Assert.AreEqual(" this turn", TriggerWording.GetDurationSuffix(Schedule(CardTrigger.UnitDeath, 0)));
+            Assert.AreEqual(" for that turn", TriggerWording.GetDurationSuffix(Schedule(CardTrigger.UnitDeath, 1)));
+            Assert.AreEqual(" for 3 turns", TriggerWording.GetDurationSuffix(Schedule(CardTrigger.UnitDeath, 0, _turns: 3)));
+            Assert.AreEqual(string.Empty, TriggerWording.GetDurationSuffix(TriggerSchedule.WholeCombat(CardTrigger.UnitDeath, CardTypeFilter.Any)));
+        }
+
+        [Test]
+        public void AnEffectWithoutASingleEventStillExpires()
+        {
+            TriggerSubscription _subscription = new TriggerSubscription(Schedule(CardTrigger.None, 0), true);
+
+            AssertLine("This turn only.", _subscription);
+            Assert.IsTrue(_subscription.TryCountActivation());
+            _subscription.EndOwnerTurn();
+            Assert.IsTrue(_subscription.IsOver);
+            Assert.IsFalse(_subscription.TryCountActivation());
+        }
+
+        [Test]
+        public void AnEffectWithoutASingleEventSurvivesTurnStarts()
+        {
+            TriggerSubscription _subscription = new TriggerSubscription(Schedule(CardTrigger.None, 1), true);
+
+            _subscription.EndOwnerTurn();
+            Assert.IsFalse(_subscription.TryCountActivation());
+            StartTurn(_subscription);
+            Assert.IsFalse(_subscription.IsOver);
+            Assert.IsTrue(_subscription.TryCountActivation());
+        }
+
+        private static void AssertLine(string _expected, TriggerSubscription _subscription)
+        {
+            Assert.AreEqual(_expected, TriggerWording.GetRemainingLine(_subscription.RemainingSchedule));
+        }
+
+        [Test]
+        public void ATurnStartEffectEndsAtItsLastTurnStart()
+        {
+            TriggerSubscription _subscription = new TriggerSubscription(Schedule(CardTrigger.OwnerTurnStart, 1, _turns: 2), true);
+
+            _subscription.EndOwnerTurn();
+            Assert.IsTrue(StartTurn(_subscription));
+            Assert.IsFalse(_subscription.IsOver);
+            _subscription.EndOwnerTurn();
+            Assert.IsTrue(StartTurn(_subscription));
+            Assert.IsTrue(_subscription.IsOver);
+        }
+
+        [Test]
         public void RemainingScheduleReadsAsWhatIsLeft()
         {
             TriggerSubscription _nextTurn = new TriggerSubscription(Schedule(CardTrigger.OwnerPlaysCard, 1), true);

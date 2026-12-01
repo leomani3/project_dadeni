@@ -29,6 +29,11 @@ namespace Deckbuilder.Cards.Actions
         protected abstract string PromptFormat { get; }
         protected virtual bool PreviewsUpgrade => false;
 
+        protected override void MultiplyAmount(int _multiplier)
+        {
+            m_count *= _multiplier;
+        }
+
         public override void Preview(CardOutcomePreview _preview)
         {
         }

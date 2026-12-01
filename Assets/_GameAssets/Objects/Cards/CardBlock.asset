@@ -15,8 +15,6 @@ MonoBehaviour:
   m_id: card.block
   m_title: Block
   m_type: 1
-  m_powerTrigger: 0
-  m_powerPlayedCardFilter: 0
   m_illustration: {fileID: 21300000, guid: cb73d8988f813fa46afca32d589f2d8e, type: 3}
   m_castStyle: 2
   m_cost: 1
@@ -59,12 +57,17 @@ MonoBehaviour:
         m_card: {fileID: 11400000, guid: a1511020b13e33f6f288e6585a008032, type: 2}
         m_isUpgraded: 0
     - rid: 1638063449063293027
-      type: {class: ApplyStatusEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      type: {class: ApplyEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
         m_targets: 0
         m_targetTeams: 3
-        m_statusEffect: {fileID: 11400000, guid: 73cc2ddab9a64497a8a0b1cbd8dbe6d7, type: 2}
-        m_stacks: 1
+        m_effect: {fileID: 11400000, guid: 73cc2ddab9a64497a8a0b1cbd8dbe6d7, type: 2}
+        m_amount: 1
+        m_delayInTurns: 0
+        m_duration: 0
+        m_turnCount: 1
+        m_maxActivations: 0
+        m_staysOnTargetCell: 0
     - rid: 3017391413039464559
       type: {class: GainBlockCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:

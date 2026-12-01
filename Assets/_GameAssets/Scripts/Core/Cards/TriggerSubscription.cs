@@ -54,6 +54,9 @@ namespace Deckbuilder.Cards
         {
             if (m_hadStartedBeforeTurn && m_schedule.Duration == TriggerDuration.UntilNextTurnStart)
                 IsOver = true;
+
+            if (HasStarted && m_schedule.Trigger == CardTrigger.OwnerTurnStart && m_schedule.Duration == TriggerDuration.Turns && m_remainingTurns <= 1)
+                IsOver = true;
         }
 
         public void EndOwnerTurn()
@@ -66,7 +69,12 @@ namespace Deckbuilder.Cards
 
         public bool TryActivate(CardTrigger _trigger)
         {
-            if (IsOver || !HasStarted || m_schedule.Trigger != _trigger)
+            return m_schedule.Trigger == _trigger && TryCountActivation();
+        }
+
+        public bool TryCountActivation()
+        {
+            if (IsOver || !HasStarted)
                 return false;
 
             m_activations++;

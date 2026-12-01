@@ -15,9 +15,6 @@ MonoBehaviour:
   m_id: card.piercing_shot
   m_title: Piercing Shot
   m_type: 0
-  m_powerTrigger: 0
-  m_powerPlayedCardFilter: 0
-  m_powerEffect: {fileID: 0}
   m_illustration: {fileID: 21300000, guid: ef180cb082ba7ea42bb91e1bf3dc7b32, type: 3}
   m_castStyle: 1
   m_cost: 1
@@ -57,12 +54,17 @@ MonoBehaviour:
         m_targetTeams: 3
         m_damage: 6
     - rid: 3017391481407144349
-      type: {class: ApplyStatusEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      type: {class: ApplyEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
         m_targets: 0
         m_targetTeams: 3
-        m_statusEffect: {fileID: 11400000, guid: a8a16ffbf07bded2ce12d76a35c17b9d, type: 2}
-        m_stacks: 1
+        m_effect: {fileID: 11400000, guid: a8a16ffbf07bded2ce12d76a35c17b9d, type: 2}
+        m_amount: 1
+        m_delayInTurns: 0
+        m_duration: 0
+        m_turnCount: 1
+        m_maxActivations: 0
+        m_staysOnTargetCell: 0
     - rid: 3017391481407144350
       type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
@@ -70,16 +72,26 @@ MonoBehaviour:
         m_targetTeams: 3
         m_damage: 9
     - rid: 3017391481407144351
-      type: {class: ApplyStatusEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      type: {class: ApplyEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
         m_targets: 0
         m_targetTeams: 3
-        m_statusEffect: {fileID: 11400000, guid: a8a16ffbf07bded2ce12d76a35c17b9d, type: 2}
-        m_stacks: 2
+        m_effect: {fileID: 11400000, guid: a8a16ffbf07bded2ce12d76a35c17b9d, type: 2}
+        m_amount: 2
+        m_delayInTurns: 0
+        m_duration: 0
+        m_turnCount: 1
+        m_maxActivations: 0
+        m_staysOnTargetCell: 0
     - rid: 3017391481407144361
-      type: {class: ApplyStatusEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      type: {class: ApplyEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
         m_targets: 0
         m_targetTeams: 3
-        m_statusEffect: {fileID: 11400000, guid: fb3ed79fc416c0ffe2bd34be49e8d60d, type: 2}
-        m_stacks: 1
+        m_effect: {fileID: 11400000, guid: fb3ed79fc416c0ffe2bd34be49e8d60d, type: 2}
+        m_amount: 1
+        m_delayInTurns: 0
+        m_duration: 0
+        m_turnCount: 1
+        m_maxActivations: 0
+        m_staysOnTargetCell: 0

@@ -22,6 +22,11 @@ namespace Deckbuilder.Cards.Actions
             return $"Give {{0}} {{1}} to {_group}";
         }
 
+        protected override void MultiplyAmount(int _multiplier)
+        {
+            m_amount *= _multiplier;
+        }
+
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
         {
             _unit.GainResource(m_resource, m_amount);

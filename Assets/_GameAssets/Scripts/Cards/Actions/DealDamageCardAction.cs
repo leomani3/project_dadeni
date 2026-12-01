@@ -1,5 +1,5 @@
 using System;
-using Deckbuilder.StatusEffects;
+using Deckbuilder.Effects;
 using UnityEngine;
 
 namespace Deckbuilder.Cards.Actions
@@ -18,6 +18,11 @@ namespace Deckbuilder.Cards.Actions
         protected override string GetGroupDescriptionFormat(string _group)
         {
             return $"Deal {{0}} damage to {_group}";
+        }
+
+        protected override void MultiplyAmount(int _multiplier)
+        {
+            m_damage *= _multiplier;
         }
 
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
@@ -40,13 +45,13 @@ namespace Deckbuilder.Cards.Actions
             if (_targetOrNull == null)
                 return _damage;
 
-            _targetOrNull.TryGetModule(out StatusEffectModule _targetStatusEffects);
+            _targetOrNull.TryGetModule(out EffectModule _targetStatusEffects);
             return _targetStatusEffects.ModifyDamageTaken(_damage);
         }
 
         private float GetDamageDealtBy(Entity _caster, bool _isAttack)
         {
-            _caster.TryGetModule(out StatusEffectModule _casterStatusEffects);
+            _caster.TryGetModule(out EffectModule _casterStatusEffects);
             return _casterStatusEffects.ModifyDamageDealt(m_damage, _isAttack);
         }
     }

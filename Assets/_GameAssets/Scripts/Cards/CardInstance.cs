@@ -14,7 +14,6 @@ namespace Deckbuilder.Cards
         public string AccentedName => AccentWordMatcher.TagCardName(ToString());
         public CardType Type => Config.Type;
         public bool IsPower => Config.IsPower;
-        public TriggerSchedule PowerSchedule => Config.PowerSchedule;
         public bool IsRetainedThisTurn { get; set; }
         public int BaseCost => Config.GetCost(IsUpgraded);
         public int Cost => CostModifiers.Apply(BaseCost);

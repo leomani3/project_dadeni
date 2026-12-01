@@ -2,6 +2,7 @@ namespace Deckbuilder.Cards
 {
     public enum CardTrigger
     {
+        None = -1,
         OwnerTurnStart = 0,
         OwnerTurnEnd = 1,
         UnitDeath = 2,

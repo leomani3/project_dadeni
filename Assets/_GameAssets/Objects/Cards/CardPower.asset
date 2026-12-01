@@ -15,9 +15,6 @@ MonoBehaviour:
   m_id: card.power
   m_title: Power
   m_type: 2
-  m_powerTrigger: 0
-  m_powerPlayedCardFilter: 0
-  m_powerEffect: {fileID: 11400000, guid: ab4139aad188314419d9a503f3a9ebc7, type: 2}
   m_illustration: {fileID: 21300000, guid: 68d2feeb5b8c12b44b2016c6ef820d10, type: 3}
   m_castStyle: 2
   m_cost: 1
@@ -31,7 +28,7 @@ MonoBehaviour:
     m_shape: 2
     m_range: {x: 0, y: 0}
   m_actions:
-  - rid: 3017391549857661047
+  - rid: 1638063449063293090
   m_costUpgraded: 1
   m_costResourceUpgraded: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
   m_exhaustsUpgraded: 0
@@ -46,9 +43,15 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 3017391549857661047
-      type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+    - rid: 1638063449063293090
+      type: {class: ApplyEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
       data:
-        m_targets: 2
-        m_targetTeams: 3
-        m_damage: 5
+        m_targets: 1
+        m_targetTeams: 1
+        m_effect: {fileID: 11400000, guid: ab4139aad188314419d9a503f3a9ebc7, type: 2}
+        m_amount: 5
+        m_delayInTurns: 0
+        m_duration: 0
+        m_turnCount: 1
+        m_maxActivations: 0
+        m_staysOnTargetCell: 0

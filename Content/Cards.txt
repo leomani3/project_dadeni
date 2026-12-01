@@ -12,16 +12,18 @@ card card.ambush_plan
     los      no
     target   ZoneDefinition shape=Single range=(0,1)
     effect   ZoneDefinition shape=Single range=(0,1)
-    action   TriggeredEffectCardAction trigger=OwnerPlaysCard playedCardFilter=Attack delayInTurns=0 duration=Turns turnCount=1 maxActivations=0 staysOnTargetCell=no effect=Bulwark actions={GainBlockCardAction targets=EffectZone targetTeams=Ally block=3}
-    action   TriggeredEffectCardAction trigger=OwnerTurnStart playedCardFilter=Any delayInTurns=1 duration=Turns turnCount=1 maxActivations=1 staysOnTargetCell=no effect=Readied actions={GainActionResourceCardAction targets=EffectZone targetTeams=Ally resource=ActionPoints amount=1; ApplyStatusEffectCardAction targets=Self targetTeams=Ally statusEffect=DoubleDamage stacks=1}
+    action   ApplyEffectCardAction targets=Self targetTeams=Ally effect=Bulwark amount=3 delayInTurns=0 duration=Turns turnCount=1 maxActivations=0 staysOnTargetCell=no
+    action   ApplyEffectCardAction targets=Self targetTeams=Ally effect=Energized amount=1 delayInTurns=1 duration=Turns turnCount=1 maxActivations=0 staysOnTargetCell=no
+    action   ApplyEffectCardAction targets=Self targetTeams=Ally effect=DoubleDamage amount=1 delayInTurns=1 duration=WholeCombat turnCount=1 maxActivations=0 staysOnTargetCell=no
   upgraded
     cost     0 ActionPoints
     exhausts no
     los      no
     target   ZoneDefinition shape=Single range=(0,1)
     effect   ZoneDefinition shape=Single range=(0,1)
-    action   TriggeredEffectCardAction trigger=OwnerPlaysCard playedCardFilter=Attack delayInTurns=0 duration=Turns turnCount=1 maxActivations=0 staysOnTargetCell=no effect=Bulwark actions={GainBlockCardAction targets=EffectZone targetTeams=Ally block=5}
-    action   TriggeredEffectCardAction trigger=OwnerTurnStart playedCardFilter=Any delayInTurns=1 duration=Turns turnCount=1 maxActivations=1 staysOnTargetCell=no effect=Readied actions={GainActionResourceCardAction targets=EffectZone targetTeams=Ally resource=ActionPoints amount=2; ApplyStatusEffectCardAction targets=Self targetTeams=Ally statusEffect=DoubleDamage stacks=1}
+    action   ApplyEffectCardAction targets=Self targetTeams=Ally effect=Bulwark amount=5 delayInTurns=0 duration=Turns turnCount=1 maxActivations=0 staysOnTargetCell=no
+    action   ApplyEffectCardAction targets=Self targetTeams=Ally effect=Energized amount=2 delayInTurns=1 duration=Turns turnCount=1 maxActivations=0 staysOnTargetCell=no
+    action   ApplyEffectCardAction targets=Self targetTeams=Ally effect=DoubleDamage amount=1 delayInTurns=1 duration=WholeCombat turnCount=1 maxActivations=0 staysOnTargetCell=no
 
 card card.attack
   title  Attack
@@ -34,7 +36,7 @@ card card.attack
     target   ZoneDefinition shape=Diamond range=(1,6)
     effect   ZoneDefinition shape=Single range=(0,1)
     action   DealDamageCardAction targets=EffectZone targetTeams=Ally|Enemy damage=5
-    action   ApplyStatusEffectCardAction targets=Self targetTeams=Ally|Enemy statusEffect=Vulnerable stacks=1
+    action   ApplyEffectCardAction targets=Self targetTeams=Ally|Enemy effect=Vulnerable amount=1 delayInTurns=0 duration=WholeCombat turnCount=1 maxActivations=0 staysOnTargetCell=no
   upgraded
     cost     3 ActionPoints
     exhausts no
@@ -73,8 +75,8 @@ card card.piercing_shot
     target   ZoneDefinition shape=Diamond range=(2,7)
     effect   ZoneDefinition shape=Single range=(0,1)
     action   DealDamageCardAction targets=EffectZone targetTeams=Ally|Enemy damage=6
-    action   ApplyStatusEffectCardAction targets=EffectZone targetTeams=Ally|Enemy statusEffect=Vulnerable stacks=1
-    action   ApplyStatusEffectCardAction targets=EffectZone targetTeams=Ally|Enemy statusEffect=Weak stacks=1
+    action   ApplyEffectCardAction targets=EffectZone targetTeams=Ally|Enemy effect=Vulnerable amount=1 delayInTurns=0 duration=WholeCombat turnCount=1 maxActivations=0 staysOnTargetCell=no
+    action   ApplyEffectCardAction targets=EffectZone targetTeams=Ally|Enemy effect=Weak amount=1 delayInTurns=0 duration=WholeCombat turnCount=1 maxActivations=0 staysOnTargetCell=no
   upgraded
     cost     1 Arrows
     exhausts no
@@ -82,17 +84,16 @@ card card.piercing_shot
     target   ZoneDefinition shape=Diamond range=(2,8)
     effect   ZoneDefinition shape=Single range=(0,1)
     action   DealDamageCardAction targets=EffectZone targetTeams=Ally|Enemy damage=9
-    action   ApplyStatusEffectCardAction targets=EffectZone targetTeams=Ally|Enemy statusEffect=Vulnerable stacks=2
+    action   ApplyEffectCardAction targets=EffectZone targetTeams=Ally|Enemy effect=Vulnerable amount=2 delayInTurns=0 duration=WholeCombat turnCount=1 maxActivations=0 staysOnTargetCell=no
 
 card card.power
   title  Power
   type   Power
-  trigger OwnerTurnStart
   cast   Utility
   base
     cost     1 ActionPoints
     effect   ZoneDefinition shape=Diamond range=(0,0)
-    action   DealDamageCardAction targets=AllEnemies targetTeams=Ally|Enemy damage=5
+    action   ApplyEffectCardAction targets=Self targetTeams=Ally effect=Onslaught amount=5 delayInTurns=0 duration=WholeCombat turnCount=1 maxActivations=0 staysOnTargetCell=no
   upgraded
     cost     1 ActionPoints
     effect   ZoneDefinition shape=Diamond range=(0,99)

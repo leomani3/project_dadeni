@@ -82,13 +82,15 @@ namespace Deckbuilder.Cards.Actions
         {
             if (TargetsCaster)
             {
-                PreviewOn(_preview.Caster, _preview.Caster);
+                if (_preview.IsStepActive)
+                    PreviewOn(_preview.Caster, _preview.Caster);
+
                 return;
             }
 
             foreach (UnitOutcomePreview _unit in _preview.Units)
             {
-                if (Affects(_unit.Entity, _preview.Targets))
+                if (Affects(_unit.Entity, _preview.Targets) && _preview.IsStepActiveFor(_unit))
                     PreviewOn(_unit, _preview.Caster);
             }
         }

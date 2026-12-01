@@ -13,15 +13,33 @@ MonoBehaviour:
   m_Name: Frail
   m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.StatusEffects.StatusEffectConfig
   m_id: status.frail
-  m_type: 2
   m_displayName: Frail
+  m_otherSpellings: []
   m_icon: {fileID: 21300000, guid: 6cc4480a2b50dc046ad7dff06810e8a4, type: 3}
+  m_isDebuff: 1
+  m_usesAmount: 1
+  m_isSpelledOut: 0
+  m_behaviours:
+  - rid: 1638063449063293101
+  - rid: 1638063449063293102
   m_description: 'Gains {1}% less Block.
 
     Turns left: {0}'
   m_generalDescription: 'Gains {0}% less Block.
 
     Loses 1 stack at end of turn.'
-  m_decayTiming: 2
-  m_isDebuff: 1
-  m_potency: 25
+  references:
+    version: 2
+    RefIds:
+    - rid: 1638063449063293101
+      type: {class: ModifyNumberBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_number: 2
+        m_operation: 1
+        m_value: -25
+        m_scalesWithAmount: 0
+        m_attacksOnly: 0
+    - rid: 1638063449063293102
+      type: {class: LoseAmountBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_timing: 1

@@ -1,0 +1,22 @@
+OVDF v1.1
+Deckbuilder.Cards.Actions.ApplyEffectCardAction, Assembly-CSharp
+
+# m_amount
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesAmount"
+
+# m_duration
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesDuration"
+
+# m_turnCount
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesTurnCount"
+
+# m_maxActivations
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesDuration"
+
+# m_staysOnTargetCell
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesDuration"

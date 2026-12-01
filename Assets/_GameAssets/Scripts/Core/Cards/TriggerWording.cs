@@ -27,6 +27,53 @@ namespace Deckbuilder.Cards
             }
         }
 
+        public static string GetDelayPrefix(int _delayInTurns)
+        {
+            return _delayInTurns == 0 ? string.Empty : UpperFirst(GetTurnName(_delayInTurns)) + ", ";
+        }
+
+        public static string GetRemainingLine(TriggerSchedule _schedule)
+        {
+            switch (_schedule.Duration)
+            {
+                case TriggerDuration.WholeCombat:
+                    return string.Empty;
+
+                case TriggerDuration.Turns when _schedule.TurnCount > 1:
+                    return $"Turns left: {_schedule.TurnCount}";
+
+                case TriggerDuration.Turns:
+                    return _schedule.DelayInTurns == 0 ? "This turn only." : "Until the end of your next turn.";
+
+                case TriggerDuration.UntilNextTurnStart:
+                    return "Until your next turn.";
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(_schedule), _schedule.Duration, "This trigger duration has no wording.");
+            }
+        }
+
+        public static string GetDurationSuffix(TriggerSchedule _schedule)
+        {
+            switch (_schedule.Duration)
+            {
+                case TriggerDuration.WholeCombat:
+                    return string.Empty;
+
+                case TriggerDuration.Turns when _schedule.TurnCount == 1:
+                    return _schedule.DelayInTurns == 0 ? " this turn" : " for that turn";
+
+                case TriggerDuration.Turns:
+                    return $" for {_schedule.TurnCount} turns";
+
+                case TriggerDuration.UntilNextTurnStart:
+                    return _schedule.DelayInTurns == 0 ? " until next turn" : " until the turn after";
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(_schedule), _schedule.Duration, "This trigger duration has no wording.");
+            }
+        }
+
         private static string GetTurnStartPrefix(TriggerSchedule _schedule)
         {
             bool _missesFirstTurn = _schedule.DelayInTurns == 0;

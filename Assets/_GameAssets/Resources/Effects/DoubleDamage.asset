@@ -16,12 +16,29 @@ MonoBehaviour:
   m_displayName: Double Damage
   m_otherSpellings: []
   m_icon: {fileID: 21300000, guid: 81403f4b23088ea46a8d408780e50a96, type: 3}
-  m_type: 7
-  m_description: Attacks deal {1} times their damage.
-  m_generalDescription: 'Attacks deal {0} times their damage.
-
-    Loses 1 stack
-    at end of turn.'
-  m_decayTiming: 3
   m_isDebuff: 0
-  m_potency: 2
+  m_usesAmount: 1
+  m_isSpelledOut: 0
+  m_behaviours:
+  - rid: 1638063449063293096
+  - rid: 1638063449063293097
+  m_description: Attacks deal double damage.
+  m_generalDescription: 'Attacks deal double damage.
+
+    Loses 1 stack at end of
+    turn.'
+  references:
+    version: 2
+    RefIds:
+    - rid: 1638063449063293096
+      type: {class: ModifyNumberBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_number: 0
+        m_operation: 1
+        m_value: 100
+        m_scalesWithAmount: 0
+        m_attacksOnly: 1
+    - rid: 1638063449063293097
+      type: {class: LoseAmountBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_timing: 2

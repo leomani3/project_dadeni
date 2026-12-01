@@ -4,7 +4,6 @@ using System.Text;
 using Deckbuilder.ActionResources;
 using Deckbuilder.Cards;
 using Deckbuilder.Effects;
-using Deckbuilder.StatusEffects;
 using Deckbuilder.Text;
 using DG.Tweening;
 using Sirenix.OdinInspector;
@@ -36,10 +35,9 @@ public class EntityHUD : MonoBehaviour
     [SerializeField] private float _blockGainPunch = 0.35f;
     [SerializeField] private float _blockGainPunchDuration = 0.3f;
 
-    private readonly Dictionary<StatusEffectType, StatusEffectDisplay> _statusEffectDisplays = new Dictionary<StatusEffectType, StatusEffectDisplay>();
-    private readonly List<StatusEffectDisplay> _triggeredEffectDisplays = new List<StatusEffectDisplay>();
+    private readonly Dictionary<(EffectConfig effect, int turnsBeforeStart), StatusEffectDisplay> _effectDisplays = new Dictionary<(EffectConfig effect, int turnsBeforeStart), StatusEffectDisplay>();
     private readonly StringBuilder _outcomePreviewBuilder = new StringBuilder();
-    private readonly List<StatusEffectType> _unusedStatusEffectDisplays = new List<StatusEffectType>();
+    private readonly List<(EffectConfig effect, int turnsBeforeStart)> _unusedEffectDisplays = new List<(EffectConfig effect, int turnsBeforeStart)>();
     private string _shownOutcomePreview = string.Empty;
     private Transform _target;
     private Tween _fadeTween;
@@ -94,32 +92,15 @@ public class EntityHUD : MonoBehaviour
         ApplyBlock(block, animate: true);
     }
 
-    public void SetStatusEffect(StatusEffect statusEffect)
+    public void SetEffects(List<ShownEffect> shownEffects)
     {
-        GetOrCreateStatusEffectDisplay(statusEffect.Config).CurrentStacks = statusEffect.Stacks;
-        RefreshStatusEffectDisplays();
-    }
+        foreach (StatusEffectDisplay display in _effectDisplays.Values)
+            display.CurrentStacks = 0;
 
-    public void RemoveStatusEffect(StatusEffect statusEffect)
-    {
-        GetOrCreateStatusEffectDisplay(statusEffect.Config).CurrentStacks = 0;
-        RefreshStatusEffectDisplays();
-    }
+        foreach (ShownEffect shown in shownEffects)
+            GetOrCreateEffectDisplay(shown.Effect, shown.TurnsBeforeStart).CurrentStacks = shown.Amount;
 
-    public void ShowTriggeredEffects(IEnumerable<TriggeredEffectIcon> icons)
-    {
-        foreach (StatusEffectDisplay display in _triggeredEffectDisplays)
-            Destroy(display.gameObject);
-
-        _triggeredEffectDisplays.Clear();
-
-        foreach (TriggeredEffectIcon icon in icons)
-        {
-            StatusEffectDisplay display = Instantiate(_triggeredEffectDisplayPrefab, _statusEffectContainer);
-            display.Setup(icon.Sprite);
-            display.ShowCopies(icon.Copies);
-            _triggeredEffectDisplays.Add(display);
-        }
+        RefreshEffectDisplays();
     }
 
     public void SetHidden(bool _isHidden)
@@ -139,7 +120,7 @@ public class EntityHUD : MonoBehaviour
         ShowBlock(unit.Block);
         ShowDamage(unit);
         _lethalIcon.SetActive(unit.IsKilled);
-        PreviewStatusEffects(unit.StatusEffects);
+        PreviewEffects(unit.Effects);
         SetOutcomePreviewText(BuildOutcomePreviewText(unit));
     }
 
@@ -153,7 +134,7 @@ public class EntityHUD : MonoBehaviour
         ShowBlock(_block);
         _damagePreview.SetActive(false);
         _lethalIcon.SetActive(false);
-        RefreshStatusEffectDisplays();
+        RefreshEffectDisplays();
         SetOutcomePreviewText(string.Empty);
     }
 
@@ -170,39 +151,42 @@ public class EntityHUD : MonoBehaviour
         _blockLabel.color = GetValueColor(shownBlock, _block);
     }
 
-    private StatusEffectDisplay GetOrCreateStatusEffectDisplay(EffectConfig config)
+    private StatusEffectDisplay GetOrCreateEffectDisplay(EffectConfig effect, int turnsBeforeStart)
     {
-        if (!_statusEffectDisplays.TryGetValue(config.Type, out StatusEffectDisplay display))
+        if (!_effectDisplays.TryGetValue((effect, turnsBeforeStart), out StatusEffectDisplay display))
         {
-            display = Instantiate(_statusEffectDisplayPrefab, _statusEffectContainer);
-            display.transform.SetSiblingIndex(_statusEffectDisplays.Count);
-            display.Setup(config.Icon);
-            _statusEffectDisplays.Add(config.Type, display);
+            bool isWaiting = turnsBeforeStart > 0;
+            display = Instantiate(effect.IsSpelledOut || isWaiting ? _triggeredEffectDisplayPrefab : _statusEffectDisplayPrefab, _statusEffectContainer);
+            display.Setup(effect.Icon, effect.UsesAmount, isWaiting);
+            _effectDisplays.Add((effect, turnsBeforeStart), display);
         }
 
         return display;
     }
 
-    private void PreviewStatusEffects(IReadOnlyDictionary<StatusEffectType, StatusEffect> previewedStatusEffects)
+    private void PreviewEffects(IReadOnlyDictionary<EffectConfig, int> previewedAmounts)
     {
-        foreach (StatusEffect statusEffect in previewedStatusEffects.Values)
-            GetOrCreateStatusEffectDisplay(statusEffect.Config);
+        foreach (EffectConfig effect in previewedAmounts.Keys)
+            GetOrCreateEffectDisplay(effect, 0);
 
-        foreach (KeyValuePair<StatusEffectType, StatusEffectDisplay> entry in _statusEffectDisplays)
+        foreach (KeyValuePair<(EffectConfig effect, int turnsBeforeStart), StatusEffectDisplay> entry in _effectDisplays)
         {
-            int previewedStacks = previewedStatusEffects.TryGetValue(entry.Key, out StatusEffect statusEffect) ? statusEffect.Stacks : 0;
-            ShowStacks(entry.Value, previewedStacks);
+            if (entry.Key.turnsBeforeStart > 0)
+                continue;
+
+            previewedAmounts.TryGetValue(entry.Key.effect, out int previewedAmount);
+            ShowStacks(entry.Value, previewedAmount);
         }
 
-        DestroyUnusedStatusEffectDisplays();
+        DestroyUnusedEffectDisplays();
     }
 
-    private void RefreshStatusEffectDisplays()
+    private void RefreshEffectDisplays()
     {
-        foreach (StatusEffectDisplay display in _statusEffectDisplays.Values)
+        foreach (StatusEffectDisplay display in _effectDisplays.Values)
             ShowStacks(display, display.CurrentStacks);
 
-        DestroyUnusedStatusEffectDisplays();
+        DestroyUnusedEffectDisplays();
     }
 
     private void ShowStacks(StatusEffectDisplay display, int shownStacks)
@@ -210,17 +194,17 @@ public class EntityHUD : MonoBehaviour
         display.ShowStacks(shownStacks, GetValueColor(shownStacks, display.CurrentStacks));
     }
 
-    private void DestroyUnusedStatusEffectDisplays()
+    private void DestroyUnusedEffectDisplays()
     {
-        _unusedStatusEffectDisplays.Clear();
+        _unusedEffectDisplays.Clear();
 
-        foreach (KeyValuePair<StatusEffectType, StatusEffectDisplay> entry in _statusEffectDisplays)
+        foreach (KeyValuePair<(EffectConfig effect, int turnsBeforeStart), StatusEffectDisplay> entry in _effectDisplays)
             if (entry.Value.CurrentStacks == 0 && entry.Value.ShownStacks == 0)
-                _unusedStatusEffectDisplays.Add(entry.Key);
+                _unusedEffectDisplays.Add(entry.Key);
 
-        foreach (StatusEffectType type in _unusedStatusEffectDisplays)
+        foreach ((EffectConfig effect, int turnsBeforeStart) key in _unusedEffectDisplays)
         {
-            _statusEffectDisplays.Remove(type, out StatusEffectDisplay display);
+            _effectDisplays.Remove(key, out StatusEffectDisplay display);
             Destroy(display.gameObject);
         }
     }

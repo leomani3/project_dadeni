@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Deckbuilder.Cards.Actions;
+using Deckbuilder.Cards.Conditions;
 using Deckbuilder.Combat;
 using Deckbuilder.Grid;
 
@@ -121,12 +122,9 @@ namespace Deckbuilder.Cards
 
         public static IEnumerator ApplyOnRelease(CardActionContext _context)
         {
-            IReadOnlyList<CardAction> _actions = _context.Actions;
-            int _firstArrivalIndex = GetFirstArrivalIndex(_actions);
-
-            for (int i = 0; i < _firstArrivalIndex; i++)
+            foreach (CardStep _step in CardStep.Expand(_context.Actions, 0, GetFirstArrivalIndex(_context.Actions)))
             {
-                IEnumerator _routine = ApplyToCasterAndCards(_actions[i], _context);
+                IEnumerator _routine = ApplyToCasterAndCards(_step, _context);
                 while (_routine.MoveNext())
                     yield return _routine.Current;
             }
@@ -134,45 +132,67 @@ namespace Deckbuilder.Cards
 
         public static IEnumerator ApplyOnArrival(CardActionContext _context)
         {
-            IReadOnlyList<CardAction> _actions = _context.Actions;
-
-            for (int i = GetFirstArrivalIndex(_actions); i < _actions.Count; i++)
+            foreach (CardStep _step in GetArrivalSteps(_context))
             {
-                IEnumerator _routine = ApplyToCasterAndCards(_actions[i], _context);
+                IEnumerator _routine = ApplyToCasterAndCards(_step, _context);
                 while (_routine.MoveNext())
                     yield return _routine.Current;
 
-                _actions[i].ApplyToTargetCell(_context);
+                ApplyToTargetCell(_step, _context);
 
                 foreach (Entity _entity in _context.Targets.Units)
-                    _actions[i].ApplyToEntity(_entity, _context);
+                    ApplyStepToEntity(_step, _context, _entity);
             }
         }
 
         public static void ApplyToEntity(CardActionContext _context, Entity _entity)
         {
-            foreach (CardAction _action in _context.Actions)
-                _action.ApplyToEntity(_entity, _context);
+            foreach (CardStep _step in GetArrivalSteps(_context))
+                ApplyStepToEntity(_step, _context, _entity);
         }
 
         public static IEnumerator ApplyOnLastArrival(CardActionContext _context)
         {
-            IReadOnlyList<CardAction> _actions = _context.Actions;
-
-            for (int i = GetFirstArrivalIndex(_actions); i < _actions.Count; i++)
+            foreach (CardStep _step in GetArrivalSteps(_context))
             {
-                IEnumerator _routine = ApplyToCasterAndCards(_actions[i], _context);
+                IEnumerator _routine = ApplyToCasterAndCards(_step, _context);
                 while (_routine.MoveNext())
                     yield return _routine.Current;
 
-                _actions[i].ApplyToTargetCell(_context);
+                ApplyToTargetCell(_step, _context);
             }
         }
 
-        private static IEnumerator ApplyToCasterAndCards(CardAction _action, CardActionContext _context)
+        private static List<CardStep> GetArrivalSteps(CardActionContext _context)
         {
-            _action.ApplyToCaster(_context);
-            return _action.ApplyToCards(_context);
+            return CardStep.Expand(_context.Actions, GetFirstArrivalIndex(_context.Actions), _context.Actions.Count);
+        }
+
+        private static IEnumerator ApplyToCasterAndCards(CardStep _step, CardActionContext _context)
+        {
+            if (!_context.Conditions.AreMet(_step))
+                yield break;
+
+            _step.Action.ApplyToCaster(_context);
+
+            IEnumerator _routine = _step.Action.ApplyToCards(_context);
+            while (_routine.MoveNext())
+                yield return _routine.Current;
+        }
+
+        private static void ApplyToTargetCell(CardStep _step, CardActionContext _context)
+        {
+            if (_context.Conditions.AreMet(_step))
+                _step.Action.ApplyToTargetCell(_context);
+        }
+
+        private static void ApplyStepToEntity(CardStep _step, CardActionContext _context, Entity _entity)
+        {
+            if (!_step.ChecksTarget && !_step.Action.Affects(_entity, _context.Targets))
+                return;
+
+            if (_context.Conditions.AreMetFor(_step, _entity))
+                _step.Action.ApplyToEntity(_entity, _context);
         }
 
         private static int GetFirstArrivalIndex(IReadOnlyList<CardAction> _actions)

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Deckbuilder.ActionResources;
 using Deckbuilder.Cards.Actions;
-using Deckbuilder.Effects;
 using UnityEngine;
 
 namespace Deckbuilder.Cards
@@ -12,9 +11,6 @@ namespace Deckbuilder.Cards
         [SerializeField] private string m_id;
         [SerializeField] private string m_title;
         [SerializeField] private CardType m_type;
-        [SerializeField, Tooltip("Only used by Power cards: the event that applies the actions.")] private CardTrigger m_powerTrigger;
-        [SerializeField, Tooltip("Which played cards count.")] private CardTypeFilter m_powerPlayedCardFilter;
-        [SerializeField, Tooltip("Names the power and gives its icon while it is active.")] private EffectConfig m_powerEffect;
         [SerializeField] private Sprite m_illustration;
         [SerializeField] private CastStyle m_castStyle;
 
@@ -38,9 +34,6 @@ namespace Deckbuilder.Cards
         public string Title => m_title;
         public CardType Type => m_type;
         public bool IsPower => m_type == CardType.Power;
-        public bool UsesPowerPlayedCardFilter => IsPower && m_powerTrigger == CardTrigger.OwnerPlaysCard;
-        public TriggerSchedule PowerSchedule => TriggerSchedule.WholeCombat(m_powerTrigger, m_powerPlayedCardFilter);
-        public EffectConfig PowerEffect => m_powerEffect;
         public Sprite Illustration => m_illustration;
         public CastStyle CastStyle => m_castStyle;
 

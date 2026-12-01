@@ -31,6 +31,11 @@ namespace Deckbuilder.Cards.Actions
             return true;
         }
 
+        protected override void MultiplyAmount(int _multiplier)
+        {
+            m_count *= _multiplier;
+        }
+
         public override void Preview(CardOutcomePreview _preview)
         {
         }

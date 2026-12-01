@@ -423,7 +423,7 @@ namespace Deckbuilder.Combat
         {
             TriggeredEffects.QueueTurnEnd(_owner);
             yield return ResolveTriggeredEffects();
-            TriggeredEffects.ExpireAtTurnEnd(_owner);
+            TriggeredEffects.EndTurn(_owner);
         }
 
         private IEnumerator ResolveTriggeredEffects()

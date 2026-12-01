@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Deckbuilder.Cards.Conditions;
 using Deckbuilder.Combat;
 using Deckbuilder.Grid;
 
@@ -24,6 +25,7 @@ namespace Deckbuilder.Cards.Actions
         public readonly CardTargets Targets;
         public readonly CardResolution Resolution;
         public readonly bool IsAttack;
+        public readonly CardConditionResults Conditions;
 
         public Entity Caster => Targets.Caster;
 
@@ -37,6 +39,7 @@ namespace Deckbuilder.Cards.Actions
             Targets = _targets;
             Resolution = _resolution;
             IsAttack = _isAttack;
+            Conditions = new CardConditionResults(_targets, _combatManager.Deck, null, CardConditionResults.ReadLivingUnitOrNull);
         }
     }
 }

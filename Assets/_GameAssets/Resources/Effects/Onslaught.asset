@@ -16,9 +16,28 @@ MonoBehaviour:
   m_displayName: Onslaught
   m_otherSpellings: []
   m_icon: {fileID: 21300000, guid: 51a2093b00a88fa428e3b0f28ce24403, type: 3}
-  m_type: -1
+  m_isDebuff: 0
+  m_usesAmount: 1
+  m_isSpelledOut: 1
+  m_behaviours:
+  - rid: 1638063449063293110
   m_description: 
   m_generalDescription: 
-  m_decayTiming: 0
-  m_isDebuff: 0
-  m_potency: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 1638063449063293110
+      type: {class: ReactToEventBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_trigger: 0
+        m_playedCardFilter: 0
+        m_steps:
+        - action:
+            rid: 1638063449063293111
+          scalesWithAmount: 1
+    - rid: 1638063449063293111
+      type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 2
+        m_targetTeams: 3
+        m_damage: 1

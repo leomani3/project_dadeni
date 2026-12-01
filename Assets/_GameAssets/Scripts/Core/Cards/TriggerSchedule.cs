@@ -21,9 +21,9 @@ namespace Deckbuilder.Cards
             MaxActivations = _maxActivations;
         }
 
-        public static TriggerSchedule WholeCombat(CardTrigger _trigger, CardTypeFilter _playedCardFilter)
+        public static TriggerSchedule WholeCombat(CardTrigger _trigger, CardTypeFilter _playedCardFilter, int _delayInTurns = 0)
         {
-            return new TriggerSchedule(_trigger, _playedCardFilter, 0, TriggerDuration.WholeCombat, 0, 0);
+            return new TriggerSchedule(_trigger, _playedCardFilter, _delayInTurns, TriggerDuration.WholeCombat, 0, 0);
         }
     }
 }

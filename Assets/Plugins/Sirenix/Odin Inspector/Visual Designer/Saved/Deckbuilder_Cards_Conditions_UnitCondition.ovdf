@@ -1,0 +1,10 @@
+OVDF v1.1
+Deckbuilder.Cards.Conditions.UnitCondition, Assembly-CSharp
+
+# m_subject
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesSubject"
+
+# m_targetTeams
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "ChecksTarget"

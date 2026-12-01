@@ -8,6 +8,7 @@ using System.Text;
 using Deckbuilder.ActionResources;
 using Deckbuilder.Cards;
 using Deckbuilder.Cards.Actions;
+using Deckbuilder.Cards.Conditions;
 using UnityEditor;
 using UnityEngine;
 
@@ -38,8 +39,6 @@ namespace Deckbuilder.EditorTools
             public string id;
             public string title;
             public CardType type;
-            public CardTrigger? powerTrigger;
-            public CardTypeFilter powerPlayedCardFilter;
             public CastStyle castStyle;
             public Variant baseVariant = new Variant();
             public Variant upgradedVariant = new Variant();
@@ -162,8 +161,6 @@ namespace Deckbuilder.EditorTools
                 id = IdOf(_card),
                 title = _card.Title,
                 type = _card.Type,
-                powerTrigger = _card.Type == CardType.Power ? _card.PowerSchedule.Trigger : (CardTrigger?)null,
-                powerPlayedCardFilter = _card.UsesPowerPlayedCardFilter ? _card.PowerSchedule.PlayedCardFilter : CardTypeFilter.Any,
                 castStyle = _card.CastStyle,
                 baseVariant = VariantFromAsset(_card, false),
                 upgradedVariant = VariantFromAsset(_card, true)
@@ -195,12 +192,6 @@ namespace Deckbuilder.EditorTools
             SetField(_card, "m_title", _entry.title);
             SetField(_card, "m_type", _entry.type);
             SetField(_card, "m_castStyle", _entry.castStyle);
-
-            if (_entry.powerTrigger.HasValue)
-            {
-                SetField(_card, "m_powerTrigger", _entry.powerTrigger.Value);
-                SetField(_card, "m_powerPlayedCardFilter", _entry.powerPlayedCardFilter);
-            }
 
             bool _isPower = _entry.type == CardType.Power;
             ApplyVariant(_card, _entry.baseVariant, false, _isPower);
@@ -246,16 +237,6 @@ namespace Deckbuilder.EditorTools
             _builder.Append("card ").AppendLine(_entry.id);
             _builder.Append("  title  ").AppendLine(_entry.title ?? string.Empty);
             _builder.Append("  type   ").AppendLine(_entry.type.ToString());
-
-            if (_entry.powerTrigger.HasValue)
-            {
-                _builder.Append("  trigger ").Append(_entry.powerTrigger.Value.ToString());
-
-                if (_entry.powerTrigger == CardTrigger.OwnerPlaysCard)
-                    _builder.Append(' ').Append(_entry.powerPlayedCardFilter.ToString());
-
-                _builder.AppendLine();
-            }
 
             _builder.Append("  cast   ").AppendLine(_entry.castStyle.ToString());
 
@@ -371,24 +352,6 @@ namespace Deckbuilder.EditorTools
                     continue;
                 }
 
-                if (_keyword == "trigger")
-                {
-                    SplitFirstWord(_rest, out string _triggerName, out string _playedCardFilterName);
-
-                    if (ParseValue(_triggerName, typeof(CardTrigger), _where, _errors) is CardTrigger _powerTrigger)
-                        _entry.powerTrigger = _powerTrigger;
-
-                    if (_playedCardFilterName.Length == 0)
-                        continue;
-
-                    if (_entry.powerTrigger != CardTrigger.OwnerPlaysCard)
-                        _errors.Add($"{_where}: only the {CardTrigger.OwnerPlaysCard} trigger takes a card type.");
-                    else if (ParseValue(_playedCardFilterName, typeof(CardTypeFilter), _where, _errors) is CardTypeFilter _playedCardFilter)
-                        _entry.powerPlayedCardFilter = _playedCardFilter;
-
-                    continue;
-                }
-
                 if (_keyword == "cast")
                 {
                     if (ParseValue(_rest, typeof(CastStyle), _where, _errors) is CastStyle _castStyle)
@@ -452,12 +415,6 @@ namespace Deckbuilder.EditorTools
 
             foreach (Entry _parsedEntry in _entries)
             {
-                if (_parsedEntry.type == CardType.Power && !_parsedEntry.powerTrigger.HasValue)
-                    _errors.Add($"{_parsedEntry.id}: a Power card needs a 'trigger' line. Valid: {string.Join(", ", Enum.GetNames(typeof(CardTrigger)))}.");
-
-                if (_parsedEntry.type != CardType.Power && _parsedEntry.powerTrigger.HasValue)
-                    _errors.Add($"{_parsedEntry.id}: only a Power card can have a 'trigger' line.");
-
                 foreach (Variant _parsedVariant in new[] { _parsedEntry.baseVariant, _parsedEntry.upgradedVariant })
                 {
                     if (_parsedEntry.type != CardType.Power && _parsedVariant.targetZone == null)
@@ -569,6 +526,9 @@ namespace Deckbuilder.EditorTools
                 if (_type == typeof(List<CardAction>))
                     return ParseActions(_text, _context, _errors);
 
+                if (_type == typeof(CardCondition))
+                    return ParseCondition(_text, _context, _errors);
+
                 if (_type.IsEnum)
                     return ParseEnum(_text, _type, _context, _errors);
 
@@ -601,6 +561,15 @@ namespace Deckbuilder.EditorTools
             }
 
             return _actions;
+        }
+
+        private static CardCondition ParseCondition(string _text, string _context, List<string> _errors)
+        {
+            if (_text.StartsWith("{") && _text.EndsWith("}"))
+                return (CardCondition)BuildObject(_text.Substring(1, _text.Length - 2).Trim(), typeof(CardCondition), _context, _errors);
+
+            _errors.Add($"{_context}: '{_text}' is not a condition, e.g. {{BlockCondition subject=Caster comparison=Exactly block=0}}.");
+            return null;
         }
 
         private static object ParseEnum(string _text, Type _type, string _context, List<string> _errors)
@@ -701,6 +670,9 @@ namespace Deckbuilder.EditorTools
 
                 case List<CardAction> _actions:
                     return "{" + string.Join("; ", _actions.ConvertAll(RenderObject)) + "}";
+
+                case CardCondition _condition:
+                    return "{" + RenderObject(_condition) + "}";
 
                 case IEnumerable _sequence:
                     List<string> _items = new List<string>();

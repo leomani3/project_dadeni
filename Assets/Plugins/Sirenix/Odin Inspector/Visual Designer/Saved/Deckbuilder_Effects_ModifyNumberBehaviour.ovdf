@@ -1,0 +1,6 @@
+OVDF v1.1
+Deckbuilder.Effects.ModifyNumberBehaviour, Assembly-CSharp
+
+# m_attacksOnly
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesAttacksOnly"

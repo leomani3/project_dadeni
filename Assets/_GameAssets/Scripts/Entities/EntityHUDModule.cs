@@ -1,11 +1,10 @@
 ﻿using System.Collections.Generic;
 using Deckbuilder.Cards;
 using Deckbuilder.Effects;
-using Deckbuilder.StatusEffects;
 using UnityEngine;
 
 [RequireComponent(typeof(EntityHealthModule))]
-[RequireComponent(typeof(StatusEffectModule))]
+[RequireComponent(typeof(EffectModule))]
 public class EntityHUDModule : EntityModule
 {
     [SerializeField] private EntityHUD _hudPrefab;
@@ -22,7 +21,7 @@ public class EntityHUDModule : EntityModule
     }
 
     private EntityHealthModule _healthModule;
-    private StatusEffectModule _statusEffectModule;
+    private EffectModule _effectModule;
     private EntityHUD _hud;
     private int _lastBlock;
     private bool _isOutcomePreviewShownThisFrame;
@@ -42,10 +41,9 @@ public class EntityHUDModule : EntityModule
         _healthModule.OnBlockChanged += HandleBlockChanged;
         _healthModule.OnDeathStart += HandleDeathStart;
 
-        Owner.TryGetModule(out _statusEffectModule);
-        _statusEffectModule.OnStatusEffectChanged += HandleStatusEffectChanged;
-        _statusEffectModule.OnStatusEffectRemoved += HandleStatusEffectRemoved;
-        _statusEffectModule.OnStatusEffectApplied += HandleStatusEffectApplied;
+        Owner.TryGetModule(out _effectModule);
+        _effectModule.OnEffectsChanged += HandleEffectsChanged;
+        _effectModule.OnEffectApplied += HandleEffectApplied;
 
         SpawnHUD();
     }
@@ -79,12 +77,6 @@ public class EntityHUDModule : EntityModule
             _hud.HideOutcomePreview();
 
         _isOutcomePreviewShownThisFrame = false;
-    }
-
-    public void ShowTriggeredEffects(IEnumerable<TriggeredEffectIcon> icons)
-    {
-        if (_hud != null)
-            _hud.ShowTriggeredEffects(icons);
     }
 
     public void ShowOutcomePreviewThisFrame(UnitOutcomePreview unit)
@@ -131,9 +123,8 @@ public class EntityHUDModule : EntityModule
         _healthModule.OnHealthChanged -= HandleHealthChanged;
         _healthModule.OnBlockChanged -= HandleBlockChanged;
         _healthModule.OnDeathStart -= HandleDeathStart;
-        _statusEffectModule.OnStatusEffectChanged -= HandleStatusEffectChanged;
-        _statusEffectModule.OnStatusEffectRemoved -= HandleStatusEffectRemoved;
-        _statusEffectModule.OnStatusEffectApplied -= HandleStatusEffectApplied;
+        _effectModule.OnEffectsChanged -= HandleEffectsChanged;
+        _effectModule.OnEffectApplied -= HandleEffectApplied;
     }
 
     private void HandleHealthChanged(float currentHealth, float maxHealth, float delta, bool isCrit, bool suppressFeedback)
@@ -154,20 +145,15 @@ public class EntityHUDModule : EntityModule
         _lastBlock = block;
     }
 
-    private void HandleStatusEffectChanged(StatusEffect statusEffect)
+    private void HandleEffectsChanged()
     {
-        _hud.SetStatusEffect(statusEffect);
+        _hud.SetEffects(_effectModule.GetShownEffects());
     }
 
-    private void HandleStatusEffectRemoved(StatusEffect statusEffect)
+    private void HandleEffectApplied(EffectConfig effect, int amount)
     {
-        _hud.RemoveStatusEffect(statusEffect);
-    }
-
-    private void HandleStatusEffectApplied(EffectConfig config, int stacks)
-    {
-        if (stacks > 0)
-            QueueFloatingText(config.DisplayName, FloatingTextType.StatusEffect, null);
+        if (amount > 0)
+            QueueFloatingText(effect.DisplayName, FloatingTextType.StatusEffect, null);
     }
 
     private void HandleDeathStart()

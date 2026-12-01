@@ -19,6 +19,11 @@ namespace Deckbuilder.Cards.Actions
             return $"Heal {_group} for {{0}} health";
         }
 
+        protected override void MultiplyAmount(int _multiplier)
+        {
+            m_healAmount *= _multiplier;
+        }
+
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
         {
             _unit.Heal(m_healAmount);

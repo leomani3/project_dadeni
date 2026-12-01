@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1349c8bde035ad897f9aa6b8a03e5964, type: 3}
+  m_Name: Energized
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Effects.EffectConfig
+  m_id: effect.energized
+  m_displayName: Energized
+  m_otherSpellings: []
+  m_icon: {fileID: 21300000, guid: e0f160c250a9a174c9f07d7ec354dbbb, type: 3}
+  m_isDebuff: 0
+  m_usesAmount: 1
+  m_isSpelledOut: 1
+  m_behaviours:
+  - rid: 1638063449063293108
+  m_description: 
+  m_generalDescription: 
+  references:
+    version: 2
+    RefIds:
+    - rid: 1638063449063293108
+      type: {class: ReactToEventBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_trigger: 0
+        m_playedCardFilter: 0
+        m_steps:
+        - action:
+            rid: 1638063449063293109
+          scalesWithAmount: 1
+    - rid: 1638063449063293109
+      type: {class: GainActionResourceCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 1
+        m_targetTeams: 1
+        m_resource: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
+        m_amount: 1

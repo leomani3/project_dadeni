@@ -126,7 +126,9 @@ namespace Deckbuilder.Cards
 
             foreach (CardAction _action in _actions)
             {
-                _hasChanged |= RefreshAmountPreviews(_action.NestedActions, _triggeredTargets, _triggeredTargets, false);
+                _hasChanged |= _action.IsConditional
+                    ? RefreshAmountPreviews(_action.NestedActions, _targets, _triggeredTargets, _isAttack)
+                    : RefreshAmountPreviews(_action.NestedActions, _triggeredTargets, _triggeredTargets, false);
 
                 CardAmountPreview? _preview = _action.PreviewFirstDescriptionValue(_targets, _isAttack);
 
@@ -309,15 +311,12 @@ namespace Deckbuilder.Cards
 
         private string BuildDescription()
         {
-            List<string> _lines = CardText.BuildLines(_displayedCard.Actions, Config.GetActions(false), Instance.IsPower, BuildActionLine);
-
-            if (Instance.IsPower)
-                return TriggerWording.GetPrefix(Instance.PowerSchedule) + CardText.JoinAsSentence(_lines) + (Instance.IsRetainedThisTurn ? "\n" + RETAIN_KEYWORD : string.Empty);
+            List<string> _lines = CardText.BuildLines(_displayedCard.Actions, Config.GetActions(false), false, BuildActionLine, HighlightIfChanged);
 
             if (Instance.IsRetainedThisTurn)
                 _lines.Add(RETAIN_KEYWORD);
 
-            if (_displayedCard.Exhausts)
+            if (_displayedCard.Exhausts && !_displayedCard.IsPower)
                 _lines.Add(Config.GetExhausts(false) ? EXHAUST_KEYWORD : Highlight(EXHAUST_KEYWORD));
 
             return string.Join("\n", _lines);

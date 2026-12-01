@@ -21,6 +21,8 @@ namespace Deckbuilder.Cards.Actions
     {
         public abstract string DescriptionFormat { get; }
         public abstract object[] DescriptionValues { get; }
+        public virtual string DescriptionPrefix => string.Empty;
+        public virtual bool IsConditional => false;
         public virtual bool TargetsCaster => false;
         public virtual bool NeedsPlayerChoice => false;
         public virtual IReadOnlyList<CardAction> NestedActions => Array.Empty<CardAction>();
@@ -34,6 +36,18 @@ namespace Deckbuilder.Cards.Actions
         {
             _card = null;
             return false;
+        }
+
+        public CardAction CreateMultiplied(int _multiplier)
+        {
+            CardAction _copy = (CardAction)MemberwiseClone();
+            _copy.MultiplyAmount(_multiplier);
+            return _copy;
+        }
+
+        protected virtual void MultiplyAmount(int _multiplier)
+        {
+            throw new NotSupportedException($"{GetType().Name} has no amount an effect can scale.");
         }
 
         public abstract void Preview(CardOutcomePreview _preview);

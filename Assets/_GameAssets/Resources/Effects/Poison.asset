@@ -13,13 +13,38 @@ MonoBehaviour:
   m_Name: Poison
   m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.StatusEffects.StatusEffectConfig
   m_id: status.poison
-  m_type: 3
   m_displayName: Poison
+  m_otherSpellings: []
   m_icon: {fileID: 21300000, guid: f6a53643dca46274e9544d6e57aae8a1, type: 3}
+  m_isDebuff: 1
+  m_usesAmount: 1
+  m_isSpelledOut: 0
+  m_behaviours:
+  - rid: 1638063449063293103
+  - rid: 1638063449063293104
   m_description: Takes {2} damage at the start of its turn, then Poison decreases
     by 1.
   m_generalDescription: At the start of its turn, takes {0} damage per stack, then
     loses 1 stack.
-  m_decayTiming: 1
-  m_isDebuff: 1
-  m_potency: 1
+  references:
+    version: 2
+    RefIds:
+    - rid: 1638063449063293103
+      type: {class: ReactToEventBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_trigger: 0
+        m_playedCardFilter: 0
+        m_steps:
+        - action:
+            rid: 1638063449063293105
+          scalesWithAmount: 1
+    - rid: 1638063449063293104
+      type: {class: LoseAmountBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_timing: 0
+    - rid: 1638063449063293105
+      type: {class: LoseHealthCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 1
+        m_targetTeams: 3
+        m_health: 1

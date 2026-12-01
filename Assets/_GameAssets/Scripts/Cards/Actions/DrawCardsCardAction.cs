@@ -17,6 +17,11 @@ namespace Deckbuilder.Cards.Actions
         public override string DescriptionFormat => CardWording.GetDrawFormat(m_typeFilter, m_count, m_drawsThatMany);
         public override object[] DescriptionValues => new object[] { m_count, CardWording.GetNoun(m_typeFilter, m_drawsThatMany ? 0 : m_count) };
 
+        protected override void MultiplyAmount(int _multiplier)
+        {
+            m_count *= _multiplier;
+        }
+
         public override void Preview(CardOutcomePreview _preview)
         {
         }

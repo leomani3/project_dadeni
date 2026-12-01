@@ -94,15 +94,3 @@ Position: $SCyes4m3mcF3VfDyJUzsCP:1
 Position: $SCyes4m3mcF3VfDyJUzsCP:2
 + [Sirenix.OdinInspector.HideIfAttribute]
 	Condition = "IsPower"
-
-# m_powerTrigger
-+ [Sirenix.OdinInspector.ShowIfAttribute]
-	Condition = "IsPower"
-
-# m_powerEffect
-+ [Sirenix.OdinInspector.ShowIfAttribute]
-	Condition = "IsPower"
-
-# m_powerPlayedCardFilter
-+ [Sirenix.OdinInspector.ShowIfAttribute]
-	Condition = "UsesPowerPlayedCardFilter"
