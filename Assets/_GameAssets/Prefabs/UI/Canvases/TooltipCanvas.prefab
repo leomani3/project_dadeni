@@ -137,6 +137,9 @@ MonoBehaviour:
   m_canvas: {fileID: 6281617973001730852}
   m_screen: {fileID: 8763441103949337020}
   m_tooltipPrefab: {fileID: 5868614025038968779, guid: 9d65cf2603cf88847aa0845404cb0189, type: 3}
+  m_cardPrefab: {fileID: 8926669493276231806, guid: c0e0e6bd94f04de46a425f3071ae5c74, type: 3}
+  m_cardScale: 1
+  m_cardSize: {x: 280, y: 364}
   m_tooltipSpacing: 8
   m_sourceDistance: 12
   m_screenMargin: 12

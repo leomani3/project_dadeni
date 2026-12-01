@@ -14,12 +14,14 @@ using UnityEngine.UI;
 namespace Deckbuilder.Cards
 {
     [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
-    public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
+    public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerClickHandler
     {
         private const string UPGRADED_TITLE_SUFFIX = "+";
         private const string EXHAUST_KEYWORD = "Exhaust";
+        private const string RETAIN_KEYWORD = "Retain";
 
         public event Action<Card> onPressed;
+        public event Action<Card> onClicked;
         public event Action<Card, bool> onHoverChanged;
 
         [SerializeField, Required] private RectTransform _rectTransform;
@@ -39,15 +41,23 @@ namespace Deckbuilder.Cards
         [SerializeField] private Color _unaffordableCostColor = new Color(1f, 0.28f, 0.22f);
         [SerializeField] private Color _increasedAmountColor = new Color(0.36f, 0.9f, 0.36f);
         [SerializeField] private Color _decreasedAmountColor = new Color(1f, 0.28f, 0.22f);
+        [SerializeField, Min(0f)] private float _changePunchScale = 0.18f;
+        [SerializeField, Min(0f)] private float _changePunchDuration = 0.35f;
+        [SerializeField, Required] private GameObject _unselectableShade;
         [SerializeField, Range(0f, 1f)] private float _flipPortionOfFlight = 0.3f;
         [SerializeField, Range(0.01f, 1f)] private float _shrinkPortionOfFlight = 0.35f;
 
+        private CardInstance _displayedCard;
+        private bool _isUpgradePreviewed;
         private bool _highlightUpgradeDifferences;
         private Color _affordableCostColor;
         private Sequence _motionTween;
+        private Tween _punchTween;
         private readonly List<CardAmountPreview?> _amountPreviews = new List<CardAmountPreview?>();
 
         public CardInstance Instance { get; private set; }
+        public CardInstance DisplayedCard => _displayedCard;
+        public Entity AmountsCaster { get; private set; }
         public CardTooltip Tooltip => _tooltip;
         public RectTransform RectTransform => _rectTransform;
         public bool IsFaceUp { get; private set; } = true;
@@ -68,20 +78,49 @@ namespace Deckbuilder.Cards
         public void Initialize(CardInstance _instance, bool _highlightDifferences)
         {
             Instance = _instance;
+            AmountsCaster = null;
+            _isUpgradePreviewed = false;
+            Display(_instance, _highlightDifferences);
+            SetHotkey(string.Empty);
+        }
+
+        public void SetUpgradePreview(bool _isPreviewed)
+        {
+            if (_isUpgradePreviewed == _isPreviewed)
+                return;
+
+            _isUpgradePreviewed = _isPreviewed;
+            Display(_isPreviewed ? CreateUpgradedCopy() : Instance, _isPreviewed);
+        }
+
+        private CardInstance CreateUpgradedCopy()
+        {
+            CardInstance _copy = Instance.CreateCopy();
+            _copy.Upgrade();
+            return _copy;
+        }
+
+        private void Display(CardInstance _card, bool _highlightDifferences)
+        {
+            _displayedCard = _card;
             _amountPreviews.Clear();
-            _highlightUpgradeDifferences = Instance.IsUpgraded && _highlightDifferences;
+            _highlightUpgradeDifferences = _displayedCard.IsUpgraded && _highlightDifferences;
 
             _titleLabel.text = BuildTitle();
-            _costLabel.text = HighlightIfChanged(FormatValue(Instance.Cost), FormatValue(Config.GetCost(false)));
-            _costIcon.color = Instance.CostResource.Color;
+            _costLabel.text = HighlightIfChanged(FormatValue(_displayedCard.Cost), FormatValue(_displayedCard.CostModifiers.Apply(Config.GetCost(false))));
+            _costIcon.color = _displayedCard.CostResource.Color;
             _descriptionText.SetText(BuildDescription(), true);
             _illustration.sprite = Config.Illustration;
             _illustration.enabled = Config.Illustration != null;
-            SetHotkey(string.Empty);
         }
 
         public void RefreshAmounts(CardTargets _targets)
         {
+            AmountsCaster = _targets.Caster;
+
+            if (_isUpgradePreviewed)
+                return;
+
             IReadOnlyList<CardAction> _actions = Instance.Actions;
             bool _hasChanged = false;
 
@@ -121,7 +160,21 @@ namespace Deckbuilder.Cards
 
         public void SetAffordable(bool _isAffordable)
         {
-            _costLabel.color = _isAffordable ? _affordableCostColor : _unaffordableCostColor;
+            if (!_isAffordable)
+                _costLabel.color = _unaffordableCostColor;
+            else
+                _costLabel.color = Instance.Cost < Instance.BaseCost ? _increasedAmountColor : _affordableCostColor;
+        }
+
+        public void SetSelectable(bool _isSelectable)
+        {
+            _unselectableShade.SetActive(!_isSelectable);
+        }
+
+        public void Punch()
+        {
+            _punchTween?.Kill(true);
+            _punchTween = _front.transform.DOPunchScale(Vector3.one * _changePunchScale, _changePunchDuration, 4, 0.5f);
         }
 
         public void SetFaceUp(bool _isFaceUp)
@@ -229,9 +282,16 @@ namespace Deckbuilder.Cards
                 onPressed?.Invoke(this);
         }
 
+        public void OnPointerClick(PointerEventData _eventData)
+        {
+            if (_eventData.button == PointerEventData.InputButton.Left)
+                onClicked?.Invoke(this);
+        }
+
         private void OnDisable()
         {
             _motionTween?.Kill();
+            _punchTween?.Kill(true);
         }
 
         private void InsertFlipToFaceDown(Sequence _sequence, float _halfFlipDuration)
@@ -243,12 +303,12 @@ namespace Deckbuilder.Cards
 
         private string BuildTitle()
         {
-            return Instance.IsUpgraded ? Config.Title + Highlight(UPGRADED_TITLE_SUFFIX) : Config.Title;
+            return _displayedCard.IsUpgraded ? Config.Title + Highlight(UPGRADED_TITLE_SUFFIX) : Config.Title;
         }
 
         private string BuildDescription()
         {
-            IReadOnlyList<CardAction> _displayedActions = Instance.Actions;
+            IReadOnlyList<CardAction> _displayedActions = _displayedCard.Actions;
             IReadOnlyList<CardAction> _baseActions = Config.GetActions(false);
             List<string> _lines = new List<string>(_displayedActions.Count + 1);
 
@@ -267,9 +327,12 @@ namespace Deckbuilder.Cards
             }
 
             if (Instance.IsPower)
-                return Instance.PowerTrigger.GetDescriptionPrefix() + JoinAsSentence(_lines);
+                return Instance.PowerTrigger.GetDescriptionPrefix() + JoinAsSentence(_lines) + (Instance.IsRetainedThisTurn ? "\n" + RETAIN_KEYWORD : string.Empty);
 
-            if (Instance.Exhausts)
+            if (Instance.IsRetainedThisTurn)
+                _lines.Add(RETAIN_KEYWORD);
+
+            if (_displayedCard.Exhausts)
                 _lines.Add(Config.GetExhausts(false) ? EXHAUST_KEYWORD : Highlight(EXHAUST_KEYWORD));
 
             return string.Join("\n", _lines);

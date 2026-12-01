@@ -16,7 +16,11 @@ namespace Deckbuilder.Actions
         private readonly CardInstance m_card;
         private readonly Entity m_caster;
         private readonly GridCell m_targetCell;
+        private CardActionContext m_context;
+        private bool m_isResolved;
+        private bool m_hasAppliedRelease;
         private int m_projectilesInFlight;
+        private int m_runningEffects;
 
         public PlayCardAction(CombatManager _combatManager, CardInstance _card, Entity _caster, GridCell _targetCell)
         {
@@ -28,57 +32,100 @@ namespace Deckbuilder.Actions
 
         public IEnumerator Execute()
         {
+            while (m_combatManager.IsCombatRunning && m_combatManager.Powers.IsResolving)
+                yield return null;
+
+            if (!m_combatManager.IsCombatRunning)
+                yield break;
+
+            m_combatManager.Powers.BeginCardResolution();
+            m_runningEffects = 1;
+
+            if (!m_card.IsPower && CardExecutor.NeedsPlayerChoiceOnRelease(m_card) && TryResolve())
+            {
+                m_hasAppliedRelease = true;
+                StartEffects(CardExecutor.ApplyOnRelease(m_context));
+
+                while (m_combatManager.IsCombatRunning && m_runningEffects > 1)
+                    yield return null;
+
+                if (!m_combatManager.IsCombatRunning)
+                    yield break;
+            }
+
             if (m_caster.TryGetModule(out EntityCombatMoverModule _combatMover))
                 _combatMover.FaceTowards(m_targetCell.transform.position);
 
             m_caster.TryGetModule(out EntityAnimationModule _animationModule);
             yield return _animationModule.PlayCast(m_card.Config.Type, m_card.Config.CastStyle, _move => Release(_move, _animationModule));
 
-            while (m_projectilesInFlight > 0)
+            while (m_combatManager.IsCombatRunning && m_runningEffects > 0)
                 yield return null;
+
+            m_combatManager.Deck.FinishPlaying(m_card);
+        }
+
+        private bool TryResolve()
+        {
+            if (m_isResolved)
+                return true;
+
+            m_isResolved = CardExecutor.TryResolve(m_combatManager, m_card, m_caster, m_targetCell, out m_context);
+
+            if (!m_isResolved)
+                m_caster.LogWarning($"Failed to play '{m_card.Title}' on {m_targetCell.name}.");
+
+            return m_isResolved;
         }
 
         private void Release(AnimationMove _move, EntityAnimationModule _casterAnimation)
         {
-            if (!CardExecutor.TryResolve(m_combatManager, m_card, m_caster, m_targetCell, out CardActionContext _context))
-            {
-                m_caster.LogWarning($"Failed to play '{m_card.Title}' on {m_targetCell.name}.");
+            if (!m_combatManager.IsCombatRunning)
                 return;
+
+            if (TryResolve())
+            {
+                if (m_card.IsPower)
+                    m_combatManager.Powers.Add(m_card, m_caster);
+                else
+                    StartEffects(ApplyEffects(_move, _casterAnimation));
             }
 
-            if (m_card.IsPower)
-            {
-                m_combatManager.Powers.Add(m_card, m_caster);
-                return;
-            }
-
-            m_combatManager.Powers.BeginCardResolution();
-            ApplyEffects(_context, _move, _casterAnimation);
-
-            if (m_projectilesInFlight == 0)
-                m_combatManager.Powers.EndCardResolution();
+            EndEffects();
         }
 
-        private void ApplyEffects(CardActionContext _context, AnimationMove _move, EntityAnimationModule _casterAnimation)
+        private IEnumerator ApplyEffects(AnimationMove _move, EntityAnimationModule _casterAnimation)
         {
-            CardExecutor.ApplyOnRelease(_context);
+            if (!m_hasAppliedRelease)
+            {
+                IEnumerator _release = CardExecutor.ApplyOnRelease(m_context);
+                while (_release.MoveNext())
+                    yield return _release.Current;
+            }
 
             if (_move.Delivery == ImpactDelivery.Instant)
             {
-                CardExecutor.ApplyOnArrival(_context);
-                return;
+                IEnumerator _arrival = CardExecutor.ApplyOnArrival(m_context);
+                while (_arrival.MoveNext())
+                    yield return _arrival.Current;
+
+                yield break;
             }
 
-            Vector3 _origin = _casterAnimation.CastOrigin.position;
-            List<Entity> _targets = CardExecutor.GetAffectedEntities(_context);
+            LaunchProjectiles(_move, _casterAnimation.CastOrigin.position);
+        }
+
+        private void LaunchProjectiles(AnimationMove _move, Vector3 _origin)
+        {
+            List<Entity> _targets = CardExecutor.GetAffectedEntities(m_context);
 
             if (_move.Delivery == ImpactDelivery.ProjectileToTargetCell || _targets.Count == 0)
             {
-                LaunchProjectile(_move.Projectile, _origin, m_targetCell.transform.position, Vector3.up, () => CardExecutor.ApplyOnArrival(_context));
+                LaunchProjectile(_move.Projectile, _origin, m_targetCell.transform.position, Vector3.up, () => StartEffects(CardExecutor.ApplyOnArrival(m_context)));
                 return;
             }
 
-            int _remaining = _targets.Count;
+            m_projectilesInFlight = _targets.Count;
 
             foreach (Entity _target in _targets)
             {
@@ -88,27 +135,52 @@ namespace Deckbuilder.Actions
 
                 LaunchProjectile(_move.Projectile, _origin, _hitPoint, _impactNormal, () =>
                 {
-                    CardExecutor.ApplyToEntity(_context, _target);
+                    CardExecutor.ApplyToEntity(m_context, _target);
 
-                    if (--_remaining == 0)
-                        CardExecutor.ApplyOnLastArrival(_context);
+                    if (--m_projectilesInFlight == 0)
+                        StartEffects(CardExecutor.ApplyOnLastArrival(m_context));
                 });
             }
         }
 
         private void LaunchProjectile(Projectile _prefab, Vector3 _from, Vector3 _to, Vector3 _impactNormal, Action _onArrival)
         {
-            m_projectilesInFlight++;
+            m_runningEffects++;
 
             Projectile _projectile = UnityEngine.Object.Instantiate(_prefab, _from, Quaternion.identity);
             _projectile.Launch(_from, _to, _impactNormal, () =>
             {
-                m_projectilesInFlight--;
-                _onArrival();
+                if (!m_combatManager.IsCombatRunning)
+                    return;
 
-                if (m_projectilesInFlight == 0)
-                    m_combatManager.Powers.EndCardResolution();
+                _onArrival();
+                EndEffects();
             });
+        }
+
+        private void StartEffects(IEnumerator _effects)
+        {
+            m_runningEffects++;
+            m_combatManager.StartCoroutine(RunEffects(_effects));
+        }
+
+        private IEnumerator RunEffects(IEnumerator _effects)
+        {
+            try
+            {
+                while (_effects.MoveNext())
+                    yield return _effects.Current;
+            }
+            finally
+            {
+                EndEffects();
+            }
+        }
+
+        private void EndEffects()
+        {
+            if (--m_runningEffects == 0)
+                m_combatManager.Powers.EndCardResolution();
         }
     }
 }

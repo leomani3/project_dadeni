@@ -57,6 +57,15 @@ public class CombatDeckView : MonoBehaviour
     [SerializeField] private Vector2 _selectedPosition = new Vector2(0f, 150f);
     [SerializeField, Min(0f)] private float _selectedScale = 1.1f;
 
+    [SerializeField] private Vector2 _pickedRowPosition = new Vector2(0f, 520f);
+    [SerializeField, Min(0f)] private float _pickedSpacing = 250f;
+    [SerializeField, Min(0f)] private float _pickedRowMaxWidth = 1300f;
+    [SerializeField] private float _unselectableDrop = 60f;
+
+    [SerializeField] private Vector2 _revealPosition = new Vector2(0f, 480f);
+    [SerializeField, Min(0f)] private float _revealSpacing = 240f;
+    [SerializeField, Min(0f)] private float _revealDuration = 0.6f;
+
     [SerializeField, Min(0f)] private float _layoutDuration = 0.2f;
     [SerializeField, Min(0f)] private float _flightDuration = 0.375f;
     [SerializeField, Min(0f)] private float _pileCardScale = 0.1f;
@@ -73,6 +82,9 @@ public class CombatDeckView : MonoBehaviour
     private readonly List<Card> _flyingViews = new List<Card>();
     private readonly List<Card> _orderedHandViews = new List<Card>();
 
+    private CardChoice<CardInstance> _handChoice;
+    private bool _isChoosingCards;
+    private int _revealedThisFrame;
     private CardTargets _selectedCardTargets;
     private CombatDeck _deck;
     private Entity _caster;
@@ -93,7 +105,10 @@ public class CombatDeckView : MonoBehaviour
     public CardInstance SelectedCard => _selectedCard;
     public CardInstance FocusedCard => _selectedCard ?? DraggedCard ?? HoveredCard;
     public bool IsTransferring => _flyingViews.Count > 0 || _arrivingViews.Count > 0;
+    public bool IsReceivingCards => _arrivingViews.Count > 0;
 
+    private bool CanPlayCards => _isInteractable && !_isChoosingCards;
+    private bool CanHoverCards => _handChoice != null || CanPlayCards;
     private Camera EventCamera => _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
 
     public void Bind(CombatDeck _combatDeck, Entity _cardCaster)
@@ -107,6 +122,8 @@ public class CombatDeckView : MonoBehaviour
             _pile.onCardAdded += HandleCardAdded;
             _pile.onCardRemoved += HandleCardRemoved;
         }
+
+        _deck.onCardChanged += HandleCardChanged;
 
         foreach (CardInstance _card in _deck.Hand.Cards)
             _handViews.Add(_card, SpawnCardView(_card, Vector2.zero, 1f, true));
@@ -140,6 +157,8 @@ public class CombatDeckView : MonoBehaviour
         _caster = null;
         _selectedCardTargets = null;
         _isInteractable = false;
+        StopListeningToHandChoice();
+        _isChoosingCards = false;
         _targetingArrow.Hide();
     }
 
@@ -154,6 +173,42 @@ public class CombatDeckView : MonoBehaviour
             _selectedCard = null;
         }
 
+        RefreshHandLayout();
+    }
+
+    public void BeginCardChoice(CardChoice<CardInstance> _handChoiceOrNull)
+    {
+        _isChoosingCards = true;
+        _hoveredView = null;
+        _draggedView = null;
+        _selectedCard = null;
+        _handChoice = _handChoiceOrNull;
+
+        if (_handChoice != null)
+            _handChoice.onPicksChanged += HandlePicksChanged;
+
+        RefreshHandLayout();
+    }
+
+    public void EndCardChoice()
+    {
+        StopListeningToHandChoice();
+        _isChoosingCards = false;
+        _hoveredView = null;
+        RefreshHandLayout();
+    }
+
+    private void StopListeningToHandChoice()
+    {
+        if (_handChoice != null)
+            _handChoice.onPicksChanged -= HandlePicksChanged;
+
+        _handChoice = null;
+    }
+
+    private void HandlePicksChanged()
+    {
+        _hoveredView = null;
         RefreshHandLayout();
     }
 
@@ -201,6 +256,7 @@ public class CombatDeckView : MonoBehaviour
             _pile.onCardRemoved -= HandleCardRemoved;
         }
 
+        _deck.onCardChanged -= HandleCardChanged;
         _deck = null;
     }
 
@@ -211,7 +267,10 @@ public class CombatDeckView : MonoBehaviour
 
         UpdateArrivals();
 
-        if (!_isInteractable)
+        if (_handChoice != null)
+            UpdateHandChoiceHotkeys();
+
+        if (!CanPlayCards)
             return;
 
         UpdateHotkeys();
@@ -222,6 +281,7 @@ public class CombatDeckView : MonoBehaviour
     {
         DespawnUnclaimedDetachedViews();
         _pendingSourcePiles.Clear();
+        _revealedThisFrame = 0;
         UpdateTargetingArrow();
         RefreshHandAmounts();
         UpdateCardTooltips();
@@ -272,6 +332,18 @@ public class CombatDeckView : MonoBehaviour
                 ToggleSelectionAtHandIndex(i);
                 return;
             }
+        }
+    }
+
+    private void UpdateHandChoiceHotkeys()
+    {
+        if (Keyboard.current == null)
+            return;
+
+        for (int i = 0; i < HotkeyDigitKeys.Length && i < _deck.Hand.Count; i++)
+        {
+            if (Keyboard.current[HotkeyDigitKeys[i]].wasPressedThisFrame || Keyboard.current[HotkeyNumpadKeys[i]].wasPressedThisFrame)
+                _handChoice.Toggle(_deck.Hand.Cards[i]);
         }
     }
 
@@ -387,6 +459,12 @@ public class CombatDeckView : MonoBehaviour
         _pendingSourcePiles.TryGetValue(_card, out CardPile _sourcePile);
         _pendingSourcePiles.Remove(_card);
 
+        if (_sourcePile == _pile && _pile != _deck.Hand)
+        {
+            RefreshPileCounts();
+            return;
+        }
+
         if (_detachedViews.TryGetValue(_card, out Card _detachedView))
         {
             _detachedViews.Remove(_card);
@@ -398,13 +476,46 @@ public class CombatDeckView : MonoBehaviour
             Card _view = SpawnCardView(_card, GetPileLocalPosition(_sourcePile), _isDrawnIntoHand ? 0f : _pileCardScale, _isDrawnIntoHand);
             SendViewTo(_view, _pile, _pile == _deck.Hand ? _handTransferInterval : _pileTransferInterval);
         }
+        else
+        {
+            Reveal(_card, _pile);
+        }
+
 
         RefreshPileCounts();
     }
 
-    private void SendViewTo(Card _view, CardPile _pile, float _transferInterval)
+    private void HandleCardChanged(CardInstance _card)
     {
-        float _startTime = ScheduleTransfer(_transferInterval);
+        if (!_handViews.TryGetValue(_card, out Card _view))
+        {
+            Reveal(_card, _deck.GetPileContaining(_card));
+            return;
+        }
+
+        _view.Initialize(_card, false);
+        RefreshHandLayout();
+
+        if (!_arrivingViews.ContainsKey(_view))
+            _view.Punch();
+    }
+
+    private void Reveal(CardInstance _card, CardPile _pile)
+    {
+        int _distanceFromCenter = (_revealedThisFrame + 1) / 2;
+        float _side = _revealedThisFrame % 2 == 0 ? -1f : 1f;
+        _revealedThisFrame++;
+
+        Card _view = SpawnCardView(_card, _revealPosition + Vector2.right * (_side * _distanceFromCenter * _revealSpacing), 1f, true);
+        _view.Punch();
+        SendViewTo(_view, _pile, _handTransferInterval, _revealDuration);
+    }
+
+    private void SendViewTo(Card _view, CardPile _pile, float _transferInterval, float _delay = 0f)
+    {
+        float _startTime = Mathf.Max(ScheduleTransfer(_transferInterval), Time.time + _delay);
+        _view.SetSelectable(true);
+        _view.SetHotkey(string.Empty);
         _view.SetBlocksRaycasts(false);
 
         if (_pile == _deck.Hand)
@@ -531,7 +642,9 @@ public class CombatDeckView : MonoBehaviour
         _view.SetBlocksRaycasts(true);
         _view.SetPlayable(false);
         _view.SetAffordable(true);
+        _view.SetSelectable(true);
         _view.onPressed += HandleCardViewPressed;
+        _view.onClicked += HandleCardViewClicked;
         _view.onHoverChanged += HandleCardViewHoverChanged;
 
         return _view;
@@ -540,6 +653,7 @@ public class CombatDeckView : MonoBehaviour
     private void DespawnCardView(Card _view)
     {
         _view.onPressed -= HandleCardViewPressed;
+        _view.onClicked -= HandleCardViewClicked;
         _view.onHoverChanged -= HandleCardViewHoverChanged;
         LeanPool.Despawn(_view);
     }
@@ -551,7 +665,7 @@ public class CombatDeckView : MonoBehaviour
 
     private void HandleCardViewPressed(Card _view)
     {
-        if (!_isInteractable || _selectedCard != null || _draggedView != null || !IsSettledInHand(_view))
+        if (!CanPlayCards || _selectedCard != null || _draggedView != null || !IsSettledInHand(_view))
             return;
 
         _draggedView = _view;
@@ -561,9 +675,15 @@ public class CombatDeckView : MonoBehaviour
         RefreshHandLayout();
     }
 
+    private void HandleCardViewClicked(Card _view)
+    {
+        if (_handChoice != null && IsSettledInHand(_view))
+            _handChoice.Toggle(_view.Instance);
+    }
+
     private void HandleCardViewHoverChanged(Card _view, bool _isHovered)
     {
-        if (!_isInteractable || _selectedCard != null || _draggedView != null || !IsSettledInHand(_view))
+        if (!CanHoverCards || _selectedCard != null || _draggedView != null || !IsSettledInHand(_view))
             return;
 
         if (_isHovered)
@@ -579,8 +699,28 @@ public class CombatDeckView : MonoBehaviour
         _orderedHandViews.Clear();
         foreach (CardInstance _card in _deck.Hand.Cards)
         {
-            if (_card != _selectedCard && _handViews.TryGetValue(_card, out Card _view))
+            if (_card != _selectedCard && !IsPicked(_card) && _handViews.TryGetValue(_card, out Card _view))
                 _orderedHandViews.Add(_view);
+        }
+    }
+
+    private bool IsPicked(CardInstance _card)
+    {
+        return _handChoice != null && _handChoice.IsPicked(_card);
+    }
+
+    private void LayOutPicks()
+    {
+        int _count = _handChoice.Picks.Count;
+        float _spacing = _count > 1 ? Mathf.Min(_pickedSpacing, _pickedRowMaxWidth / (_count - 1)) : 0f;
+
+        for (int i = 0; i < _count; i++)
+        {
+            if (!_handViews.TryGetValue(_handChoice.Picks[i], out Card _view))
+                continue;
+
+            _view.RectTransform.SetAsLastSibling();
+            _view.MoveTo(_pickedRowPosition + Vector2.right * ((i - (_count - 1) * 0.5f) * _spacing), 0f, 1f, _layoutDuration);
         }
     }
 
@@ -598,7 +738,10 @@ public class CombatDeckView : MonoBehaviour
         _angle = -_normalizedOffset * _maxFanAngle;
         _scale = 1f;
 
-        if (_index == _hoveredIndex)
+        if (_handChoice != null && !_handChoice.IsCandidate(_view.Instance))
+            _position.y -= _unselectableDrop;
+
+        if (_index >= 0 && _index == _hoveredIndex)
         {
             _position.y = _hoverHeight;
             _angle = 0f;
@@ -651,6 +794,9 @@ public class CombatDeckView : MonoBehaviour
             _selectedView.MoveTo(_selectedPosition, 0f, _selectedScale, _layoutDuration);
         }
 
+        if (_handChoice != null)
+            LayOutPicks();
+
         RefreshHotkeyLabels();
         RefreshPlayableHighlights();
     }
@@ -660,8 +806,11 @@ public class CombatDeckView : MonoBehaviour
         foreach (Card _view in _handViews.Values)
         {
             bool _isAffordable = CanAfford(_view.Instance);
-            _view.SetPlayable(_isInteractable && _isAffordable);
+            bool _isSelectable = _handChoice == null || _handChoice.IsCandidate(_view.Instance);
+            _view.SetPlayable(_handChoice != null ? _isSelectable : CanPlayCards && _isAffordable);
             _view.SetAffordable(_isAffordable);
+            _view.SetSelectable(_isSelectable);
+            _view.SetUpgradePreview(IsPicked(_view.Instance) && _handChoice.PreviewsUpgrade);
         }
     }
 
@@ -671,6 +820,13 @@ public class CombatDeckView : MonoBehaviour
         {
             if (!_handViews.TryGetValue(_deck.Hand.Cards[i], out Card _view))
                 continue;
+
+            if (_handChoice != null)
+            {
+                int _pickOrder = _handChoice.Max > 1 ? _handChoice.GetPickOrder(_view.Instance) : -1;
+                _view.SetHotkey(_pickOrder >= 0 ? (_pickOrder + 1).ToString(CultureInfo.InvariantCulture) : string.Empty);
+                continue;
+            }
 
             bool _showsHotkey = _showHotkeyLabels && i < HotkeyDigitKeys.Length && !_arrivingViews.ContainsKey(_view) && _view.Instance != _selectedCard && _view != _draggedView;
             _view.SetHotkey(_showsHotkey ? ((i + 1) % 10).ToString(CultureInfo.InvariantCulture) : string.Empty);

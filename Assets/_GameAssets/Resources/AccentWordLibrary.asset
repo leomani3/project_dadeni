@@ -83,7 +83,7 @@ MonoBehaviour:
     actionResource: {fileID: 0}
     icon: {fileID: 0}
     statusEffect: {fileID: 0}
-    tooltip: Once played, this card is removed until the end of combat.
+    tooltip: Exhausted cards are removed until the end of combat.
   - spellings:
     - Action Points
     - Action Point
@@ -113,3 +113,11 @@ MonoBehaviour:
     icon: {fileID: 0}
     statusEffect: {fileID: 0}
     tooltip: 
+  - spellings:
+    - Retain
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 0}
+    statusEffect: {fileID: 0}
+    tooltip: Retained cards stay in your hand at the end of your turn.

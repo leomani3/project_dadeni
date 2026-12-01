@@ -136,7 +136,7 @@ namespace Deckbuilder.Player
             CombatDeckView _deckView = m_combatManager.DeckView;
             GridCell _entityCell = CardExecutor.GetEffectiveCell(Owner);
 
-            if (_entityCell == null || m_combatManager.IsEndTurnQueued)
+            if (_entityCell == null || !m_combatManager.IsPlayerTurn || m_combatManager.IsEndTurnQueued || m_combatManager.IsChoosingCards)
             {
                 SetMoveModeActive(false);
                 ClearMoveHighlights();

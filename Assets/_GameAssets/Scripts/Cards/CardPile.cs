@@ -114,12 +114,6 @@ namespace Deckbuilder.Cards
             onOrderChanged?.Invoke(this);
         }
 
-        public void MoveAllToBottomOf(CardPile _destination)
-        {
-            while (TryTakeTop(out CardInstance _card))
-                _destination.AddToBottom(_card);
-        }
-
         public void Clear()
         {
             while (!IsEmpty)

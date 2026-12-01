@@ -13,7 +13,10 @@ namespace Deckbuilder.Cards
         public CardType Type => Config.Type;
         public bool IsPower => Config.IsPower;
         public PowerTrigger PowerTrigger => Config.PowerTrigger;
-        public int Cost => Config.GetCost(IsUpgraded);
+        public bool IsRetainedThisTurn { get; set; }
+        public int BaseCost => Config.GetCost(IsUpgraded);
+        public int Cost => CostModifiers.Apply(BaseCost);
+        public CardCostModifiers CostModifiers { get; } = new CardCostModifiers();
         public ActionResourceConfig CostResource => Config.GetCostResource(IsUpgraded);
         public bool Exhausts => Config.GetExhausts(IsUpgraded);
         public ZoneDefinition TargetZone => Config.GetTargetZone(IsUpgraded);
@@ -25,6 +28,13 @@ namespace Deckbuilder.Cards
         {
             Config = _config;
             IsUpgraded = _isUpgraded;
+        }
+
+        public CardInstance CreateCopy()
+        {
+            CardInstance _copy = new CardInstance(Config, IsUpgraded);
+            _copy.CostModifiers.CopyFrom(CostModifiers);
+            return _copy;
         }
 
         public void Upgrade()

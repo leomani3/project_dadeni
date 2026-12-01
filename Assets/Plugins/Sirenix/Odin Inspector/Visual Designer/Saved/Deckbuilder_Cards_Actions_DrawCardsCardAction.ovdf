@@ -1,0 +1,6 @@
+OVDF v1.1
+Deckbuilder.Cards.Actions.DrawCardsCardAction, Assembly-CSharp
+
+# m_count
++ [Sirenix.OdinInspector.ShowIfAttribute]
+	Condition = "UsesCount"

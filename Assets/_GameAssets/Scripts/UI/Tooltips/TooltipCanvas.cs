@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Deckbuilder.Cards;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -9,6 +10,9 @@ namespace Deckbuilder.UI
     {
         [SerializeField, Required] private RectTransform m_screen;
         [SerializeField, Required] private TooltipView m_tooltipPrefab;
+        [SerializeField, Required] private Card m_cardPrefab;
+        [SerializeField, Min(0f)] private float m_cardScale = 1f;
+        [SerializeField] private Vector2 m_cardSize = new Vector2(280f, 364f);
         [SerializeField, Min(0f)] private float m_tooltipSpacing = 8f;
         [SerializeField, Min(0f)] private float m_sourceDistance = 12f;
         [SerializeField, Min(0f)] private float m_screenMargin = 12f;
@@ -21,6 +25,8 @@ namespace Deckbuilder.UI
         }
 
         private readonly List<TooltipView> m_views = new List<TooltipView>();
+        private readonly List<Card> m_cardViews = new List<Card>();
+        private readonly List<int> m_viewIndices = new List<int>();
         private readonly List<TooltipContent> m_tooltips = new List<TooltipContent>();
         private readonly List<TooltipContent> m_shownTooltips = new List<TooltipContent>();
         private readonly List<Column> m_columns = new List<Column>();
@@ -63,6 +69,7 @@ namespace Deckbuilder.UI
             if (!m_tooltips.SequenceEqual(m_shownTooltips))
                 FillViews();
 
+            RefreshCardAmounts();
             PlaceViews(ToCanvasRect(m_source.GetScreenRect()));
         }
 
@@ -71,17 +78,80 @@ namespace Deckbuilder.UI
             m_shownTooltips.Clear();
             m_shownTooltips.AddRange(m_tooltips);
 
-            while (m_views.Count < m_tooltips.Count)
+            m_viewIndices.Clear();
+            int _textCount = 0;
+            int _cardCount = 0;
+
+            foreach (TooltipContent _tooltip in m_tooltips)
+            {
+                m_viewIndices.Add(_tooltip.IsCard ? _cardCount : _textCount);
+
+                if (_tooltip.IsCard)
+                    FillCardView(_cardCount++, _tooltip);
+                else
+                    FillTextView(_textCount++, _tooltip);
+            }
+
+            for (int _i = _textCount; _i < m_views.Count; _i++)
+                m_views[_i].gameObject.SetActive(false);
+
+            for (int _i = _cardCount; _i < m_cardViews.Count; _i++)
+                m_cardViews[_i].gameObject.SetActive(false);
+        }
+
+        private void FillTextView(int _index, TooltipContent _tooltip)
+        {
+            if (_index == m_views.Count)
                 m_views.Add(Instantiate(m_tooltipPrefab, m_screen));
 
-            for (int _i = 0; _i < m_views.Count; _i++)
-            {
-                bool _isUsed = _i < m_tooltips.Count;
-                m_views[_i].gameObject.SetActive(_isUsed);
+            m_views[_index].gameObject.SetActive(true);
+            m_views[_index].SetContent(_tooltip);
+        }
 
-                if (_isUsed)
-                    m_views[_i].SetContent(m_tooltips[_i]);
+        private void FillCardView(int _index, TooltipContent _tooltip)
+        {
+            if (_index == m_cardViews.Count)
+            {
+                Card _newView = Instantiate(m_cardPrefab, m_screen);
+                _newView.RectTransform.anchorMin = Vector2.zero;
+                _newView.RectTransform.anchorMax = Vector2.zero;
+                _newView.SetBlocksRaycasts(false);
+                m_cardViews.Add(_newView);
             }
+
+            Card _view = m_cardViews[_index];
+            _view.gameObject.SetActive(true);
+            _view.Initialize(new CardInstance(_tooltip.card, _tooltip.isCardUpgraded), false);
+            _view.SetFaceUp(true);
+            _view.SetPlayable(false);
+            _view.SetAffordable(true);
+            _view.SetSelectable(true);
+        }
+
+        private void RefreshCardAmounts()
+        {
+            for (int _i = 0; _i < m_tooltips.Count; _i++)
+            {
+                if (m_tooltips[_i].IsCard && m_tooltips[_i].cardCaster != null)
+                    m_cardViews[m_viewIndices[_i]].RefreshAmounts(CardTargets.None(m_tooltips[_i].cardCaster));
+            }
+        }
+
+        private Vector2 GetSize(int _index)
+        {
+            return m_tooltips[_index].IsCard ? m_cardSize * m_cardScale : m_views[m_viewIndices[_index]].Size;
+        }
+
+        private void SetTopLeft(int _index, Vector2 _topLeft)
+        {
+            if (!m_tooltips[_index].IsCard)
+            {
+                m_views[m_viewIndices[_index]].SetTopLeft(_topLeft);
+                return;
+            }
+
+            Vector2 _halfSize = m_cardSize * (m_cardScale * 0.5f);
+            m_cardViews[m_viewIndices[_index]].SnapTo(_topLeft + new Vector2(_halfSize.x, -_halfSize.y), 0f, m_cardScale);
         }
 
         private Rect ToCanvasRect(Rect _screenRect)
@@ -118,7 +188,7 @@ namespace Deckbuilder.UI
 
             for (int _i = 0; _i < m_tooltips.Count; _i++)
             {
-                Vector2 _size = m_views[_i].Size;
+                Vector2 _size = GetSize(_i);
 
                 if (_column.Count > 0 && _column.Size.y + m_tooltipSpacing + _size.y > _maxHeight)
                 {
@@ -140,10 +210,10 @@ namespace Deckbuilder.UI
 
             for (int _i = _column.First; _i < _column.First + _column.Count; _i++)
             {
-                TooltipView _view = m_views[_i];
-                float _indent = _alignLeft ? 0f : _column.Size.x - _view.Size.x;
-                _view.SetTopLeft(new Vector2(_left + _indent, _top));
-                _top -= _view.Size.y + m_tooltipSpacing;
+                Vector2 _size = GetSize(_i);
+                float _indent = _alignLeft ? 0f : _column.Size.x - _size.x;
+                SetTopLeft(_i, new Vector2(_left + _indent, _top));
+                _top -= _size.y + m_tooltipSpacing;
             }
         }
 

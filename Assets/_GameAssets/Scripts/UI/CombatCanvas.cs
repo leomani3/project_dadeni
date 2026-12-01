@@ -20,6 +20,7 @@ public class CombatCanvas : CanvasHandler
     [SerializeField, Required] private CustomButton _lockPlacementButton;
     [SerializeField, Required] private TurnBanner _turnBanner;
     [SerializeField, Required] private CombatDeckView _deckView;
+    [SerializeField, Required] private CardChoiceView _cardChoiceView;
     [SerializeField, Required] private RectTransform _resourceLabelContainer;
     [SerializeField, Required] private TMP_Text _resourceLabelPrefab;
     [SerializeField, Min(0f)] private float _resourceLabelSpacing = 48f;
@@ -131,6 +132,18 @@ public class CombatCanvas : CanvasHandler
     {
         _lockPlacementButton.SetActive(active);
         _endTurnButton.SetActive(!active);
+    }
+
+    public void ShowCardChoice(CardChoice<CardInstance> choice, CardPileType pile, string prompt)
+    {
+        _endTurnButton.SetActive(false);
+        _cardChoiceView.Open(choice, pile, prompt);
+    }
+
+    public void HideCardChoice()
+    {
+        _cardChoiceView.Close();
+        _endTurnButton.SetActive(true);
     }
 
     public void ShowTurnBanner(CombatPhase phase)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 
 namespace Deckbuilder.Cards.Actions
 {
@@ -20,16 +21,28 @@ namespace Deckbuilder.Cards.Actions
         public abstract string DescriptionFormat { get; }
         public abstract object[] DescriptionValues { get; }
         public virtual bool TargetsCaster => false;
+        public virtual bool NeedsPlayerChoice => false;
 
         public virtual CardAmountPreview? PreviewFirstDescriptionValue(CardTargets _targets)
         {
             return null;
         }
 
+        public virtual bool TryGetReferencedCard(out CardInstance _card)
+        {
+            _card = null;
+            return false;
+        }
+
         public abstract void Preview(CardOutcomePreview _preview);
 
         public virtual void ApplyToCaster(CardActionContext _context)
         {
+        }
+
+        public virtual IEnumerator ApplyToCards(CardActionContext _context)
+        {
+            yield break;
         }
 
         public virtual void ApplyToTargetCell(CardActionContext _context)

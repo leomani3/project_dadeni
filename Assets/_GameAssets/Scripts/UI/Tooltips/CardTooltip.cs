@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Deckbuilder.Cards;
+using Deckbuilder.Cards.Actions;
 using Deckbuilder.Text;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -7,13 +9,30 @@ namespace Deckbuilder.UI
 {
     public class CardTooltip : TooltipSource
     {
+        [SerializeField, Required] private Card m_card;
         [SerializeField, Required] private AccentText m_descriptionText;
         [SerializeField, Required] private RectTransform m_bounds;
 
         private readonly Vector3[] m_corners = new Vector3[4];
 
+        private void Reset()
+        {
+            m_card = GetComponent<Card>();
+        }
+
         public override void CollectTooltips(List<TooltipContent> _tooltips)
         {
+            foreach (CardAction _action in m_card.DisplayedCard.Actions)
+            {
+                if (!_action.TryGetReferencedCard(out CardInstance _referencedCard))
+                    continue;
+
+                TooltipContent _content = new TooltipContent(_referencedCard, m_card.AmountsCaster);
+
+                if (!_tooltips.Contains(_content))
+                    _tooltips.Add(_content);
+            }
+
             m_descriptionText.CollectTooltips(_tooltips);
         }
 

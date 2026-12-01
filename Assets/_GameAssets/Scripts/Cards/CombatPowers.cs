@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Deckbuilder.Cards.Actions;
 using Deckbuilder.Combat;
@@ -24,6 +25,8 @@ namespace Deckbuilder.Cards
         private readonly List<ActivePower> m_pendingActivations = new();
         private int m_cardsResolving;
         private bool m_isResolvingActivations;
+
+        public bool IsResolving => m_isResolvingActivations || (m_pendingActivations.Count > 0 && m_cardsResolving == 0);
 
         public CombatPowers(CombatManager _combatManager)
         {
@@ -84,6 +87,12 @@ namespace Deckbuilder.Cards
             if (m_isResolvingActivations || m_cardsResolving > 0)
                 return;
 
+            if (m_pendingActivations.Count > 0)
+                m_combatManager.StartCoroutine(ActivatePending());
+        }
+
+        private IEnumerator ActivatePending()
+        {
             m_isResolvingActivations = true;
 
             try
@@ -92,7 +101,10 @@ namespace Deckbuilder.Cards
                 {
                     ActivePower _power = m_pendingActivations[0];
                     m_pendingActivations.RemoveAt(0);
-                    Activate(_power);
+
+                    IEnumerator _activation = Activate(_power);
+                    while (_activation.MoveNext())
+                        yield return _activation.Current;
                 }
             }
             finally
@@ -101,12 +113,17 @@ namespace Deckbuilder.Cards
             }
         }
 
-        private void Activate(ActivePower _power)
+        private IEnumerator Activate(ActivePower _power)
         {
             CardActionContext _context = CardExecutor.CreateContext(m_combatManager, _power.Card, _power.Owner, CardExecutor.GetEffectiveCell(_power.Owner));
 
-            CardExecutor.ApplyOnRelease(_context);
-            CardExecutor.ApplyOnArrival(_context);
+            IEnumerator _release = CardExecutor.ApplyOnRelease(_context);
+            while (_release.MoveNext())
+                yield return _release.Current;
+
+            IEnumerator _arrival = CardExecutor.ApplyOnArrival(_context);
+            while (_arrival.MoveNext())
+                yield return _arrival.Current;
         }
     }
 }

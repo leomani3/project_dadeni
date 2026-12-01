@@ -3,12 +3,18 @@ using Deckbuilder.Grid;
 
 namespace Deckbuilder.Cards.Actions
 {
+    public class CardResolution
+    {
+        public int LastSelectedCardCount { get; set; }
+    }
+
     public readonly struct CardActionContext
     {
         public readonly CombatManager CombatManager;
         public readonly CardInstance Card;
         public readonly GridCell TargetCell;
         public readonly CardTargets Targets;
+        public readonly CardResolution Resolution;
 
         public Entity Caster => Targets.Caster;
 
@@ -18,6 +24,7 @@ namespace Deckbuilder.Cards.Actions
             Card = _card;
             TargetCell = _targetCell;
             Targets = _targets;
+            Resolution = new CardResolution();
         }
     }
 }

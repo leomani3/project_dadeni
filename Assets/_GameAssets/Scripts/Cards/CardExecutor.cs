@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Deckbuilder.Cards.Actions;
@@ -92,22 +93,43 @@ namespace Deckbuilder.Cards
             return _affected;
         }
 
-        public static void ApplyOnRelease(CardActionContext _context)
+        public static bool NeedsPlayerChoiceOnRelease(CardInstance _card)
+        {
+            IReadOnlyList<CardAction> _actions = _card.Actions;
+            int _firstArrivalIndex = GetFirstArrivalIndex(_actions);
+
+            for (int i = 0; i < _firstArrivalIndex; i++)
+            {
+                if (_actions[i].NeedsPlayerChoice)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public static IEnumerator ApplyOnRelease(CardActionContext _context)
         {
             IReadOnlyList<CardAction> _actions = _context.Card.Actions;
             int _firstArrivalIndex = GetFirstArrivalIndex(_actions);
 
             for (int i = 0; i < _firstArrivalIndex; i++)
-                _actions[i].ApplyToCaster(_context);
+            {
+                IEnumerator _routine = ApplyToCasterAndCards(_actions[i], _context);
+                while (_routine.MoveNext())
+                    yield return _routine.Current;
+            }
         }
 
-        public static void ApplyOnArrival(CardActionContext _context)
+        public static IEnumerator ApplyOnArrival(CardActionContext _context)
         {
             IReadOnlyList<CardAction> _actions = _context.Card.Actions;
 
             for (int i = GetFirstArrivalIndex(_actions); i < _actions.Count; i++)
             {
-                _actions[i].ApplyToCaster(_context);
+                IEnumerator _routine = ApplyToCasterAndCards(_actions[i], _context);
+                while (_routine.MoveNext())
+                    yield return _routine.Current;
+
                 _actions[i].ApplyToTargetCell(_context);
 
                 foreach (Entity _entity in _context.Targets.Units)
@@ -121,15 +143,24 @@ namespace Deckbuilder.Cards
                 _action.ApplyToEntity(_entity, _context);
         }
 
-        public static void ApplyOnLastArrival(CardActionContext _context)
+        public static IEnumerator ApplyOnLastArrival(CardActionContext _context)
         {
             IReadOnlyList<CardAction> _actions = _context.Card.Actions;
 
             for (int i = GetFirstArrivalIndex(_actions); i < _actions.Count; i++)
             {
-                _actions[i].ApplyToCaster(_context);
+                IEnumerator _routine = ApplyToCasterAndCards(_actions[i], _context);
+                while (_routine.MoveNext())
+                    yield return _routine.Current;
+
                 _actions[i].ApplyToTargetCell(_context);
             }
+        }
+
+        private static IEnumerator ApplyToCasterAndCards(CardAction _action, CardActionContext _context)
+        {
+            _action.ApplyToCaster(_context);
+            return _action.ApplyToCards(_context);
         }
 
         private static int GetFirstArrivalIndex(IReadOnlyList<CardAction> _actions)

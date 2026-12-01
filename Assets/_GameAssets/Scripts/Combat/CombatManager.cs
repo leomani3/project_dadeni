@@ -44,6 +44,7 @@ namespace Deckbuilder.Combat
         public Entity ActiveEntity { get; private set; }
         public bool IsPlayerTurn => Phase == CombatPhase.PlayerTurn;
         public bool IsEndTurnQueued { get; private set; }
+        public bool IsChoosingCards { get; private set; }
 
         private readonly List<Entity> m_enemies = new();
         private readonly List<Entity> m_enemiesTakingTurn = new();
@@ -54,8 +55,6 @@ namespace Deckbuilder.Combat
         private Entity m_player;
         private EntityHoverModule m_hoveredEnemy;
         private CombatCanvas m_combatCanvas;
-        private Coroutine m_enemyTurnsRoutine;
-        private Coroutine m_combatStartRoutine;
         private CellHighlightSource m_placementCellsHighlight;
         private CellHighlightSource m_placementHoverHighlight;
         private CellHighlightSource m_enemySpawnCellsHighlight;
@@ -122,17 +121,8 @@ namespace Deckbuilder.Combat
             SetPhase(CombatPhase.None);
             SetActiveEntity(null);
 
-            if (m_enemyTurnsRoutine != null)
-            {
-                StopCoroutine(m_enemyTurnsRoutine);
-                m_enemyTurnsRoutine = null;
-            }
-
-            if (m_combatStartRoutine != null)
-            {
-                StopCoroutine(m_combatStartRoutine);
-                m_combatStartRoutine = null;
-            }
+            StopAllCoroutines();
+            IsChoosingCards = false;
 
             ReleasePlacementHighlights();
             m_hoveredCellHighlight.Release();
@@ -149,6 +139,7 @@ namespace Deckbuilder.Combat
 
         private void OnDestroy()
         {
+            IsCombatRunning = false;
             UnbindPersistentListeners();
         }
 
@@ -165,6 +156,7 @@ namespace Deckbuilder.Combat
             m_combatCanvas.onEndTurnClicked -= EndPlayerTurn;
             m_combatCanvas.onEndCombatClicked -= EndCombat;
             m_combatCanvas.onLockPlacementClicked -= LockPlacement;
+            m_combatCanvas.HideCardChoice();
             m_combatCanvas.DeckView.Unbind();
             m_combatCanvas.ClearResources();
             m_combatCanvas.SetPlacementModeActive(false);
@@ -175,7 +167,7 @@ namespace Deckbuilder.Combat
 
         public void EndPlayerTurn()
         {
-            if (!IsPlayerTurn || IsEndTurnQueued)
+            if (!IsPlayerTurn || IsEndTurnQueued || IsChoosingCards)
                 return;
 
             IsEndTurnQueued = true;
@@ -188,12 +180,30 @@ namespace Deckbuilder.Combat
 
         public IEnumerator PassPlayerTurn()
         {
-            while (m_combatCanvas.DeckView.IsTransferring)
+            while (Powers.IsResolving || m_combatCanvas.DeckView.IsTransferring)
                 yield return null;
 
             IsEndTurnQueued = false;
             SetPhase(CombatPhase.EnemyTurn);
-            m_enemyTurnsRoutine = StartCoroutine(PlayEnemyTurns());
+            StartCoroutine(PlayEnemyTurns());
+        }
+
+        public IEnumerator ChooseCards(CardChoice<CardInstance> _choice, CardPileType _pile, string _prompt)
+        {
+            IsChoosingCards = true;
+            m_combatCanvas.DeckView.BeginCardChoice(_pile == CardPileType.Hand ? _choice : null);
+
+            while (m_combatCanvas.DeckView.IsReceivingCards)
+                yield return null;
+
+            m_combatCanvas.ShowCardChoice(_choice, _pile, _prompt);
+
+            while (!_choice.IsConfirmed)
+                yield return null;
+
+            m_combatCanvas.HideCardChoice();
+            m_combatCanvas.DeckView.EndCardChoice();
+            IsChoosingCards = false;
         }
 
         public Entity SpawnEntity(Entity _entityPrefab, GridCell _cell)
@@ -329,7 +339,7 @@ namespace Deckbuilder.Combat
 
             onCombatStarted?.Invoke();
 
-            m_combatStartRoutine = StartCoroutine(StartFirstTurn());
+            StartCoroutine(StartFirstTurn());
         }
 
         private IEnumerator StartFirstTurn()
@@ -338,7 +348,6 @@ namespace Deckbuilder.Combat
 
             yield return new WaitForSeconds(m_combatStartDelay);
 
-            m_combatStartRoutine = null;
             StartPlayerTurn();
         }
 
@@ -351,16 +360,17 @@ namespace Deckbuilder.Combat
             m_deck.DrawTurnHand();
             m_combatCanvas.DeckView.SetInteractable(true);
             m_player.OnTurnStart();
-            TriggerPowersOwnedBy(m_player, PowerTrigger.OwnerTurnStart);
+            Powers.QueueTriggerOwnedBy(m_player, PowerTrigger.OwnerTurnStart);
+            Powers.ResolvePendingActivations();
             m_combatCanvas.SetEndTurnButtonInteractable(true);
         }
 
         private IEnumerator PlayEnemyTurns()
         {
             Entity _player = m_player;
-            TriggerPowersOwnedBy(_player, PowerTrigger.OwnerTurnEnd);
+            yield return TriggerPowersOwnedBy(_player, PowerTrigger.OwnerTurnEnd);
             _player.OnTurnEnd();
-            m_deck.DiscardHand();
+            m_deck.EndTurn();
 
             m_combatCanvas.ShowTurnBanner(CombatPhase.EnemyTurn);
 
@@ -377,7 +387,6 @@ namespace Deckbuilder.Combat
 
             yield return new WaitForSeconds(m_turnTransitionDelay);
 
-            m_enemyTurnsRoutine = null;
             StartPlayerTurn();
         }
 
@@ -386,19 +395,22 @@ namespace Deckbuilder.Combat
             SetActiveEntity(_enemy);
             FaceTowardsPlayer(_enemy);
             _enemy.OnTurnStart();
-            TriggerPowersOwnedBy(_enemy, PowerTrigger.OwnerTurnStart);
+            yield return TriggerPowersOwnedBy(_enemy, PowerTrigger.OwnerTurnStart);
 
             if (m_enemies.Contains(_enemy))
                 yield return new WaitForSeconds(m_enemyTurnDuration);
 
-            TriggerPowersOwnedBy(_enemy, PowerTrigger.OwnerTurnEnd);
+            yield return TriggerPowersOwnedBy(_enemy, PowerTrigger.OwnerTurnEnd);
             _enemy.OnTurnEnd();
         }
 
-        private void TriggerPowersOwnedBy(Entity _owner, PowerTrigger _trigger)
+        private IEnumerator TriggerPowersOwnedBy(Entity _owner, PowerTrigger _trigger)
         {
             Powers.QueueTriggerOwnedBy(_owner, _trigger);
             Powers.ResolvePendingActivations();
+
+            while (Powers.IsResolving)
+                yield return null;
         }
 
         private void SetPhase(CombatPhase _phase)
