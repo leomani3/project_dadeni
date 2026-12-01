@@ -197,6 +197,15 @@ Seeds are base-34 strings (`0-9A-Z` minus `I` and `O`, the two that read as `1` 
 ### Cards and piles (`_GameAssets/Scripts/Cards/`)
 `CardConfig` (SO) is the design data: `CardType` (Attack/Skill/Power), and a base and an upgraded block each holding cost, exhaust flag, target/effect `ZoneDefinition`, line of sight and a `[SerializeReference] List<CardAction>`, read through `GetX(bool upgraded)`. The asset splits cleanly into **rules** (cost/exhaust/zones/LOS/actions) and **presentation** (`m_illustration`, `m_castStyle`); keep that split, because the rules half is meant to be machine-readable.
 
+### Card Editor (`Deckbuilder/Card Editor`)
+`Editor/CardEditorWindow.cs` (styles in the `.uss` beside it) is where cards are authored; double-clicking a `CardConfig` opens it. Library on the left, rules and actions in the middle with base and upgraded side by side, the real `Card.prefab` and an isometric zone diagram on the right.
+
+- **It edits the same `CardConfig` data through `SerializedObject`**, so undo works. Green marks what the upgrade changes; actions are compared by position in the list.
+- **Zones are edited as distances in cells**: the window shows `range.y - 1` as the far distance, because the rules read `range.y` as a size.
+- A new `CardAction` or `CardCondition` subclass appears by itself, with its fields. `ShowIf` rules are read from the Odin Visual Designer files, whose condition must name a property. Rarely used fields go in `OptionFields`, hidden while they hold their default.
+- **A new per-variant field on `CardConfig` must be added by hand**: a rule row, and `VariantProperties` for `Reset to base`.
+- `CardEditorWindow.Validate()` (menu `Deckbuilder/Cards/Validate`) returns the problems of every card. An action's object references are all considered required.
+
 ### The card table (`Content/Cards.txt`)
 
 `Assets/_GameAssets/Scripts/Editor/CardTable.cs` moves the rules half of every `CardConfig` between the assets and one readable text file. Menu items live under `Deckbuilder/Cards/`; from an agent session call `CardTable.Export()` / `CardTable.Import(dryRun)` through `execute_code`.

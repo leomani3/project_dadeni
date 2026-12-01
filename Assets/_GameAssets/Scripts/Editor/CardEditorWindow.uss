@@ -1,0 +1,108 @@
+.root { background-color: rgb(34, 35, 38); color: rgb(222, 222, 226); }
+.row { flex-direction: row; }
+.grow { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.muted { color: rgb(150, 152, 160); font-size: 11px; -unity-text-align: middle-left; }
+.note { color: rgb(150, 152, 160); font-size: 11px; white-space: normal; margin: 4px 4px 4px 4px; }
+.section-title { font-size: 13px; -unity-font-style: bold; margin: 16px 0 6px 4px; }
+
+Button { border-radius: 4px; }
+Button.primary { background-color: rgb(52, 104, 190); color: white; }
+
+.segments { flex-direction: row; }
+.segments > Button { margin: 0 2px 0 0; padding: 2px 8px; border-width: 1px; border-color: rgb(60, 62, 68); background-color: rgb(48, 50, 55); color: rgb(160, 162, 170); }
+.segments > Button.selected { background-color: rgb(52, 104, 190); color: white; }
+.segments > Button.attack.selected { background-color: rgb(178, 66, 58); }
+.segments > Button.skill.selected { background-color: rgb(48, 110, 180); }
+.segments > Button.power.selected { background-color: rgb(142, 88, 180); }
+
+.library { min-width: 210px; background-color: rgb(30, 31, 34); padding: 6px; }
+.library > .segments { margin: 4px 2px; }
+.library > .segments > Button { flex-grow: 1; padding: 2px 2px; font-size: 11px; }
+.library-list { flex-grow: 1; margin-top: 4px; }
+.library-group { color: rgb(150, 152, 160); font-size: 11px; -unity-font-style: bold; margin: 8px 0 3px 3px; }
+.library-row { flex-direction: row; align-items: center; padding: 4px; margin-bottom: 2px; border-radius: 4px; border-left-width: 3px; }
+.library-row:hover { background-color: rgb(48, 50, 56); }
+.library-row.selected { background-color: rgb(50, 72, 110); }
+.library-row.attack { border-left-color: rgb(200, 80, 70); }
+.library-row.skill { border-left-color: rgb(70, 140, 220); }
+.library-row.power { border-left-color: rgb(170, 110, 210); }
+.library-row > Image { width: 44px; height: 32px; border-radius: 3px; background-color: rgb(50, 52, 58); flex-shrink: 0; }
+.library-texts { flex-grow: 1; flex-shrink: 1; margin-left: 6px; overflow: hidden; }
+.library-title { -unity-font-style: bold; }
+.badge { background-color: rgb(190, 130, 30); color: white; border-radius: 8px; width: 16px; height: 16px; -unity-text-align: middle-center; -unity-font-style: bold; font-size: 11px; padding: 0; flex-shrink: 0; }
+.creation { flex-shrink: 0; margin-top: 4px; }
+.creation > .new-card { flex-grow: 1; height: 26px; }
+.creation > TextField { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+
+.editor { min-width: 430px; padding: 8px 12px; flex-grow: 1; }
+.toolbar { align-items: center; margin-bottom: 8px; }
+.identity { padding: 10px; background-color: rgb(42, 43, 47); border-radius: 6px; }
+.art { width: 150px; margin-right: 12px; flex-shrink: 0; }
+.art > Image { height: 98px; border-radius: 4px; background-color: rgb(30, 31, 34); overflow: hidden; margin-bottom: 4px; }
+.title-field { font-size: 17px; -unity-font-style: bold; height: 30px; margin-left: 0; }
+.line { align-items: center; min-height: 24px; margin-top: 2px; }
+.line-label { width: 68px; color: rgb(150, 152, 160); flex-shrink: 0; }
+.problems { margin-top: 8px; padding: 6px 8px; border-radius: 5px; background-color: rgb(66, 54, 30); }
+.problem { color: rgb(245, 200, 110); white-space: normal; }
+
+.columns-header { margin-top: 16px; align-items: center; }
+.columns-header > .row-label { font-size: 13px; -unity-font-style: bold; color: rgb(222, 222, 226); }
+.column-title { flex-grow: 1; flex-basis: 0; -unity-font-style: bold; font-size: 11px; align-items: center; justify-content: space-between; margin-left: 4px; color: rgb(150, 152, 160); }
+.upgraded-title { color: rgb(120, 205, 120); -unity-font-style: bold; font-size: 11px; }
+.base-title { color: rgb(150, 152, 160); -unity-font-style: bold; font-size: 11px; }
+.rule-row { margin-top: 3px; }
+.row-label { width: 82px; flex-shrink: 0; color: rgb(180, 182, 190); padding-left: 4px; -unity-text-align: middle-left; }
+.cell { flex-grow: 1; flex-basis: 0; min-width: 0; align-items: center; padding: 3px 6px; margin-left: 4px; min-height: 28px; background-color: rgb(42, 43, 47); border-radius: 4px; border-left-width: 3px; border-left-color: rgba(0, 0, 0, 0); flex-wrap: wrap; }
+.cell.changed { background-color: rgb(39, 56, 43); border-left-color: rgb(95, 190, 95); }
+.number { width: 46px; flex-shrink: 0; }
+.shape { width: 84px; }
+.distances { align-items: center; }
+
+.action-row { margin-bottom: 6px; align-items: stretch; }
+.action-index { width: 20px; flex-shrink: 0; color: rgb(120, 122, 130); -unity-text-align: upper-center; padding-top: 8px; }
+.action-slot { flex-grow: 1; flex-basis: 0; min-width: 0; margin-left: 4px; }
+.action-block { background-color: rgb(42, 43, 47); border-radius: 5px; border-left-width: 4px; padding: 6px 6px 6px 8px; flex-grow: 1; margin-bottom: 4px; }
+.action-block.units { border-left-color: rgb(205, 90, 80); }
+.action-block.effects { border-left-color: rgb(190, 130, 225); }
+.action-block.cards { border-left-color: rgb(225, 180, 80); }
+.action-block.board { border-left-color: rgb(90, 190, 170); }
+.action-block.condition { border-left-color: rgb(110, 150, 220); }
+.action-block.added, .action-block.changed { background-color: rgb(39, 56, 43); }
+.action-header { align-items: flex-start; }
+.sentence { flex-grow: 1; flex-shrink: 1; white-space: normal; font-size: 13px; -unity-font-style: bold; padding-top: 2px; }
+.sentence.incomplete { color: rgb(245, 200, 110); }
+.icon-button { width: 20px; height: 20px; padding: 0; margin: 0 0 0 1px; background-color: rgba(0, 0, 0, 0); border-width: 0; color: rgb(170, 172, 180); flex-shrink: 0; }
+.icon-button:hover { background-color: rgb(70, 72, 80); color: white; }
+.fields { flex-wrap: wrap; align-items: flex-end; margin-top: 2px; }
+.type-name { width: 100%; color: rgb(125, 127, 136); font-size: 11px; }
+.field { width: 96px; margin: 2px 4px 3px 0; padding: 1px 3px; border-radius: 3px; }
+.field.wide { width: 140px; }
+.field.changed { background-color: rgb(46, 78, 52); }
+.field-label { color: rgb(150, 152, 160); font-size: 11px; margin-left: 3px; padding: 0 0 1px 1px; }
+.field .unity-base-field { flex-direction: column; margin: 0; align-items: stretch; }
+.field .unity-base-field__label { min-width: 0; width: auto; color: rgb(150, 152, 160); font-size: 11px; padding: 0 0 1px 4px; margin: 0; }
+.field .unity-base-field__input { flex-grow: 0; min-height: 19px; margin-left: 0; }
+.picker { flex-direction: row; align-items: center; flex-grow: 1; min-width: 0; min-height: 20px; margin: 0; padding: 1px 6px; -unity-text-align: middle-left; background-color: rgb(52, 54, 60); border-width: 1px; border-color: rgb(66, 68, 76); }
+.picker:hover { background-color: rgb(66, 69, 78); }
+.picker.missing { border-color: rgb(220, 150, 50); }
+.picker > Image { width: 16px; height: 16px; margin-right: 4px; flex-shrink: 0; }
+.picker-label { overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; padding: 0; }
+.options-toggle { background-color: rgba(0, 0, 0, 0); border-width: 0; color: rgb(125, 165, 230); font-size: 11px; padding: 0 4px; margin-bottom: 5px; }
+.options-toggle:hover { color: white; }
+.empty-slot { flex-grow: 1; align-items: flex-start; padding-top: 8px; justify-content: center; border-width: 1px; border-color: rgb(62, 64, 70); border-radius: 5px; min-height: 44px; margin-bottom: 4px; }
+.add-action { margin: 0; height: 26px; background-color: rgb(40, 42, 46); border-width: 1px; border-color: rgb(62, 64, 70); color: rgb(150, 180, 235); }
+.add-action:hover { background-color: rgb(52, 58, 72); }
+.action-block > .condition { margin-top: 2px; }
+.nested { margin-top: 4px; padding-left: 6px; }
+.nested .action-block { background-color: rgb(50, 51, 56); }
+
+.previews { min-width: 300px; padding: 10px; background-color: rgb(42, 43, 46); }
+.preview-column { flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0 4px; }
+.card-image { width: 100%; aspect-ratio: 0.806; }
+.preview-error { white-space: normal; color: rgb(245, 200, 110); padding: 24px 8px; -unity-text-align: middle-center; }
+.diagram { width: 100%; aspect-ratio: 1.2; overflow: hidden; margin-top: 4px; }
+.legend { align-items: center; margin: 8px 4px 2px 4px; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; margin: 0 3px 0 6px; }
+.swatch.caster { background-color: white; }
+.swatch.target { background-color: rgb(64, 110, 180); }
+.swatch.effect { background-color: rgb(240, 150, 55); }
