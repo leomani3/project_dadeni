@@ -33,3 +33,44 @@ These were used verbatim. Copy the closest one and change the character, silhoue
 | Skeleton | `01a28123-dd79-7088-87b1-324a30350d72` | `01a28124-9e92-7a1f-ad14-2efe68df9bbc` | `01a28125-9107-7c13-9dbc-eb211445bc2c` | `01a28125-ce79-7884-a6b2-70d3cac02420` |
 | Archer body | `01a265c7-1665-730d-97fc-63c36ebe6b74` | `01a265c8-59a4-7caa-956c-69e9634fa10e` | `01a265c9-8fd7-7a88-9cf7-3a1ceddbd297` | |
 | Bow | | `01a265ca-4133-7a8e-96e4-3199ff49de77` | (not rigged) | |
+
+## Archetype enemies (2026-12-17, face_limit 20000, Brute 25000, strict T-pose, empty hands)
+
+Each starts from the skeleton prompt and changes the silhouette, proportions and colour blocks:
+
+- **Brute:** "Massive hulking proportions ... enormous broad hunched shoulders and barrel chest, huge heavy fists ... small horned skull head sunk low between the shoulders with one glowing ember eye ... heavy spiked iron pauldrons on both shoulders, thick riveted iron chest plate, heavy chains wrapped around both forearms, torn dark crimson tabard". Negative adds `axe`.
+- **Archer:** "Lean, tall and wiry ... deep pointed hood over the skull, long tattered cloak, large quiver full of arrows with bright green fletching strapped across the back, leather bracers, ragged scarf around the jaw ... dark mossy green hood and cloak". Negative adds `crossbow`.
+- **Bomber:** "Short, squat and stocky hunched ... dented iron pot helmet and big round brass goggles pushed up on the forehead ... large wooden powder barrel strapped high on its back with a short lit fuse, bandolier of round black bombs across the chest, thick soot-stained leather apron ... charcoal-black soot and iron, burnt orange cloth". Negative adds `mace, bomb in hands`.
+- **Shaman:** "Tall slender with a slight hunch ... oversized ram skull mask with large curling horns ... long ragged hooded robe to the ankles, thick mantle of dark feathers over the shoulders, strings of bone charms and small carved totems, glowing runes down the robe ... deep desaturated midnight-blue robe, one bright cyan-blue accent". Negative adds `staff`. The robe renders dark: its material needs a bigger lift.
+
+All four needed the bind-pose fix (turned 90°, limbs straightened).
+
+| Asset | Text task | Model | Rigged model | Export |
+|---|---|---|---|---|
+| Brute | `01a28334-d5ac-776a-aa4f-c65492d1c8a4` | `01a28335-b547-7587-b842-6f0f9327b694` | `01a28337-5eee-7973-9844-e8c6bb4ab742` | `01a28338-e645-7bae-b47d-d1360d10e41c` |
+| Archer | `01a28334-d875-7429-89e7-62d6686ab66b` | `01a28335-93ea-75cb-b27b-23822940c768` | `01a28337-646a-740f-9481-e391e392f296` | `01a28338-e6f0-762b-91fa-7482b79234df` |
+| Bomber | `01a28334-db2c-7a08-98d8-8eb0797b9d83` | `01a28335-dde7-7d10-a430-62f6204de048` | `01a28337-6c6a-70fd-b396-258ba81636df` | `01a28338-f7ef-738e-bac3-2984b3760dc9` |
+| Shaman | `01a28334-ddc7-740a-8fc5-60f9dd06226b` | `01a28335-c26a-72e1-8421-4bc2427e2baf` | `01a28337-610b-70ed-a3be-8f7417914b11` | `01a28338-fdf4-7423-850e-0c6c5e9590d3` |
+
+## Shared motions (`Animations/Clips/Humanoid_Motions.fbx`, 2026-12-17)
+
+Every clip is a Tripo motion retargeted (`tripo_retarget_model`) onto the skeleton's rigged model `01a28125-9107-7c13-9dbc-eb211445bc2c`. All of them are baked into one export, `tripo_export_model` with fbx, zip and `animations` = the retarget task ids in the order below. Export task `01a2837e-e286-7ded-8973-a062edf2608f`, export `01a2837f-1016-7287-b257-027327ee655d`.
+
+Import: Humanoid, `avatarSetup` CopyFromOther with the `Skeleton_Ravenswatch` avatar. Per clip: `rotationOffset` -90 (Tripo motions face -X), root rotation and height baked, XZ baked except on the run, idle and run loop.
+
+| Clip | Source | Retarget task | Trim |
+|---|---|---|---|
+| `Humanoid_Idle` | text: "A warrior stands upright facing forward in a relaxed ready stance, straight back, chest up, head level, feet shoulder width apart, arms hanging at the sides. Slow breathing: knees bend slightly then straighten so the body gently bobs up and down. Torso upright, feet planted, seamless loop." (3 s) | `01a2837e-5234-77d3-a6ee-2ba7a5a51abd` | whole take |
+| `Humanoid_Run` | text: "A warrior jogs forward at a steady medium pace with an upright torso, chest up and head level looking ahead, arms swinging naturally at the sides, knees lifting moderately. Even rhythmic steps, seamless looping jog cycle." (3 s) | `01a2837a-ad5d-7be4-83c2-70f72e2ad067` | frames 42-60, one stride cycle |
+| `Humanoid_Death` | text motion | `01a2836d-2d7a-7b28-87dd-d4ab5ba9478c` | whole take |
+| `Humanoid_Slash` | preset `slash` | `01a2836c-1a98-7e69-bc73-4b64fce08236` | 0.75-3.75 s |
+| `Humanoid_Smash` | text motion | `01a28372-03c3-746d-bee4-ff5c2d170fcf` | 0-2.25 s |
+| `Humanoid_Throw` | preset `pitch_baseball` | `01a2836c-2e5f-7b28-b2a9-1c9fa94b614a` | 0.25-2.6 s |
+| `Humanoid_Cast` | text motion | `01a28372-05bd-7b55-913e-3985c3969dd1` | whole take |
+| `Humanoid_BowShot` | text motion | `01a2836d-3929-7464-849b-683de4b72ada` | whole take |
+
+Lessons:
+
+- The presets `chop` (identical to `slash`), `cast_a_spell` (turns 90°) and `idle` (no bob) were unusable.
+- Text idles and runs come out hunched unless the prompt insists on an upright torso. Measure the hips-to-head angle from vertical per frame: the bind pose gives 1-5°, the shipped idle 23-30° and the run 6-13°.
+- Some text-to-motion tasks sit in `submit` for good; resubmit under a new idempotency key after about 5 minutes.

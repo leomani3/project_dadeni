@@ -13,13 +13,19 @@ MonoBehaviour:
   m_Name: AnimSet_Skeleton
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimationSet
   m_parent: {fileID: 11400000, guid: 5fa70fd253e376d42ae658fe7e7a61dc, type: 2}
-  m_idle: {fileID: 7400000, guid: 0def9db9006178e48a1dd8f81796a5c3, type: 2}
+  m_idle: {fileID: 0}
   m_idleSpeed: 1
-  m_run: {fileID: 7400000, guid: 808101532f3901a4889a1453ffcc0467, type: 2}
+  m_run: {fileID: 0}
   m_runSpeed: 1
-  m_death: {fileID: 7400000, guid: 1a3d685c879ef944ba3e1f815dbe71ec, type: 2}
+  m_death: {fileID: 0}
   m_deathSpeed: 2
   m_casts:
+  - style: 1
+    move: {fileID: 0}
+    speed: 3
   - style: 2
-    move: {fileID: 11400000, guid: aafb5a1c648ab394caaf9f77729b0e80, type: 2}
-    speed: 1
+    move: {fileID: 0}
+    speed: 2
+  - style: 3
+    move: {fileID: 11400000, guid: 0f99c7a08c973e34d8f12fc03b982026, type: 2}
+    speed: 1.5

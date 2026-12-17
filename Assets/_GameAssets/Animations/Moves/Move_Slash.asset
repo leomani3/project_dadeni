@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f124468209e5e6545b91b1401b2e7187, type: 3}
-  m_Name: Move_SkeletonTaunt
+  m_Name: Move_Slash
   m_EditorClassIdentifier: Assembly-CSharp::AnimationMove
-  m_clip: {fileID: 7400000, guid: 78ae96ae29502f446bdd7b0d8b0e9878, type: 2}
-  m_impactTime: 0.48387095
+  m_clip: {fileID: -9165874271108281182, guid: 850014e2077f48242b733aa096cdfc9d, type: 3}
+  m_impactTime: 0.47
   m_delivery: 0
   m_projectile: {fileID: 0}

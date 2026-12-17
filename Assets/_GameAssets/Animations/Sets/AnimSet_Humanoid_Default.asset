@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: AnimSet_Humanoid_Default
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimationSet
   m_parent: {fileID: 0}
-  m_idle: {fileID: 7400000, guid: cb6875923afe3684d83ad12bed831fce, type: 2}
+  m_idle: {fileID: -8308183204314420726, guid: 850014e2077f48242b733aa096cdfc9d, type: 3}
   m_idleSpeed: 1
-  m_run: {fileID: 7400000, guid: 3030e88aa7d247b4797c1d0b1c742a26, type: 2}
+  m_run: {fileID: 6200578666267062213, guid: 850014e2077f48242b733aa096cdfc9d, type: 3}
   m_runSpeed: 1
-  m_death: {fileID: 7400000, guid: b613000e3692df142b37e58b11a66b3b, type: 2}
+  m_death: {fileID: 109217328443131885, guid: 850014e2077f48242b733aa096cdfc9d, type: 3}
   m_deathSpeed: 1
   m_casts:
   - style: 1

@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: AnimSet_Ranger
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimationSet
   m_parent: {fileID: 11400000, guid: 5fa70fd253e376d42ae658fe7e7a61dc, type: 2}
-  m_idle: {fileID: 7400000, guid: 57e69a179abb69a44a7b2c6df5a84e77, type: 2}
+  m_idle: {fileID: 0}
   m_idleSpeed: 1
-  m_run: {fileID: 7400000, guid: 9d71fb32f64efb44da5c609835484db6, type: 2}
+  m_run: {fileID: 0}
   m_runSpeed: 1
-  m_death: {fileID: 7400000, guid: b613000e3692df142b37e58b11a66b3b, type: 2}
+  m_death: {fileID: 0}
   m_deathSpeed: 1
   m_casts:
   - style: 1

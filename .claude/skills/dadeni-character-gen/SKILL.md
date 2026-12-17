@@ -8,16 +8,17 @@ description: Generate a new Dadeni character or enemy in the Ravenswatch art sty
 This is the exact pipeline used for the two shipped Tripo characters:
 
 - `Player_Ranger_Ravenswatch` (archer, 2026-12-11)
-- `Enemy_Skeleton_Ravenswatch` and its four archetypes (2026-12-16)
+- the skeleton enemy (2026-12-16), now `Enemy_Skeleton` itself
+- `Enemy_Brute`, `Enemy_Archer`, `Enemy_Bomber`, `Enemy_Shaman`, one model each (2026-12-17)
 
 Follow it step by step. Every number below is a value that shipped. Read the "Art style" section of `CLAUDE.md` first: it holds the style's priorities. The environment is dark, muted and desaturated, and units are bright, outlined and readable from far above.
 
 ## 0. Before starting
 
-- Decide what the new character replaces or sits beside. The shipped pattern always keeps the old KayKit prefab untouched for comparison, and builds the new one next to it.
-- Find the **reference prefab**: the existing character whose stats, animation set and gameplay wiring the new one inherits. For the Ranger it was `Player_Ranger`. For the skeleton it was `Enemy_Skeleton`.
+- Decide what the new character replaces or sits beside. The references are the shipped Tripo units.
+- Find the **reference prefab**: the existing character whose stats, animation set and gameplay wiring the new one inherits: `Player_Ranger_Ravenswatch` for a hero, `Enemy_Skeleton` (or the closest archetype) for an enemy.
 - Never enter play mode to check the result (user preference). Verify with offline renders (section 6).
-- Never edit `Assets/KayKit/` or any vendor pack.
+- Never edit a vendor pack.
 - Never write code comments.
 
 ## 1. Tripo: generate the body
@@ -89,6 +90,8 @@ Use a `ModelImporter` for the body:
 
 For a prop, set `animationType = None` and keep the same other flags.
 
+Set the basecolor's `TextureImporter.mipMapBias` to 1.5, like every shipped unit texture. Tripo albedos carry fine painted detail that turns to speckle at the game camera's distance; the bias keeps units readable there.
+
 Then check all three, in this order:
 
 1. **The avatar is valid, human, and 52 bones are mapped** (`importer.humanDescription.human.Length`). The archer auto-mapped. The skeleton's auto-mapping did **not** persist (0 `humanName` entries in the `.meta`). To fix it, copy the `human` array from `Ranger_Ravenswatch.fbx`'s importer, which is the same Mixamo naming. Build the `skeleton` array from the model's own transforms. Then `SaveAndReimport`.
@@ -99,7 +102,7 @@ Then check all three, in this order:
      - `FromToRotation` each of `Arm`, `ForeArm`, `Hand` (towards the first `HandMiddle` child) so they point along ±X, the side of that shoulder;
      - `FromToRotation` each of `UpLeg` and `Leg` so they point down;
      - write each bone's local position, rotation and scale back into its `SkeletonBone`, then `SaveAndReimport`.
-3. **Retargeting test.** Sample `Skeletons_Idle` on the new model and on the KayKit reference with `AnimationMode.SampleAnimationClip`. The new model must face +Z, and its hand-to-shoulder height ratio must be close to the reference's (shipped: 0.82/0.78 against 0.74/0.75). If it faces sideways, the bind pose is still wrong.
+3. **Retargeting test.** Evaluate `Humanoid_Idle` (in `Animations/Clips/Humanoid_Motions.fbx`) on the new model and on `Skeleton_Ravenswatch.fbx` through a `PlayableGraph`, with the Animator's `cullingMode` set to `AlwaysAnimate` (otherwise nothing evaluates in edit mode). `AnimationMode.SampleAnimationClip` ignores the importer's root rotation offset and baking, so it cannot judge facing. The new model must face +Z, and its hand-to-shoulder height ratio must be close to the reference's (the skeleton gives 0.80; the 2026-12-17 archetypes gave 0.76 to 0.84). If it faces sideways, the bind pose is still wrong.
 
 Do not add a rotation on the prefab to fix the facing. The archer's first build did, and that doubled the Humanoid's own facing correction, so it faced the wrong way.
 
@@ -107,8 +110,8 @@ Do not add a rotation on the prefab to fix the facing. The archer's first build 
 
 Copy the reference unit material, never a fresh shader instance:
 
-- `Materials/Characters/Ranger.mat` for heroes;
-- `Materials/Enemies/Skeleton.mat` for enemies.
+- `Materials/Characters/RangerRavenswatch.mat` for heroes;
+- `Materials/Enemies/SkeletonRavenswatch.mat` for enemies (its lift values are already in, so only `_BaseMap` changes).
 
 Name the copy `<Name>Ravenswatch.mat` and set `_BaseMap` to the Tripo texture. Keep these at the copy's values:
 
@@ -116,7 +119,7 @@ Name the copy `<Name>Ravenswatch.mat` and set `_BaseMap` to the Tripo texture. K
 - `_OutlineWidth` 2.2
 - `_RimStrength` 0.8, `_RimThreshold` 0.55, `_RimColor` (1, 0.86, 0.6)
 
-Then lift the Tripo texture, which is darker than KayKit's:
+Then lift the Tripo texture, which comes out dark:
 
 | | Archer body | Skeleton | Archetype tints | Prop (bow) |
 |---|---|---|---|---|
@@ -141,11 +144,11 @@ Tune by eye in a render under the game lighting (section 6). Units must stand ou
 
 Build it as a **variant of the reference's base** so stats, intents, resources and colliders come along:
 
-- **Hero:** a new prefab from `Player.prefab` named `Player_<Name>_Ravenswatch`. Copy from the KayKit prefab:
+- **Hero:** a new prefab from `Player.prefab` named `Player_<Name>_Ravenswatch`. Copy from `Player_Ranger_Ravenswatch`:
   - `m_animationSet`;
   - `m_resources`;
   - the collider's `m_Height` / `m_Radius` / `m_Center`.
-- **Enemy:** a variant of `Enemy_Skeleton` (or the matching base) named `Enemy_<Name>_Ravenswatch`. Destroy the KayKit model under `ModelParent`; the variant records it as a removed GameObject.
+- **Enemy:** a variant of `Enemy_Skeleton` named `Enemy_<Name>`. Destroy the inherited skeleton model under `ModelParent`; the variant records it as a removed GameObject. **`ModelParent` also holds the `CastOrigin` and `HitPoint` anchors** that `EntityAnimationModule` points at: remove only the child carrying an Animator or renderer, never everything under `ModelParent`.
 
 Then:
 
@@ -154,28 +157,24 @@ Then:
    - Every renderer gets the material, `shadowCastingMode = On` and `updateWhenOffscreen = true`.
 2. **Scale.** Match the reference model's height.
    - Measure with baked meshes (`SkinnedMeshRenderer.BakeMesh` plus the vertices transformed to world). Do not use `Renderer.bounds`: it is loose and gave ×2.18 instead of ×2.32.
-   - Shipped: the archer matches the KayKit Ranger's height (scale 2.0518). The skeleton is 1.05× the KayKit skeleton's 2.166 (height ≈ 2.27, scale 2.316841).
+   - `BakeMesh(mesh, true)` then `renderer.transform.TransformPoint` per vertex gives the true world height. Tripo FBXs put a 1.3 scale on the mesh node itself, so a matrix that drops the renderer's own scale under-measures.
+   - Shipped heights: Ranger scale 2.0518; Skeleton 2.27 (scale 2.316841); Brute 2.75, Archer 2.4, Bomber 2.0, Shaman 2.5.
    - Put the feet on the root: `localPosition` y = root y − lowest vertex.
 3. `EntityAnimationModule.m_animator` points at the new Animator. Any other `m_animator` / `_animator` field does too.
 4. **Outline.** `Outlinable.outlineTargets` lists every renderer of the model and its props, with `CullMode` 2, `CutoutMask` 8, `CutoutThreshold` 0.5 and `SubmeshIndex` 0. Each target GameObject carries an `EPOOutline.TargetStateListener`.
-   - From `execute_code`, `OutlineTarget.renderer` is not public. Write it through `SerializedObject` at `outlineTargets.Array.data[i].renderer`.
+   - Clear the private `outlineTargets` list by reflection and call `Outlinable.AddTarget(new OutlineTarget(renderer) { CullMode = Back, CutoutMask = (ColorMask)8, CutoutThreshold = 0.5f })`. Writing it through `SerializedObject` left the list empty after save.
 5. **Held props**, both in the hand bone's space:
    - **New Tripo prop (bow):**
-     - sample a pose clip (`Move_BowShot` at 0.45) on both the KayKit reference and the new model;
+     - sample a pose clip (`Move_BowShot` at 0.45) on both `Player_Ranger_Ravenswatch` and the new model;
      - measure the reference prop's long axis, belly side and grip from its vertices;
      - rotate the new prop onto that frame and scale it to the reference length × 0.75;
      - move its grip to `newHand + (refGrip − refHand)`;
      - parent it to `mixamorig:LeftHand` (or `RightHand`) keeping world, and store the local transform.
-   - **Reused KayKit accessory (archetype weapons):**
-     - pose the Tripo model with the KayKit `HumanPose`, keeping Tripo's body position;
-     - place it at `tripoHand + (acc − kaykitHand) × ratio`, where `ratio` is the Tripo hand-to-upper-arm distance over KayKit's;
-     - keep world rotation and world scale, then convert to local under the Mixamo hand;
-     - the accessory keeps its own material.
 6. **Wire it in.**
    - Point `CharacterConfig._prefab` (hero) or the spawn lists at the new prefab: `Room_Fight._entityPrefabs` and `CombatSandbox._enemies`.
-   - Leave the KayKit prefab in place for comparison.
 7. Do the Unity work through `unityMCP.execute_code` when the editor is open.
    - It compiles with CodeDom (C# 6), so write `UnityEngine.Object.DestroyImmediate`: bare `Object` is ambiguous.
+   - **Never call `SerializedObject.ApplyModifiedProperties*` on components inside `PrefabUtility.LoadPrefabContents`.** On 2026-12-17 it crashed the editor in native audio code (`AudioModule::SetBypassOnDSP` from `AwakeFromLoad`). Set fields by reflection instead, and rebuild one prefab per `execute_code` call.
    - When the editor is closed, put a temporary `Assets/_GameAssets/Scripts/Editor/<Name>Builder.cs` (`#if UNITY_EDITOR`) behind `Unity.exe -batchmode -quit -projectPath <repo> -executeMethod <Class>.<Method>`. Delete the script and its `.meta` when done.
 
 ## 6. Verify (offline, never play mode)
@@ -189,8 +188,8 @@ Render to `Captures/` (gitignored) and look at every image:
    - a global Volume on `Assets/Settings/ArtStyle_VolumeProfile.asset`;
    - an orthographic camera at the game angle `Euler(55, 45, 0)`, 50 units back, with post-processing on.
 
-   A preview scene ignores `RenderSettings` ambient, so add two or three directional lights there, or the render comes out black.
-2. Pose with `AnimationMode.SampleAnimationClip` on the model's Animator: idle at 0.3, the attack clip near its impact time. Render the KayKit reference next to the new character.
+   A preview scene ignores `RenderSettings` ambient, so add two or three directional lights there, or the render comes out black. **Animators in a preview scene are not sampled**: the model renders in its raw file pose (lying sideways). Pose in the open scene instead: put the instances under a `HideFlags.DontSave` root far from the origin (5000, 0, 5000), render with a camera aimed there, then destroy the root and re-save the scene.
+2. Pose with `AnimationMode.SampleAnimationClip` on the model's Animator: idle at 0.3, the attack clip near its impact time. Render `Enemy_Skeleton` (or the Ranger) next to the new character.
 3. Render at two sizes: close (ortho size ≈ 2) for the silhouette, hands and props, and game scale (ortho 6) for readability against the floor.
 4. Check:
    - it faces the camera side;
@@ -205,4 +204,4 @@ Render to `Captures/` (gitignored) and look at every image:
 
 ## 7. Document
 
-Add or update a bullet in the `CLAUDE.md` "Art style" section, beside the Ranger and skeleton bullets. Give the prefab name, the model folder, the material, any importer corrections, what spawns it, and what stays as the KayKit comparison. If an archetype or enemy rule changed, also update the "Enemy AI" archetypes line. Commit nothing unless asked.
+Add or update a bullet in the `CLAUDE.md` "Art style" section, beside the Ranger bullet, or a row in the enemy table. Give the prefab name, the model folder, the material, any importer corrections and what spawns it. If an archetype or enemy rule changed, also update the "Enemy AI" archetypes line. Commit nothing unless asked.
