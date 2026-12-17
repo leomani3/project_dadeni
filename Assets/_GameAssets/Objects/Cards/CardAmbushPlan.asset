@@ -15,7 +15,7 @@ MonoBehaviour:
   m_id: card.ambush_plan
   m_title: Ambush Plan
   m_type: 1
-  m_illustration: {fileID: 21300000, guid: ef180cb082ba7ea42bb91e1bf3dc7b32, type: 3}
+  m_illustration: {fileID: 21300000, guid: 00d54c0ac8254748a3e3c237e5e75e82, type: 3}
   m_castStyle: 2
   m_cost: 0
   m_costResource: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
