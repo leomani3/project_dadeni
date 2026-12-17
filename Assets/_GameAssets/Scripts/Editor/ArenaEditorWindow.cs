@@ -162,20 +162,17 @@ namespace Deckbuilder.EditorTools
 
                 Vector2 _areaSize = m_layout.AreaSize;
 
-                EditorGUIUtility.labelWidth = 14f;
+                EditorGUIUtility.labelWidth = 38f;
                 EditorGUI.BeginChangeCheck();
-                float _sizeX = EditorGUILayout.DelayedFloatField("X", _areaSize.x, EditorStyles.toolbarTextField, GUILayout.Width(70f));
-                float _sizeZ = EditorGUILayout.DelayedFloatField("Z", _areaSize.y, EditorStyles.toolbarTextField, GUILayout.Width(70f));
+                float _width = EditorGUILayout.DelayedFloatField("Width", _areaSize.x, EditorStyles.toolbarTextField, GUILayout.Width(90f));
+                float _depth = EditorGUILayout.DelayedFloatField("Depth", _areaSize.y, EditorStyles.toolbarTextField, GUILayout.Width(90f));
                 EditorGUIUtility.labelWidth = 0f;
 
                 if (EditorGUI.EndChangeCheck())
-                    ResizeArea(new Vector2(_sizeX, _sizeZ));
+                    ResizeArea(new Vector2(_width, _depth));
 
                 GUILayout.Label("units", EditorStyles.miniLabel, GUILayout.Width(32f));
-
-                Vector2Int _count = m_layout.GetAreaCellCount();
-                float _cellSize = m_layout.CellSize;
-                GUILayout.Label($"= {_count.x} x {_count.y} cells  ({_count.x * _cellSize:0.##} x {_count.y * _cellSize:0.##} u)", EditorStyles.miniLabel, GUILayout.Width(190f));
+                GUILayout.Label($"= {m_layout.GetAreaCoordinates().Count} cells", EditorStyles.miniLabel, GUILayout.Width(90f));
 
                 if (GUILayout.Button("Fill area", EditorStyles.toolbarButton, GUILayout.Width(74f)))
                     FillArea();
@@ -346,13 +343,6 @@ namespace Deckbuilder.EditorTools
         private void Frame()
         {
             m_pan = Vector2.zero;
-
-            if (m_layout == null)
-                return;
-
-            RectInt _area = m_layout.GetAreaBounds();
-            Vector2 _center = new Vector2(_area.x + (_area.width - 1) * 0.5f, _area.y + (_area.height - 1) * 0.5f);
-            m_pan = -CoordinateToScreenOffset(_center);
             Repaint();
         }
 
@@ -369,8 +359,6 @@ namespace Deckbuilder.EditorTools
 
         private void FillArea()
         {
-            RectInt _area = m_layout.GetAreaBounds();
-
             Undo.RecordObject(m_layout, "Fill Arena Area");
 
             Dictionary<Vector2Int, CellType> _kept = new Dictionary<Vector2Int, CellType>();
@@ -380,14 +368,8 @@ namespace Deckbuilder.EditorTools
 
             m_layout.Clear();
 
-            for (int _x = _area.xMin; _x < _area.xMax; _x++)
-            {
-                for (int _y = _area.yMin; _y < _area.yMax; _y++)
-                {
-                    Vector2Int _coordinate = new Vector2Int(_x, _y);
-                    m_layout.SetCell(_coordinate, _kept.TryGetValue(_coordinate, out CellType _type) ? _type : CellType.Empty);
-                }
-            }
+            foreach (Vector2Int _coordinate in m_layout.GetAreaCoordinates())
+                m_layout.SetCell(_coordinate, _kept.TryGetValue(_coordinate, out CellType _type) ? _type : CellType.Empty);
 
             EditorUtility.SetDirty(m_layout);
             Frame();
@@ -432,24 +414,49 @@ namespace Deckbuilder.EditorTools
 
         private void DrawLattice()
         {
-            RectInt _area = m_layout.GetAreaBounds();
+            HashSet<Vector2Int> _area = new HashSet<Vector2Int>(m_layout.GetAreaCoordinates());
 
-            float _minX = _area.xMin - 0.5f;
-            float _maxX = _area.xMax - 0.5f;
-            float _minY = _area.yMin - 0.5f;
-            float _maxY = _area.yMax - 0.5f;
+            Handles.color = LatticeColor;
 
-            for (int _x = _area.xMin; _x <= _area.xMax; _x++)
+            foreach (Vector2Int _cell in _area)
             {
-                Handles.color = _x == _area.xMin || _x == _area.xMax ? AreaBorderColor : LatticeColor;
-                DrawLine(new Vector2(_x - 0.5f, _minY), new Vector2(_x - 0.5f, _maxY));
+                Vector2 _min = new Vector2(_cell.x - 0.5f, _cell.y - 0.5f);
+                Vector2 _max = new Vector2(_cell.x + 0.5f, _cell.y + 0.5f);
+
+                DrawLine(_min, new Vector2(_min.x, _max.y));
+                DrawLine(_min, new Vector2(_max.x, _min.y));
+
+                if (!_area.Contains(new Vector2Int(_cell.x + 1, _cell.y)))
+                    DrawLine(new Vector2(_max.x, _min.y), _max);
+
+                if (!_area.Contains(new Vector2Int(_cell.x, _cell.y + 1)))
+                    DrawLine(new Vector2(_min.x, _max.y), _max);
             }
 
-            for (int _y = _area.yMin; _y <= _area.yMax; _y++)
-            {
-                Handles.color = _y == _area.yMin || _y == _area.yMax ? AreaBorderColor : LatticeColor;
-                DrawLine(new Vector2(_minX, _y - 0.5f), new Vector2(_maxX, _y - 0.5f));
-            }
+            DrawAreaBorder();
+        }
+
+        private void DrawAreaBorder()
+        {
+            float _cellDiagonal = m_layout.CellSize * 1.41421356f;
+            float _halfDifference = m_layout.AreaSize.x / _cellDiagonal;
+            float _halfSum = m_layout.AreaSize.y / _cellDiagonal;
+
+            Vector2 _topLeft = DiagonalToCoordinate(-_halfDifference, _halfSum);
+            Vector2 _topRight = DiagonalToCoordinate(_halfDifference, _halfSum);
+            Vector2 _bottomLeft = DiagonalToCoordinate(-_halfDifference, -_halfSum);
+            Vector2 _bottomRight = DiagonalToCoordinate(_halfDifference, -_halfSum);
+
+            Handles.color = AreaBorderColor;
+            DrawLine(_topLeft, _topRight);
+            DrawLine(_topRight, _bottomRight);
+            DrawLine(_bottomRight, _bottomLeft);
+            DrawLine(_bottomLeft, _topLeft);
+        }
+
+        private static Vector2 DiagonalToCoordinate(float _difference, float _sum)
+        {
+            return new Vector2((_sum + _difference) * 0.5f, (_sum - _difference) * 0.5f);
         }
 
         private void DrawCells()

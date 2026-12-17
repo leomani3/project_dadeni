@@ -15,9 +15,10 @@ namespace Deckbuilder.Grid
         }
 
         private const float CellCountEpsilon = 0.0001f;
+        private const float Sqrt2 = 1.41421356f;
 
         [SerializeField, Min(0.01f)] private float m_cellSize = 1.75f;
-        [SerializeField] private Vector2 m_areaSize = new Vector2(15.75f, 15.75f);
+        [SerializeField] private Vector2 m_areaSize = new Vector2(27.58f, 27.58f);
         [SerializeField] private List<CellEntry> m_cells = new List<CellEntry>();
 
         private readonly Dictionary<Vector2Int, CellType> m_lookup = new Dictionary<Vector2Int, CellType>();
@@ -48,33 +49,47 @@ namespace Deckbuilder.Grid
             m_areaSize = new Vector2(Mathf.Clamp(_areaSize.x, 0f, 512f), Mathf.Clamp(_areaSize.y, 0f, 512f));
         }
 
-        public Vector2Int GetAreaCellCount()
+        public Vector2Int GetAreaDiagonalReach()
         {
+            float _cellDiagonal = m_cellSize * Sqrt2;
+
             return new Vector2Int(
-                Mathf.Max(1, Mathf.FloorToInt(m_areaSize.x / m_cellSize + CellCountEpsilon)),
-                Mathf.Max(1, Mathf.FloorToInt(m_areaSize.y / m_cellSize + CellCountEpsilon)));
-        }
-
-        public RectInt GetAreaBounds()
-        {
-            Vector2Int _count = GetAreaCellCount();
-
-            return new RectInt(-Mathf.FloorToInt(_count.x * 0.5f), -Mathf.FloorToInt(_count.y * 0.5f), _count.x, _count.y);
+                Mathf.Max(0, Mathf.FloorToInt(m_areaSize.x / _cellDiagonal - 1f + CellCountEpsilon)),
+                Mathf.Max(0, Mathf.FloorToInt(m_areaSize.y / _cellDiagonal - 1f + CellCountEpsilon)));
         }
 
         public bool IsInsideArea(Vector2Int _coordinate)
         {
-            return GetAreaBounds().Contains(_coordinate);
+            Vector2Int _reach = GetAreaDiagonalReach();
+
+            return Mathf.Abs(_coordinate.x - _coordinate.y) <= _reach.x && Mathf.Abs(_coordinate.x + _coordinate.y) <= _reach.y;
+        }
+
+        public List<Vector2Int> GetAreaCoordinates()
+        {
+            Vector2Int _reach = GetAreaDiagonalReach();
+            int _extent = (_reach.x + _reach.y) / 2;
+            List<Vector2Int> _coordinates = new List<Vector2Int>();
+
+            for (int _x = -_extent; _x <= _extent; _x++)
+            {
+                for (int _y = -_extent; _y <= _extent; _y++)
+                {
+                    if (Mathf.Abs(_x - _y) <= _reach.x && Mathf.Abs(_x + _y) <= _reach.y)
+                        _coordinates.Add(new Vector2Int(_x, _y));
+                }
+            }
+
+            return _coordinates;
         }
 
         public int RemoveCellsOutsideArea()
         {
-            RectInt _area = GetAreaBounds();
             int _removed = 0;
 
             for (int _i = m_cells.Count - 1; _i >= 0; _i--)
             {
-                if (_area.Contains(m_cells[_i].coordinate))
+                if (IsInsideArea(m_cells[_i].coordinate))
                     continue;
 
                 m_cells.RemoveAt(_i);
