@@ -2,6 +2,9 @@ using MyBox;
 using Sirenix.OdinInspector;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
+using Utils;
 
 public class CameraManager : Singleton<CameraManager>
 {
@@ -12,6 +15,11 @@ public class CameraManager : Singleton<CameraManager>
     [SerializeField] private float _focusSmoothTime = 0.25f;
     [SerializeField] private float _maxFocusSpeed = 25f;
 
+    [Header("Art Style")]
+    [SerializeField, Required] private ScriptableRendererFeature _cavityFeature;
+    [SerializeField] private Key _cavityToggleKey = Key.F2;
+
+    private bool _isCavityAuthoredActive;
     private Transform _focusTarget;
     private Transform _drivenAnchor;
     private Vector3 _focusVelocity;
@@ -22,6 +30,28 @@ public class CameraManager : Singleton<CameraManager>
     {
         mainCam = GetComponentInChildren<Camera>();
         _brain = GetComponentInChildren<CinemachineBrain>();
+    }
+
+    private void Awake()
+    {
+        _isCavityAuthoredActive = _cavityFeature.isActive;
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current[_cavityToggleKey].wasPressedThisFrame)
+            ToggleCavity();
+    }
+
+    private void OnDestroy()
+    {
+        _cavityFeature.SetActive(_isCavityAuthoredActive);
+    }
+
+    private void ToggleCavity()
+    {
+        _cavityFeature.SetActive(!_cavityFeature.isActive);
+        this.Log(_cavityFeature.isActive ? "Cavitoon on" : "Cavitoon off");
     }
 
     public void FocusOn(Transform _focusPoint)

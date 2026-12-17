@@ -32,8 +32,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1244475919903486175}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.4266001, y: 0.3394444, z: -0.17670357, w: 0.81949115}
-  m_LocalPosition: {x: -20.278988, y: 40.957596, z: -20.27899}
+  m_LocalRotation: {x: 0.31598538, y: 0.3596048, z: -0.13088542, w: 0.8681629}
+  m_LocalPosition: {x: -22.851025, y: 35.1713, z: -24.691027}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -48,8 +48,8 @@ Camera:
   m_GameObject: {fileID: 1244475919903486175}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.03, g: 0.03, b: 0.035, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -240,7 +240,7 @@ MonoBehaviour:
   priority: 0
   blendDistance: 0
   weight: 1
-  sharedProfile: {fileID: 11400000, guid: ab09877e2e707104187f6f83e2f62510, type: 2}
+  sharedProfile: {fileID: 11400000, guid: 8bb5b88c6412f674d8701946efc1157b, type: 2}
 --- !u!114 &2747148922316118445
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -306,3 +306,5 @@ MonoBehaviour:
   _brain: {fileID: 9026062327420378778}
   _focusSmoothTime: 0.25
   _maxFocusSpeed: 25
+  _cavityFeature: {fileID: 5836098430645747249, guid: f288ae1f4751b564a96ac7587541f7a2, type: 2}
+  _cavityToggleKey: 95
