@@ -300,6 +300,9 @@ namespace Deckbuilder.Player
 
             foreach (UnitOutcomePreview _unit in _preview.Units)
             {
+                if (!_unit.IsAffected)
+                    continue;
+
                 _unit.Entity.TryGetModule(out EntityHUDModule _hud);
                 _hud.ShowOutcomePreviewThisFrame(_unit);
             }

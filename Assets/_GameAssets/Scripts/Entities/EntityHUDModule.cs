@@ -28,7 +28,6 @@ public class EntityHUDModule : EntityModule
     private int _lastBlock;
     private bool _isOutcomePreviewShownThisFrame;
     private bool _isHovered;
-    private bool _isShownOnlyWhenRevealed;
     private float _nextFloatingTextTime;
     private readonly Queue<PendingFloatingText> _pendingFloatingTexts = new Queue<PendingFloatingText>();
     private readonly List<float> _floatingTextSlotReleaseTimes = new List<float>();
@@ -44,9 +43,6 @@ public class EntityHUDModule : EntityModule
         _healthModule.OnHealthChanged += HandleHealthChanged;
         _healthModule.OnBlockChanged += HandleBlockChanged;
         _healthModule.OnDeathStart += HandleDeathStart;
-
-        Owner.TryGetModule(out EntityTeamModule teamModule);
-        _isShownOnlyWhenRevealed = teamModule.BelongsTo(Team.Enemy);
 
         Owner.TryGetModule(out _effectModule);
         _effectModule.OnEffectsChanged += HandleEffectsChanged;
@@ -86,13 +82,14 @@ public class EntityHUDModule : EntityModule
             if (!_isOutcomePreviewShownThisFrame)
                 _hud.HideOutcomePreview();
 
-            _hud.SetVisible(!_isShownOnlyWhenRevealed || IsRevealed(), false);
+            _hud.SetVisible(true, false);
+            _hud.SetDetailed(IsDetailed());
         }
 
         _isOutcomePreviewShownThisFrame = false;
     }
 
-    private bool IsRevealed()
+    private bool IsDetailed()
     {
         return _isHovered
             || _isOutcomePreviewShownThisFrame

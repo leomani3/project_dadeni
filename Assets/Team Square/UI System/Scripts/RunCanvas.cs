@@ -54,6 +54,9 @@ public class RunCanvas : CanvasHandler
         if (_a.IsHovered != _b.IsHovered)
             return _a.IsHovered ? 1 : -1;
 
+        if (_a.IsDetailed != _b.IsDetailed)
+            return _a.IsDetailed ? 1 : -1;
+
         int _byDepth = _b.Depth.CompareTo(_a.Depth);
         return _byDepth != 0 ? _byDepth : _a.GetInstanceID().CompareTo(_b.GetInstanceID());
     }

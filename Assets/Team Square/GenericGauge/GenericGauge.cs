@@ -37,6 +37,8 @@ public class GenericGauge : MonoBehaviour
     [SerializeField] private float _smoothFillDuration = 0.3f;
     [SerializeField] private float _chunkYScale = 2f;
     [SerializeField] private Color _chunkColor = Color.white;
+    [SerializeField, Tooltip("How long the lost health stays shown in the preview loss colour before it drains.")] private float _damageTrailDelay = 0.35f;
+    [SerializeField] private float _damageTrailDuration = 0.35f;
 
     [Header("Flash")]
     [SerializeField] private float _flashDuration = 0.1f;
@@ -63,6 +65,7 @@ public class GenericGauge : MonoBehaviour
     private Tween _flashTween;
     private Tween _fadeTween;
     private Tween _hideDelayTween;
+    private Tween _damageTrailTween;
     private float _currentNormalized;
     private float _currentValue;
     private float _maxValue;
@@ -76,6 +79,7 @@ public class GenericGauge : MonoBehaviour
     private void Awake()
     {
         _currentNormalized = _fillImage.fillAmount;
+        _previewFillImage.gameObject.SetActive(false);
         InitializeChunkPool();
         _label.gameObject.SetActive(_showText);
     }
@@ -116,11 +120,15 @@ public class GenericGauge : MonoBehaviour
         if (_hideWhenFull && isDamage)
             ShowGauge();
 
-        UpdateFill(targetNormalized, instant);
+        UpdateFill(targetNormalized, instant || (showChunks && isDamage));
 
         if (showChunks)
         {
-            SpawnChunk(previousNormalized, targetNormalized, isDamage);
+            if (isDamage)
+                PlayDamageTrail(previousNormalized, targetNormalized);
+            else
+                SpawnChunk(previousNormalized, targetNormalized);
+
             Flash();
             ShakeBar();
         }
@@ -136,6 +144,7 @@ public class GenericGauge : MonoBehaviour
 
         _isPreviewing = true;
         _fillTween?.Kill();
+        _damageTrailTween?.Kill();
         _fillImage.fillAmount = Mathf.Min(previewedNormalized, _currentNormalized);
         _previewFillImage.fillAmount = Mathf.Max(previewedNormalized, _currentNormalized);
         _previewFillImage.color = isLoss ? _previewLossColor : _previewGainColor;
@@ -224,7 +233,24 @@ public class GenericGauge : MonoBehaviour
         return extraChunk;
     }
 
-    private void SpawnChunk(float from, float to, bool isDamage)
+    private void PlayDamageTrail(float from, float to)
+    {
+        if (_isPreviewing)
+            return;
+
+        float trailStart = _previewFillImage.gameObject.activeSelf ? Mathf.Max(_previewFillImage.fillAmount, from) : from;
+
+        _damageTrailTween?.Kill();
+        _previewFillImage.color = _previewLossColor;
+        _previewFillImage.fillAmount = trailStart;
+        _previewFillImage.gameObject.SetActive(true);
+        _damageTrailTween = _previewFillImage.DOFillAmount(to, _damageTrailDuration)
+            .SetDelay(_damageTrailDelay)
+            .SetEase(Ease.InOutCubic)
+            .OnComplete(() => _previewFillImage.gameObject.SetActive(false));
+    }
+
+    private void SpawnChunk(float from, float to)
     {
         float left = Mathf.Min(from, to);
         float right = Mathf.Max(from, to);
@@ -233,14 +259,14 @@ public class GenericGauge : MonoBehaviour
             return;
 
         Image chunk = GetChunkFromPool();
-        SetupChunk(chunk, left, right, isDamage);
+        SetupChunk(chunk, left, right);
         chunk.gameObject.SetActive(true);
         _activeChunks.Add(chunk);
 
         AnimateChunk(chunk);
     }
 
-    private void SetupChunk(Image chunk, float left, float right, bool isDamage)
+    private void SetupChunk(Image chunk, float left, float right)
     {
         RectTransform chunkRect = chunk.rectTransform;
 
@@ -250,9 +276,9 @@ public class GenericGauge : MonoBehaviour
         chunkRect.offsetMax = Vector2.zero;
         chunkRect.anchoredPosition = Vector2.zero;
         chunkRect.localScale = Vector3.one;
-        chunkRect.pivot = isDamage ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 0.5f);
+        chunkRect.pivot = new Vector2(0.5f, 0.5f);
 
-        chunk.color = isDamage ? _previewLossColor : _chunkColor;
+        chunk.color = _chunkColor;
     }
 
     private void AnimateChunk(Image chunk)
@@ -335,5 +361,6 @@ public class GenericGauge : MonoBehaviour
         _flashTween?.Kill();
         _fadeTween?.Kill();
         _hideDelayTween?.Kill();
+        _damageTrailTween?.Kill();
     }
 }

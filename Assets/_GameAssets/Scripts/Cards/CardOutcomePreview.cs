@@ -87,6 +87,7 @@ namespace Deckbuilder.Cards
         public int BlockLost { get; private set; }
         public int BlockGained { get; private set; }
         public bool IsKilled { get; private set; }
+        public bool IsAffected { get; private set; }
         public float Health => m_health;
         public float MaxHealth => m_maxHealth;
         public int Block => m_block;
@@ -120,6 +121,8 @@ namespace Deckbuilder.Cards
 
         public void TakeDamage(float _amount)
         {
+            IsAffected = true;
+
             if (IsKilled)
                 return;
 
@@ -141,6 +144,8 @@ namespace Deckbuilder.Cards
 
         public void GainBlock(float _amount)
         {
+            IsAffected = true;
+
             if (IsKilled || _amount <= 0f)
                 return;
 
@@ -151,6 +156,8 @@ namespace Deckbuilder.Cards
 
         public void Heal(float _amount)
         {
+            IsAffected = true;
+
             if (IsKilled || _amount <= 0f)
                 return;
 
@@ -161,6 +168,8 @@ namespace Deckbuilder.Cards
 
         public void LoseHealth(float _amount)
         {
+            IsAffected = true;
+
             if (IsKilled)
                 return;
 
@@ -182,6 +191,8 @@ namespace Deckbuilder.Cards
 
         public void ApplyEffect(EffectConfig _effect, int _amount)
         {
+            IsAffected = true;
+
             if (IsKilled)
                 return;
 
@@ -195,6 +206,8 @@ namespace Deckbuilder.Cards
 
         public void GainResource(ActionResourceConfig _resource, int _amount)
         {
+            IsAffected = true;
+
             if (IsKilled || m_resources == null || !m_resources.Has(_resource))
                 return;
 
