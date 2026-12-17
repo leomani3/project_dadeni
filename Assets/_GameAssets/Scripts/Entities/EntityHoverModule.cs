@@ -23,11 +23,13 @@ public class EntityHoverModule : EntityModule
         m_outline.enabled = false;
     }
 
-    public void SetHovered(bool _isHovered)
+    public void SetHovered(bool _isHovered, bool _showsTooltips)
     {
         m_outline.enabled = _isHovered;
+        Owner.TryGetModule(out EntityHUDModule _hud);
+        _hud.SetHovered(_isHovered);
 
-        if (_isHovered)
+        if (_isHovered && _showsTooltips)
             m_statusTooltip.ShowTooltips();
         else
             m_statusTooltip.HideTooltips();

@@ -172,7 +172,7 @@ namespace Deckbuilder.Player
                 return;
             }
 
-            bool _isHoveringCharacter = m_hoveredCell == _entityCell;
+            bool _isHoveringCharacter = m_combatManager.IsHovered(Owner);
 
             if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
                 SetMoveModeActive(false);
@@ -202,6 +202,7 @@ namespace Deckbuilder.Player
 
             if (_canMoveToHoveredCell)
             {
+                m_combatManager.SetMovePreviewCell(m_hoveredCell);
                 CollectSteeredPathCells();
                 m_movementPathHighlight.Set(m_pathCells);
             }

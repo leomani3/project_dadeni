@@ -17,6 +17,7 @@ namespace Deckbuilder.Cards.Actions
         [SerializeField, Min(0), Tooltip("Also ends after reacting this many times. 0 means no limit.")] private int m_maxActivations;
         [SerializeField, Tooltip("On: the effect zone stays on the cell the card was played on. Off: it is centred on the unit when the event happens.")] private bool m_staysOnTargetCell;
 
+        public EffectConfig Effect => m_effect;
         public bool UsesAmount => m_effect != null && m_effect.UsesAmount;
         public bool UsesDuration => m_effect != null && !m_effect.LosesAmount;
         public bool UsesTurnCount => UsesDuration && m_duration == TriggerDuration.Turns;

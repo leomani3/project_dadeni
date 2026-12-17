@@ -16,14 +16,16 @@ namespace Deckbuilder.Actions
         private readonly CardInstance m_card;
         private readonly Entity m_caster;
         private readonly GridCell m_targetCell;
+        private readonly bool m_isFromDeck;
         private CardActionContext m_context;
         private bool m_isResolved;
         private bool m_hasAppliedRelease;
         private int m_projectilesInFlight;
         private int m_runningEffects;
 
-        public PlayCardAction(CombatManager _combatManager, CardInstance _card, Entity _caster, GridCell _targetCell)
+        public PlayCardAction(CombatManager _combatManager, CardInstance _card, Entity _caster, GridCell _targetCell, bool _isFromDeck = true)
         {
+            m_isFromDeck = _isFromDeck;
             m_combatManager = _combatManager;
             m_card = _card;
             m_caster = _caster;
@@ -57,12 +59,13 @@ namespace Deckbuilder.Actions
                 _combatMover.FaceTowards(m_targetCell.transform.position);
 
             m_caster.TryGetModule(out EntityAnimationModule _animationModule);
-            yield return _animationModule.PlayCast(m_card.Config.Type, m_card.Config.CastStyle, _move => Release(_move, _animationModule));
+            yield return _animationModule.PlayCast(m_card.Type, m_card.Rules.CastStyle, _move => Release(_move, _animationModule));
 
             while (m_combatManager.IsCombatRunning && m_runningEffects > 0)
                 yield return null;
 
-            m_combatManager.Deck.FinishPlaying(m_card);
+            if (m_isFromDeck)
+                m_combatManager.Deck.FinishPlaying(m_card);
         }
 
         private bool TryResolve()
@@ -179,7 +182,7 @@ namespace Deckbuilder.Actions
             if (--m_runningEffects > 0)
                 return;
 
-            if (m_isResolved)
+            if (m_isResolved && m_isFromDeck)
                 m_combatManager.Deck.CountAsPlayed(m_card);
 
             m_combatManager.TriggeredEffects.EndCardResolution();

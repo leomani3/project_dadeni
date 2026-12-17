@@ -734,8 +734,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Your turn
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 141409f3d327b764bb40d85e418cfa15, type: 2}
-  m_sharedMaterial: {fileID: -6796778599098112076, guid: 141409f3d327b764bb40d85e418cfa15, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 20e16e15bb8be274e86ac1ec810c918b, type: 2}
+  m_sharedMaterial: {fileID: 9222596237866965274, guid: 20e16e15bb8be274e86ac1ec810c918b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -951,8 +951,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Draw pile (8)
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 141409f3d327b764bb40d85e418cfa15, type: 2}
-  m_sharedMaterial: {fileID: -6796778599098112076, guid: 141409f3d327b764bb40d85e418cfa15, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 20e16e15bb8be274e86ac1ec810c918b, type: 2}
+  m_sharedMaterial: {fileID: 9222596237866965274, guid: 20e16e15bb8be274e86ac1ec810c918b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

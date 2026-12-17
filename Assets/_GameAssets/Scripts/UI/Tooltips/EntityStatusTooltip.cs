@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Deckbuilder.Effects;
+using Deckbuilder.Enemies;
 using Deckbuilder.Text;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -13,6 +14,9 @@ namespace Deckbuilder.UI
 
         [SerializeField, Required] private Entity m_entity;
         [SerializeField, Min(0f), Tooltip("World units kept free on each side, so tooltips hide neither the model nor its HUD.")] private float m_sideMargin = 1f;
+        [SerializeField, Tooltip("On: the tooltips go to the docked corner of the screen instead of beside the unit, so they never cover the board.")] private bool m_isDocked = true;
+
+        public override bool IsDocked => m_isDocked;
 
         private readonly List<TooltipContent> m_wordTooltips = new List<TooltipContent>();
 
@@ -30,6 +34,10 @@ namespace Deckbuilder.UI
 
             m_entity.TryGetModule(out EffectModule _effects);
             _effects.CollectTooltips(_tooltips);
+
+            if (m_entity.TryGetModule(out EnemyIntentModule _intent))
+                _intent.CollectTooltips(_tooltips);
+
             CollectMentionedWords(_tooltips);
         }
 

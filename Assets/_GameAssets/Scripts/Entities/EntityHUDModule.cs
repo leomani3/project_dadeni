@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Deckbuilder.Cards;
 using Deckbuilder.Effects;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(EntityHealthModule))]
 [RequireComponent(typeof(EffectModule))]
@@ -23,8 +24,11 @@ public class EntityHUDModule : EntityModule
     private EntityHealthModule _healthModule;
     private EffectModule _effectModule;
     private EntityHUD _hud;
+    private RunCanvas _runCanvas;
     private int _lastBlock;
     private bool _isOutcomePreviewShownThisFrame;
+    private bool _isHovered;
+    private bool _isShownOnlyWhenRevealed;
     private float _nextFloatingTextTime;
     private readonly Queue<PendingFloatingText> _pendingFloatingTexts = new Queue<PendingFloatingText>();
     private readonly List<float> _floatingTextSlotReleaseTimes = new List<float>();
@@ -41,6 +45,9 @@ public class EntityHUDModule : EntityModule
         _healthModule.OnBlockChanged += HandleBlockChanged;
         _healthModule.OnDeathStart += HandleDeathStart;
 
+        Owner.TryGetModule(out EntityTeamModule teamModule);
+        _isShownOnlyWhenRevealed = teamModule.BelongsTo(Team.Enemy);
+
         Owner.TryGetModule(out _effectModule);
         _effectModule.OnEffectsChanged += HandleEffectsChanged;
         _effectModule.OnEffectApplied += HandleEffectApplied;
@@ -54,6 +61,7 @@ public class EntityHUDModule : EntityModule
 
         _pendingFloatingTexts.Clear();
         _floatingTextSlotReleaseTimes.Clear();
+        _isHovered = false;
 
         if (_healthModule == null)
             return;
@@ -73,10 +81,22 @@ public class EntityHUDModule : EntityModule
 
     private void LateUpdate()
     {
-        if (_hud != null && !_isOutcomePreviewShownThisFrame)
-            _hud.HideOutcomePreview();
+        if (_hud != null)
+        {
+            if (!_isOutcomePreviewShownThisFrame)
+                _hud.HideOutcomePreview();
+
+            _hud.SetVisible(!_isShownOnlyWhenRevealed || IsRevealed(), false);
+        }
 
         _isOutcomePreviewShownThisFrame = false;
+    }
+
+    private bool IsRevealed()
+    {
+        return _isHovered
+            || _isOutcomePreviewShownThisFrame
+            || (Keyboard.current != null && Keyboard.current.altKey.isPressed);
     }
 
     public void ShowOutcomePreviewThisFrame(UnitOutcomePreview unit)
@@ -85,16 +105,29 @@ public class EntityHUDModule : EntityModule
         _hud.ShowOutcomePreview(unit);
     }
 
-    private void OnEnable()
+    public void ShowIntent(Sprite icon, string value, int order)
+    {
+        _hud.ShowIntent(icon, value, order);
+    }
+
+    public void SetHovered(bool isHovered)
+    {
+        _isHovered = isHovered;
+
+        if (_hud != null)
+            _hud.IsHovered = isHovered;
+    }
+
+    public void HideIntent()
     {
         if (_hud != null)
-            _hud.SetHidden(false);
+            _hud.HideIntent();
     }
 
     private void OnDisable()
     {
         if (_hud != null)
-            _hud.SetHidden(true);
+            _hud.SetVisible(false, true);
     }
 
     private void OnDestroy()
@@ -104,9 +137,9 @@ public class EntityHUDModule : EntityModule
 
     private void SpawnHUD()
     {
-        Transform canvasTransform = UIManager.Instance.GetCanvas<RunCanvas>().transform;
-        _hud = Instantiate(_hudPrefab, canvasTransform);
-        _hud.Setup(_hudAnchor, _healthModule.MaxHealth, _healthModule.MaxHealth, _healthModule.Block);
+        _runCanvas = UIManager.Instance.GetCanvas<RunCanvas>();
+        _hud = _runCanvas.SpawnEntityHUD(_hudPrefab);
+        _hud.Setup(_hudAnchor, transform, _healthModule.MaxHealth, _healthModule.MaxHealth, _healthModule.Block);
         _lastBlock = _healthModule.Block;
     }
 
@@ -114,7 +147,7 @@ public class EntityHUDModule : EntityModule
     {
         if (_hud == null) return;
 
-        Destroy(_hud.gameObject);
+        _runCanvas.DespawnEntityHUD(_hud);
         _hud = null;
     }
 

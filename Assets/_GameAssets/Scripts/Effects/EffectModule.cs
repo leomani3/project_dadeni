@@ -352,7 +352,7 @@ namespace Deckbuilder.Effects
             if (m_applications.Select(_application => _application.CardName).Distinct().Count() == 1)
                 return m_applications[0].CardName + _icon;
 
-            if (m_applications.Select(_application => _application.Card.Config).Distinct().Count() == 1)
+            if (m_applications.Select(_application => _application.Card.Rules).Distinct().Count() == 1)
                 return AccentWordMatcher.TagCardName(m_applications[0].Card.Title) + _icon;
 
             return Effect.DisplayName;

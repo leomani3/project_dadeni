@@ -28,3 +28,15 @@ MonoBehaviour:
     resetCurrenciesNeeded: []
     delayBeforeCanValidateOnClick: 0.2
     retainBlockBetweenTurns: 0
+  uiSettings:
+    shieldColor: {r: 0.24, g: 0.56, b: 1, a: 1}
+    tooltipValueColor: {r: 0.53, g: 0.81, b: 0.92, a: 1}
+    bounceOnClick: 1
+    clickScaleDuration: 0.07
+    clickScale: {x: 0.95, y: 0.95, z: 0.95}
+    clickBounceScale: {x: 1.1, y: 1.1, z: 1.1}
+    hoverScaleDuration: 0.15
+    hoverScale: {x: 1.05, y: 1.05, z: 1.05}
+    lockedShakeDuration: 0.3
+    lockedShakeStrenght: 30
+    lockedShakeVibrato: 20

@@ -16,6 +16,7 @@ namespace Deckbuilder.UI
         [SerializeField, Min(0f)] private float m_tooltipSpacing = 8f;
         [SerializeField, Min(0f)] private float m_sourceDistance = 12f;
         [SerializeField, Min(0f)] private float m_screenMargin = 12f;
+        [SerializeField, Tooltip("Where the top right corner of docked tooltips sits, as a fraction of the screen.")] private Vector2 m_dockedTopRight = new Vector2(1f, 0.8f);
 
         private struct Column
         {
@@ -70,7 +71,10 @@ namespace Deckbuilder.UI
                 FillViews();
 
             RefreshCardAmounts();
-            PlaceViews(ToCanvasRect(m_source.GetScreenRect()));
+            if (m_source.IsDocked)
+                PlaceDocked();
+            else
+                PlaceViews(ToCanvasRect(m_source.GetScreenRect()));
         }
 
         private void FillViews()
@@ -178,6 +182,22 @@ namespace Deckbuilder.UI
                 Column _column = m_columns[_isOnRight ? _i : m_columns.Count - 1 - _i];
                 PlaceColumn(_column, _left, _source.yMax, _screenSize.y, _isOnRight);
                 _left += _column.Size.x + m_tooltipSpacing;
+            }
+        }
+
+        private void PlaceDocked()
+        {
+            Vector2 _screenSize = m_screen.rect.size;
+            Vector2 _topRight = Vector2.Scale(_screenSize, m_dockedTopRight) - new Vector2(m_screenMargin, 0f);
+            SplitIntoColumns(_topRight.y - m_screenMargin);
+
+            float _left = _topRight.x;
+
+            foreach (Column _column in m_columns)
+            {
+                _left -= _column.Size.x;
+                PlaceColumn(_column, _left, _topRight.y, _screenSize.y, false);
+                _left -= m_tooltipSpacing;
             }
         }
 

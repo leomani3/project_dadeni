@@ -14,8 +14,7 @@ namespace Deckbuilder.UI
         [SerializeField, Required] private AccentText m_bodyText;
         [SerializeField] private Vector2 m_padding = new Vector2(24f, 18f);
         [SerializeField, Min(0f)] private float m_titleSpacing = 4f;
-        [SerializeField, Min(0f)] private float m_minTextWidth = 120f;
-        [SerializeField, Min(0f)] private float m_maxTextWidth = 320f;
+        [SerializeField, Min(0f)] private float m_textWidth = 178f;
 
         public Vector2 Size => m_rectTransform.sizeDelta;
 
@@ -34,25 +33,18 @@ namespace Deckbuilder.UI
             m_titleText.SetText(_content.title, true);
             m_bodyText.SetText(_content.body, true);
 
-            float _widestText = Mathf.Max(GetTextWidth(m_titleLabel, _hasTitle), GetTextWidth(m_bodyLabel, _hasBody));
-            float _textWidth = Mathf.Clamp(_widestText, m_minTextWidth, m_maxTextWidth);
-            float _titleHeight = GetTextHeight(m_titleLabel, _hasTitle, _textWidth);
-            float _bodyHeight = GetTextHeight(m_bodyLabel, _hasBody, _textWidth);
+            float _titleHeight = GetTextHeight(m_titleLabel, _hasTitle, m_textWidth);
+            float _bodyHeight = GetTextHeight(m_bodyLabel, _hasBody, m_textWidth);
             float _spacing = _hasTitle && _hasBody ? m_titleSpacing : 0f;
 
-            PlaceLabel(m_titleLabel.rectTransform, m_padding.y, _textWidth, _titleHeight);
-            PlaceLabel(m_bodyLabel.rectTransform, m_padding.y + _titleHeight + _spacing, _textWidth, _bodyHeight);
-            m_rectTransform.sizeDelta = new Vector2(_textWidth, _titleHeight + _spacing + _bodyHeight) + m_padding * 2f;
+            PlaceLabel(m_titleLabel.rectTransform, m_padding.y, m_textWidth, _titleHeight);
+            PlaceLabel(m_bodyLabel.rectTransform, m_padding.y + _titleHeight + _spacing, m_textWidth, _bodyHeight);
+            m_rectTransform.sizeDelta = new Vector2(m_textWidth, _titleHeight + _spacing + _bodyHeight) + m_padding * 2f;
         }
 
         public void SetTopLeft(Vector2 _topLeft)
         {
             m_rectTransform.anchoredPosition = _topLeft;
-        }
-
-        private static float GetTextWidth(TMP_Text _label, bool _isShown)
-        {
-            return _isShown ? Mathf.Ceil(_label.GetPreferredValues(Mathf.Infinity, Mathf.Infinity).x) : 0f;
         }
 
         private static float GetTextHeight(TMP_Text _label, bool _isShown, float _width)

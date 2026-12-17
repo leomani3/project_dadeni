@@ -7,33 +7,34 @@ namespace Deckbuilder.Cards
 {
     public class CardInstance
     {
-        public CardConfig Config { get; }
+        public PlayableConfig Rules { get; }
+        public CardConfig Config => (CardConfig)Rules;
         public bool IsUpgraded { get; private set; }
 
-        public string Title => Config.Title;
+        public string Title => Rules.Title;
         public string AccentedName => AccentWordMatcher.TagCardName(ToString());
-        public CardType Type => Config.Type;
-        public bool IsPower => Config.IsPower;
+        public CardType Type => Rules.Type;
+        public bool IsPower => Rules.IsPower;
         public bool IsRetainedThisTurn { get; set; }
-        public int BaseCost => Config.GetCost(IsUpgraded);
+        public int BaseCost => Rules.GetCost(IsUpgraded);
         public int Cost => CostModifiers.Apply(BaseCost);
         public CardCostModifiers CostModifiers { get; } = new CardCostModifiers();
-        public ActionResourceConfig CostResource => Config.GetCostResource(IsUpgraded);
-        public bool Exhausts => Config.GetExhausts(IsUpgraded);
-        public ZoneDefinition TargetZone => Config.GetTargetZone(IsUpgraded);
-        public bool RequiresLineOfSight => Config.GetRequiresLineOfSight(IsUpgraded);
-        public ZoneDefinition EffectZone => Config.GetEffectZone(IsUpgraded);
-        public IReadOnlyList<CardAction> Actions => Config.GetActions(IsUpgraded);
+        public ActionResourceConfig CostResource => Rules.GetCostResource(IsUpgraded);
+        public bool Exhausts => Rules.GetExhausts(IsUpgraded);
+        public ZoneDefinition TargetZone => Rules.GetTargetZone(IsUpgraded);
+        public bool RequiresLineOfSight => Rules.GetRequiresLineOfSight(IsUpgraded);
+        public ZoneDefinition EffectZone => Rules.GetEffectZone(IsUpgraded);
+        public IReadOnlyList<CardAction> Actions => Rules.GetActions(IsUpgraded);
 
-        public CardInstance(CardConfig _config, bool _isUpgraded)
+        public CardInstance(PlayableConfig _rules, bool _isUpgraded)
         {
-            Config = _config;
+            Rules = _rules;
             IsUpgraded = _isUpgraded;
         }
 
         public CardInstance CreateCopy()
         {
-            CardInstance _copy = new CardInstance(Config, IsUpgraded);
+            CardInstance _copy = new CardInstance(Rules, IsUpgraded);
             _copy.CostModifiers.CopyFrom(CostModifiers);
             return _copy;
         }

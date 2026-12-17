@@ -18,7 +18,7 @@ namespace Deckbuilder.Cards
         public CardTargets Targets { get; }
         public bool IsStepActive => m_conditions.AreMet(m_currentStep);
 
-        public CardOutcomePreview(CardInstance _card, CardTargets _targets, CombatDeck _deck)
+        public CardOutcomePreview(CardInstance _card, CardTargets _targets, CombatDeck _deck, Dictionary<Entity, UnitOutcomePreview> _carriedUnits = null)
         {
             Targets = _targets;
             m_conditions = new CardConditionResults(_targets, _deck, _card, GetLivingUnitOrNull);
@@ -31,11 +31,22 @@ namespace Deckbuilder.Cards
                 bool _isConcerned = _targets.IsInEffectZone(_entity) || _card.Actions.Any(_action => _action.Affects(_entity, _targets));
 
                 if (_entity != _targets.Caster && _isConcerned)
-                    m_units.Add(new UnitOutcomePreview(_entity, false));
+                    m_units.Add(GetOrCreateUnit(_entity, _carriedUnits));
             }
 
             foreach (CardStep _step in CardStep.Expand(_card.Actions, 0, _card.Actions.Count))
                 PreviewStep(_step);
+        }
+
+        private static UnitOutcomePreview GetOrCreateUnit(Entity _entity, Dictionary<Entity, UnitOutcomePreview> _carriedUnits)
+        {
+            if (_carriedUnits == null)
+                return new UnitOutcomePreview(_entity, false);
+
+            if (!_carriedUnits.TryGetValue(_entity, out UnitOutcomePreview _unit))
+                _carriedUnits[_entity] = _unit = new UnitOutcomePreview(_entity, false);
+
+            return _unit;
         }
 
         public bool IsStepActiveFor(UnitOutcomePreview _unit)

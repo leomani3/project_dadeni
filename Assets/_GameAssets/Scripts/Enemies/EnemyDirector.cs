@@ -1,0 +1,599 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using Deckbuilder.Actions;
+using Deckbuilder.Cards;
+using Deckbuilder.Cards.Actions;
+using Deckbuilder.Combat;
+using Deckbuilder.EnemyAI;
+using Deckbuilder.Grid;
+using UnityEngine;
+using Utils;
+
+namespace Deckbuilder.Enemies
+{
+    public class EnemyDirector
+    {
+        private const int NoUnit = int.MinValue;
+
+        private readonly CombatManager m_combatManager;
+        private readonly CellHighlightStyle m_pathStyle;
+        private readonly CellHighlightSource m_threatHighlight;
+        private readonly CellHighlightSource m_telegraphHighlight;
+        private readonly CellHighlightSource m_movementRangeHighlight;
+        private readonly CellHighlightSource m_outOfSightHighlight;
+        private readonly Dictionary<Entity, CellHighlightSource> m_pathHighlights = new();
+        private readonly Dictionary<int, Entity> m_entitiesById = new();
+        private readonly HashSet<Entity> m_enemiesShowingPath = new();
+        private readonly List<GridCell> m_threatCells = new();
+        private readonly List<GridCell> m_telegraphCells = new();
+        private readonly List<GridCell> m_pathCells = new();
+        private readonly HashSet<Vector2Int> m_avoidedCells = new();
+        private readonly HashSet<Vector2Int> m_rangeCells = new();
+        private readonly List<GridCell> m_movementRangeCells = new();
+        private readonly HashSet<Vector2Int> m_outOfSightCoordinates = new();
+        private readonly List<GridCell> m_outOfSightCells = new();
+        private readonly EnemyPlan m_plan = new();
+
+        public bool RevealsMovement { get; set; }
+
+        private ArenaGrid Grid => m_combatManager.Grid;
+
+        public EnemyDirector(CombatManager _combatManager, CellHighlightStyle _pathStyle, CellHighlightStyle _threatStyle, CellHighlightStyle _telegraphStyle, CellHighlightStyle _movementRangeStyle, CellHighlightStyle _outOfSightStyle, bool _revealsMovement)
+        {
+            m_combatManager = _combatManager;
+            RevealsMovement = _revealsMovement;
+            m_pathStyle = _pathStyle;
+            m_threatHighlight = Grid.CreateHighlightSource(_threatStyle);
+            m_telegraphHighlight = Grid.CreateHighlightSource(_telegraphStyle);
+            m_movementRangeHighlight = Grid.CreateHighlightSource(_movementRangeStyle);
+            m_outOfSightHighlight = Grid.CreateHighlightSource(_outOfSightStyle);
+        }
+
+        public void Release()
+        {
+            m_threatHighlight.Release();
+            m_telegraphHighlight.Release();
+            m_movementRangeHighlight.Release();
+            m_outOfSightHighlight.Release();
+
+            foreach (CellHighlightSource _highlight in m_pathHighlights.Values)
+                _highlight.Release();
+
+            m_pathHighlights.Clear();
+            m_enemiesShowingPath.Clear();
+        }
+
+        public void AnnounceIntents()
+        {
+            TacticalBoard _board = BuildBoard(null, null);
+            RandomStream _random = RunRandom.GetStream(RandomChannel.EnemyIntent);
+
+            foreach (Entity _enemy in m_combatManager.Enemies)
+            {
+                _enemy.TryGetModule(out EnemyIntentModule _module);
+
+                EnemyAbility _ability = _module.TakeNextAbility(_random);
+                Entity _target = ChooseTarget(_enemy, _ability);
+                GridCell _lockedCell = null;
+
+                if (_ability.Target == EnemyAbilityTarget.MarkedCells
+                    && _target != null
+                    && EnemyPlanner.TryChooseLockedCell(_board, GetId(_enemy), _ability.Geometry, GetId(_target), out Vector2Int _cell))
+                    _lockedCell = Grid.GetCell(_cell);
+
+                _module.SetIntent(new EnemyIntent(_ability, _target, _lockedCell));
+            }
+
+            RefreshTelegraphs();
+        }
+
+        public void UpdateForecast(GridCell _playerPreviewCellOrNull, Entity _hoveredEntityOrNull)
+        {
+            Entity _player = m_combatManager.Player;
+            TacticalBoard _board = BuildBoard(_playerPreviewCellOrNull != null ? _player : null, _playerPreviewCellOrNull);
+            Dictionary<Entity, UnitOutcomePreview> _carriedUnits = new Dictionary<Entity, UnitOutcomePreview>();
+            int _playerId = GetId(_player);
+            int _order = 0;
+            IReadOnlyList<Entity> _enemies = m_combatManager.Enemies;
+            TacticalBoard _boardBeforeEnemiesMove = _board.Clone();
+
+            m_threatCells.Clear();
+            m_movementRangeCells.Clear();
+            m_outOfSightCells.Clear();
+            m_enemiesShowingPath.Clear();
+
+            for (int _index = 0; _index < _enemies.Count; _index++)
+            {
+                Entity _enemy = _enemies[_index];
+                _enemy.TryGetModule(out EnemyIntentModule _module);
+                EnemyIntent _intent = _module.Intent;
+
+                if (_intent == null)
+                    continue;
+
+                _order++;
+                int _enemyId = GetId(_enemy);
+
+                if (!_board.HasUnit(_enemyId))
+                {
+                    _module.HideForecast();
+                    continue;
+                }
+
+                CollectAvoidedCells(_enemy, _index + 1);
+                EnemyPlanner.Plan(_board, BuildRequest(_enemy, _intent, GetMaxMovementPoints(_enemy)), m_plan);
+                CardInstance _card = m_plan.CanAct ? _intent.Card : _intent.FallbackCardOrNull;
+                _module.ShowForecast(_order, !m_plan.CanAct, FormatIntentValue(_enemy, _intent, _card));
+
+                bool _hitsPlayer = m_plan.CanAct && m_plan.HitUnitIds.Contains(_playerId);
+
+                if (_enemy == _hoveredEntityOrNull)
+                    ShowRange(_boardBeforeEnemiesMove, _enemy, _intent);
+
+                if (_enemy == _hoveredEntityOrNull || (_playerPreviewCellOrNull != null && _hitsPlayer))
+                    ShowDetails(_enemy, m_plan);
+
+                List<Entity> _entitiesInZone = CollectEntitiesInZone(_board, _card, _enemyId);
+                EnemyPlanner.ApplyToBoard(_board, _enemyId, m_plan);
+
+                if (_card == null)
+                    continue;
+
+                CardTargets _targets = new CardTargets(_enemy, _entitiesInZone, CollectLivingEntities(_board));
+                CardOutcomePreview _preview = new CardOutcomePreview(_card, _targets, m_combatManager.Deck, _carriedUnits);
+
+                foreach (UnitOutcomePreview _unit in _preview.Units)
+                {
+                    if (_unit.IsKilled)
+                        _board.RemoveUnit(GetId(_unit.Entity));
+                }
+            }
+
+            m_threatHighlight.Set(m_threatCells);
+            m_movementRangeHighlight.Set(m_movementRangeCells);
+            m_outOfSightHighlight.Set(m_outOfSightCells);
+            ClearPathsNotShown();
+        }
+
+        public void HideDetails()
+        {
+            m_threatHighlight.Clear();
+            m_movementRangeHighlight.Clear();
+            m_outOfSightHighlight.Clear();
+            m_enemiesShowingPath.Clear();
+            ClearPathsNotShown();
+        }
+
+        public IEnumerator PlayTurn(Entity _enemy)
+        {
+            _enemy.TryGetModule(out EnemyIntentModule _module);
+            EnemyIntent _intent = _module.Intent;
+
+            if (_intent == null)
+                yield break;
+
+            _enemy.TryGetModule(out EntityCombatMoverModule _mover);
+            _enemy.TryGetModule(out EntityActionQueueModule _queue);
+
+            CollectAvoidedCells(_enemy, 0);
+            EnemyPlanner.Plan(BuildBoard(null, null), BuildRequest(_enemy, _intent, _mover.RemainingMovementPoints), m_plan);
+            CardInstance _card = m_plan.CanAct ? _intent.Card : _intent.FallbackCardOrNull;
+
+            if (m_plan.Path.Count > 1)
+                _queue.Enqueue(new MoveAction(_enemy, ToCells(m_plan.Path)));
+
+            if (_card != null)
+                _queue.Enqueue(new PlayCardAction(m_combatManager, _card, _enemy, Grid.GetCell(m_plan.TargetCell), false));
+
+            if (m_plan.RetreatPath.Count > 1)
+                _queue.Enqueue(new MoveAction(_enemy, ToCells(m_plan.RetreatPath)));
+
+            yield return null;
+
+            while (_enemy != null && _queue.IsProcessing)
+                yield return null;
+
+            while (m_combatManager.TriggeredEffects.IsResolving)
+                yield return null;
+
+            if (_enemy != null)
+                _module.ClearIntent();
+
+            RefreshTelegraphs();
+        }
+
+        private void RefreshTelegraphs()
+        {
+            m_telegraphCells.Clear();
+
+            foreach (Entity _enemy in m_combatManager.Enemies)
+            {
+                _enemy.TryGetModule(out EnemyIntentModule _module);
+                EnemyIntent _intent = _module.Intent;
+
+                if (_intent == null || _intent.LockedCellOrNull == null)
+                    continue;
+
+                ZoneDefinition _zone = _intent.Card.EffectZone;
+                m_telegraphCells.AddRange(Grid.GetCellsInZone(_intent.LockedCellOrNull.Coordinate, _zone.Shape, _zone.MaxRange, _zone.MinRange));
+            }
+
+            m_telegraphHighlight.Set(m_telegraphCells);
+        }
+
+        private void CollectAvoidedCells(Entity _actor, int _firstPendingIndex)
+        {
+            m_avoidedCells.Clear();
+            IReadOnlyList<Entity> _enemies = m_combatManager.Enemies;
+
+            for (int _index = _firstPendingIndex; _index < _enemies.Count; _index++)
+            {
+                Entity _enemy = _enemies[_index];
+
+                if (_enemy == _actor)
+                    continue;
+
+                _enemy.TryGetModule(out EnemyIntentModule _module);
+                EnemyIntent _intent = _module.Intent;
+
+                if (_intent == null || _intent.LockedCellOrNull == null)
+                    continue;
+
+                ZoneDefinition _zone = _intent.Card.EffectZone;
+
+                foreach (Vector2Int _coordinate in GridShapeUtility.GetCoordinates(_intent.LockedCellOrNull.Coordinate, _zone.Shape, _zone.MaxRange, _zone.MinRange))
+                    m_avoidedCells.Add(_coordinate);
+            }
+        }
+
+        private void ShowRange(TacticalBoard _board, Entity _enemy, EnemyIntent _intent)
+        {
+            EnemyAbility _ability = _intent.Ability;
+            int _enemyId = GetId(_enemy);
+            int _movementPoints = GetMaxMovementPoints(_enemy);
+
+            bool _isRooted = _intent.LockedCellOrNull != null && !_ability.RetreatsAfterActing;
+
+            if (!_isRooted)
+            {
+                m_rangeCells.Clear();
+                EnemyPlanner.CollectReachableCells(_board, _enemyId, _movementPoints, _ability.Movement, m_rangeCells);
+
+                foreach (Vector2Int _coordinate in m_rangeCells)
+                    m_movementRangeCells.Add(Grid.GetCell(_coordinate));
+            }
+
+            if (_intent.LockedCellOrNull != null)
+            {
+                ZoneDefinition _zone = _intent.Card.EffectZone;
+
+                foreach (GridCell _cell in Grid.GetCellsInZone(_intent.LockedCellOrNull.Coordinate, _zone.Shape, _zone.MaxRange, _zone.MinRange))
+                    AddThreatCell(_cell);
+
+                return;
+            }
+
+            if (_ability.Target != EnemyAbilityTarget.Opponent)
+                return;
+
+            m_rangeCells.Clear();
+            m_outOfSightCoordinates.Clear();
+            EnemyPlanner.CollectThreatenedCells(_board, _enemyId, _movementPoints, _ability.Movement, _ability.Geometry, m_rangeCells, m_outOfSightCoordinates);
+
+            foreach (Vector2Int _coordinate in m_rangeCells)
+                AddThreatCell(Grid.GetCell(_coordinate));
+
+            foreach (Vector2Int _coordinate in m_outOfSightCoordinates)
+                m_outOfSightCells.Add(Grid.GetCell(_coordinate));
+        }
+
+        private void AddThreatCell(GridCell _cell)
+        {
+            if (!m_threatCells.Contains(_cell))
+                m_threatCells.Add(_cell);
+        }
+
+        private void ShowDetails(Entity _enemy, EnemyPlan _plan)
+        {
+            if (RevealsMovement)
+                ShowPath(_enemy, _plan);
+
+            if (!_plan.CanAct)
+                return;
+
+            foreach (Vector2Int _coordinate in _plan.EffectCells)
+                AddThreatCell(Grid.GetCell(_coordinate));
+        }
+
+        private void ShowPath(Entity _enemy, EnemyPlan _plan)
+        {
+            m_enemiesShowingPath.Add(_enemy);
+
+            if (!m_pathHighlights.TryGetValue(_enemy, out CellHighlightSource _pathHighlight))
+                m_pathHighlights[_enemy] = _pathHighlight = Grid.CreateHighlightSource(m_pathStyle);
+
+            m_pathCells.Clear();
+
+            foreach (Vector2Int _coordinate in _plan.Path)
+                m_pathCells.Add(Grid.GetCell(_coordinate));
+
+            for (int _i = 1; _i < _plan.RetreatPath.Count; _i++)
+                m_pathCells.Add(Grid.GetCell(_plan.RetreatPath[_i]));
+
+            if (m_pathCells.Count > 1)
+                _pathHighlight.Set(m_pathCells);
+            else
+                _pathHighlight.Clear();
+        }
+
+        private void ClearPathsNotShown()
+        {
+            List<Entity> _gone = null;
+
+            foreach (KeyValuePair<Entity, CellHighlightSource> _entry in m_pathHighlights)
+            {
+                if (_entry.Key == null)
+                {
+                    _entry.Value.Release();
+                    (_gone ??= new List<Entity>()).Add(_entry.Key);
+                    continue;
+                }
+
+                if (!m_enemiesShowingPath.Contains(_entry.Key))
+                    _entry.Value.Clear();
+            }
+
+            if (_gone == null)
+                return;
+
+            foreach (Entity _entity in _gone)
+                m_pathHighlights.Remove(_entity);
+        }
+
+        private List<Entity> CollectEntitiesInZone(TacticalBoard _board, CardInstance _card, int _enemyId)
+        {
+            List<Entity> _entities = new List<Entity>();
+
+            if (_card == null)
+                return _entities;
+
+            if (m_plan.CanAct)
+            {
+                foreach (int _id in m_plan.HitUnitIds)
+                    _entities.Add(m_entitiesById[_id]);
+
+                return _entities;
+            }
+
+            ZoneDefinition _zone = _card.EffectZone;
+
+            foreach (Vector2Int _coordinate in GridShapeUtility.GetCoordinates(m_plan.TargetCell, _zone.Shape, _zone.MaxRange, _zone.MinRange))
+            {
+                if (_coordinate == m_plan.ActionCell)
+                    _entities.Add(m_entitiesById[_enemyId]);
+                else if (_board.TryGetUnitAt(_coordinate, out BoardUnit _unit) && _unit.Id != _enemyId)
+                    _entities.Add(m_entitiesById[_unit.Id]);
+            }
+
+            return _entities;
+        }
+
+        private List<Entity> CollectLivingEntities(TacticalBoard _board)
+        {
+            List<Entity> _entities = new List<Entity>();
+
+            foreach (BoardUnit _unit in _board.Units)
+                _entities.Add(m_entitiesById[_unit.Id]);
+
+            return _entities;
+        }
+
+        private string FormatIntentValue(Entity _enemy, EnemyIntent _intent, CardInstance _cardOrNull)
+        {
+            if (_cardOrNull == null || _cardOrNull.Actions.Count == 0 || _cardOrNull.Actions[0] is not (DealDamageCardAction or GainBlockCardAction))
+                return string.Empty;
+
+            bool _isFallback = _cardOrNull != _intent.Card;
+            List<Entity> _targets = new List<Entity>();
+
+            if (_isFallback)
+                _targets.Add(_enemy);
+            else if (_intent.TargetOrNull != null)
+                _targets.Add(_intent.TargetOrNull);
+
+            CardAmountPreview? _amount = _cardOrNull.Actions[0].PreviewFirstDescriptionValue(new CardTargets(_enemy, _targets, _targets), _cardOrNull.Type == CardType.Attack);
+            return _amount.HasValue ? _amount.Value.CurrentAmount.ToString(CultureInfo.InvariantCulture) : string.Empty;
+        }
+
+        private Entity ChooseTarget(Entity _enemy, EnemyAbility _ability)
+        {
+            switch (_ability.Target)
+            {
+                case EnemyAbilityTarget.Self:
+                    return _enemy;
+
+                case EnemyAbilityTarget.AllyInDanger:
+                    return FindAllyInDanger(_enemy);
+
+                default:
+                    return FindNearestOpponent(_enemy);
+            }
+        }
+
+        private Entity FindNearestOpponent(Entity _enemy)
+        {
+            Vector2Int _origin = CardExecutor.GetEffectiveCell(_enemy).Coordinate;
+            Entity _nearest = null;
+            int _nearestDistance = int.MaxValue;
+
+            foreach (Entity _unit in EnumerateLivingUnits())
+            {
+                if (!AreOpponents(_enemy, _unit))
+                    continue;
+
+                int _distance = GridShapeUtility.ManhattanDistance(_origin, CardExecutor.GetEffectiveCell(_unit).Coordinate);
+                bool _isPlayerTie = _distance == _nearestDistance && _unit == m_combatManager.Player;
+
+                if (_distance < _nearestDistance || _isPlayerTie)
+                {
+                    _nearest = _unit;
+                    _nearestDistance = _distance;
+                }
+            }
+
+            return _nearest;
+        }
+
+        private Entity FindAllyInDanger(Entity _enemy)
+        {
+            Entity _inDanger = null;
+            int _bestDistance = int.MaxValue;
+            float _bestHealth = float.MaxValue;
+
+            foreach (Entity _unit in EnumerateLivingUnits())
+            {
+                if (AreOpponents(_enemy, _unit))
+                    continue;
+
+                int _distance = GetDistanceToNearestOpponent(_unit);
+                float _health = GetHealthWithBlock(_unit);
+
+                if (_distance < _bestDistance || (_distance == _bestDistance && _health < _bestHealth))
+                {
+                    _inDanger = _unit;
+                    _bestDistance = _distance;
+                    _bestHealth = _health;
+                }
+            }
+
+            return _inDanger;
+        }
+
+        private int GetDistanceToNearestOpponent(Entity _unit)
+        {
+            Entity _opponent = FindNearestOpponent(_unit);
+
+            if (_opponent == null)
+                return int.MaxValue;
+
+            return GridShapeUtility.ManhattanDistance(CardExecutor.GetEffectiveCell(_unit).Coordinate, CardExecutor.GetEffectiveCell(_opponent).Coordinate);
+        }
+
+        private static float GetHealthWithBlock(Entity _unit)
+        {
+            _unit.TryGetModule(out EntityHealthModule _health);
+            return _health.CurrentHealth + _health.Block;
+        }
+
+        private static bool AreOpponents(Entity _first, Entity _second)
+        {
+            _first.TryGetModule(out EntityTeamModule _firstTeam);
+            _second.TryGetModule(out EntityTeamModule _secondTeam);
+            return _firstTeam.Team != _secondTeam.Team;
+        }
+
+        private IEnumerable<Entity> EnumerateLivingUnits()
+        {
+            foreach (GridCell _cell in Grid.Cells)
+            {
+                Entity _occupant = _cell.Occupant;
+
+                if (_occupant != null && _occupant.TryGetModule(out EntityHealthModule _health) && !_health.IsDead)
+                    yield return _occupant;
+            }
+        }
+
+        private TacticalBoard BuildBoard(Entity _movedUnitOrNull, GridCell _movedToOrNull)
+        {
+            TacticalBoard _board = new TacticalBoard();
+            m_entitiesById.Clear();
+
+            foreach (GridCell _cell in Grid.Cells)
+                _board.AddCell(_cell.Coordinate, _cell.IsObstacle);
+
+            foreach (GridCell _cell in Grid.Cells)
+            {
+                Entity _occupant = _cell.Occupant;
+
+                if (_occupant == null || !_occupant.TryGetModule(out EntityHealthModule _health) || _health.IsDead)
+                    continue;
+
+                if (_occupant == _movedUnitOrNull)
+                    continue;
+
+                AddUnit(_board, _occupant, _cell.Coordinate);
+            }
+
+            if (_movedUnitOrNull != null)
+                AddUnit(_board, _movedUnitOrNull, _movedToOrNull.Coordinate);
+
+            return _board;
+        }
+
+        private void AddUnit(TacticalBoard _board, Entity _unit, Vector2Int _coordinate)
+        {
+            _unit.TryGetModule(out EntityTeamModule _team);
+            int _id = GetId(_unit);
+            _board.AddUnit(_id, (int)_team.Team, _coordinate);
+            m_entitiesById[_id] = _unit;
+        }
+
+        private EnemyPlanRequest BuildRequest(Entity _enemy, EnemyIntent _intent, int _movementPoints)
+        {
+            EnemyAbility _ability = _intent.Ability;
+            EnemyPlanRequest _request = new EnemyPlanRequest
+            {
+                ActorId = GetId(_enemy),
+                MovementPoints = _movementPoints,
+                Geometry = _ability.Geometry,
+                Movement = _ability.Movement,
+                RetreatsAfterActing = _ability.RetreatsAfterActing,
+                AvoidedCells = m_avoidedCells,
+                TargetMode = EnemyTargetMode.Unit,
+                TargetUnitId = _intent.TargetOrNull != null ? GetId(_intent.TargetOrNull) : NoUnit
+            };
+
+            if (_ability.Target == EnemyAbilityTarget.Self)
+            {
+                _request.TargetMode = EnemyTargetMode.Self;
+            }
+            else if (_ability.Target == EnemyAbilityTarget.MarkedCells)
+            {
+                if (_intent.LockedCellOrNull != null)
+                {
+                    _request.TargetMode = EnemyTargetMode.LockedCell;
+                    _request.LockedCell = _intent.LockedCellOrNull.Coordinate;
+                }
+                else
+                {
+                    _request.TargetMode = EnemyTargetMode.ApproachUnitOnly;
+                }
+            }
+
+            return _request;
+        }
+
+        private static int GetMaxMovementPoints(Entity _enemy)
+        {
+            _enemy.TryGetModule(out EntityCombatMoverModule _mover);
+            _enemy.TryGetModule(out EntityActionResourceModule _resources);
+            return _resources.GetMax(_mover.MovementResource);
+        }
+
+        private List<GridCell> ToCells(List<Vector2Int> _coordinates)
+        {
+            List<GridCell> _cells = new List<GridCell>(_coordinates.Count);
+
+            foreach (Vector2Int _coordinate in _coordinates)
+                _cells.Add(Grid.GetCell(_coordinate));
+
+            return _cells;
+        }
+
+        private static int GetId(Entity _unit)
+        {
+            return _unit.GetInstanceID();
+        }
+    }
+}

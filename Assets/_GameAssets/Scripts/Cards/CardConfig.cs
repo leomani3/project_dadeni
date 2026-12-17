@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Deckbuilder.Cards
 {
     [CreateAssetMenu(fileName = "NewCard", menuName = "Deckbuilder/Card Config")]
-    public class CardConfig : ScriptableObject
+    public class CardConfig : PlayableConfig
     {
         [SerializeField] private string m_id;
         [SerializeField] private string m_title;
@@ -31,28 +31,28 @@ namespace Deckbuilder.Cards
         [SerializeReference] private List<CardAction> m_actionsUpgraded = new();
 
         public string Id => m_id;
-        public string Title => m_title;
-        public CardType Type => m_type;
-        public bool IsPower => m_type == CardType.Power;
+        public override string Title => m_title;
+        public override CardType Type => m_type;
+        public override bool IsPower => m_type == CardType.Power;
         public Sprite Illustration => m_illustration;
-        public CastStyle CastStyle => m_castStyle;
+        public override CastStyle CastStyle => m_castStyle;
 
-        public int GetCost(bool _upgraded)
+        public override int GetCost(bool _upgraded)
         {
             return _upgraded ? m_costUpgraded : m_cost;
         }
 
-        public ActionResourceConfig GetCostResource(bool _upgraded)
+        public override ActionResourceConfig GetCostResource(bool _upgraded)
         {
             return _upgraded ? m_costResourceUpgraded : m_costResource;
         }
 
-        public bool GetExhausts(bool _upgraded)
+        public override bool GetExhausts(bool _upgraded)
         {
             return IsPower || (_upgraded ? m_exhaustsUpgraded : m_exhausts);
         }
 
-        public ZoneDefinition GetTargetZone(bool _upgraded)
+        public override ZoneDefinition GetTargetZone(bool _upgraded)
         {
             if (IsPower)
                 return ZoneDefinition.Self;
@@ -60,17 +60,17 @@ namespace Deckbuilder.Cards
             return _upgraded ? m_targetZoneUpgraded : m_targetZone;
         }
 
-        public bool GetRequiresLineOfSight(bool _upgraded)
+        public override bool GetRequiresLineOfSight(bool _upgraded)
         {
             return !IsPower && (_upgraded ? m_requiresLineOfSightUpgraded : m_requiresLineOfSight);
         }
 
-        public ZoneDefinition GetEffectZone(bool _upgraded)
+        public override ZoneDefinition GetEffectZone(bool _upgraded)
         {
             return _upgraded ? m_effectZoneUpgraded : m_effectZone;
         }
 
-        public IReadOnlyList<CardAction> GetActions(bool _upgraded)
+        public override IReadOnlyList<CardAction> GetActions(bool _upgraded)
         {
             return _upgraded ? m_actionsUpgraded : m_actions;
         }

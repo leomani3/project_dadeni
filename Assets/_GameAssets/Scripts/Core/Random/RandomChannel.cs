@@ -6,5 +6,6 @@ public enum RandomChannel
     Treasure = 3,
     Shop = 4,
     Event = 5,
-    Combat = 6
+    Combat = 6,
+    EnemyIntent = 7
 }

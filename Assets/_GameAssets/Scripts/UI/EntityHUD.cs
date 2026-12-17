@@ -26,6 +26,13 @@ public class EntityHUD : MonoBehaviour
     [SerializeField, Required] private TMP_Text _damagePreviewLabel;
     [SerializeField, Required] private GameObject _lethalIcon;
     [SerializeField, Required] private AccentText _outcomePreviewText;
+    [SerializeField, Required] private CanvasGroup _intentGroup;
+    [SerializeField, Required] private Image _intentIcon;
+    [SerializeField, Required] private TMP_Text _intentValueLabel;
+    [SerializeField, Required] private TMP_Text _intentOrderLabel;
+    [SerializeField, Tooltip("Where the turn order is drawn from the unit's feet, in world units on the ground: x toward the right of the screen, y toward its bottom.")] private Vector2 _intentOrderOffset = new Vector2(0.65f, 0.1f);
+    [SerializeField, Min(0f), Tooltip("Gap between the intent and the left end of the health bar, or of the shield when it shows, in canvas units.")] private float _intentGap = 4f;
+    [SerializeField, Min(0f), Tooltip("Gap between the intent icon and its value, in canvas units.")] private float _intentValueSpacing = 2f;
     [SerializeField] private Color _outcomeHealColor = new Color(0.36f, 0.9f, 0.36f);
     [SerializeField] private Color _valueColor = Color.white;
     [SerializeField] private Color _previewIncreaseColor = new Color(0.36f, 0.9f, 0.36f);
@@ -40,12 +47,17 @@ public class EntityHUD : MonoBehaviour
     private readonly List<(EffectConfig effect, int turnsBeforeStart)> _unusedEffectDisplays = new List<(EffectConfig effect, int turnsBeforeStart)>();
     private string _shownOutcomePreview = string.Empty;
     private Transform _target;
+    private Transform _feet;
     private Tween _fadeTween;
     private Tween _blockColorTween;
     private Tween _blockPunchTween;
     private Color _healthBarFillColor;
     private int _block;
     private bool _isPreviewing;
+    private bool _isVisible;
+
+    public bool IsHovered { get; set; }
+    public float Depth { get; private set; }
 
     private void Reset()
     {
@@ -56,10 +68,11 @@ public class EntityHUD : MonoBehaviour
     {
         _healthBarFillColor = _healthBarFill.color;
         _canvasGroup.alpha = 0f;
-        _fadeTween = _canvasGroup.DOFade(1f, _fadeInDuration);
+        _canvasGroup.blocksRaycasts = false;
         _outcomePreviewText.SetText(string.Empty, true);
         _damagePreview.SetActive(false);
         _lethalIcon.SetActive(false);
+        HideIntent();
     }
 
     private void LateUpdate()
@@ -74,9 +87,10 @@ public class EntityHUD : MonoBehaviour
         _blockPunchTween?.Kill();
     }
 
-    public void Setup(Transform target, float currentHealth, float maxHealth, int block)
+    public void Setup(Transform target, Transform feet, float currentHealth, float maxHealth, int block)
     {
         _target = target;
+        _feet = feet;
         ApplyBlock(block, animate: false);
         _healthBar.Setup(currentHealth, maxHealth);
         FollowTarget();
@@ -103,14 +117,38 @@ public class EntityHUD : MonoBehaviour
         RefreshEffectDisplays();
     }
 
-    public void SetHidden(bool _isHidden)
+    public void ShowIntent(Sprite icon, string value, int order)
     {
+        _intentGroup.gameObject.SetActive(true);
+        _intentOrderLabel.gameObject.SetActive(true);
+        _intentIcon.sprite = icon;
+        _intentValueLabel.text = value;
+        _intentValueLabel.gameObject.SetActive(value.Length > 0);
+        _intentOrderLabel.text = order.ToString(CultureInfo.InvariantCulture);
+        LayoutIntent(value);
+        PlaceIntent();
+        FollowTarget();
+    }
+
+    public void HideIntent()
+    {
+        _intentGroup.gameObject.SetActive(false);
+        _intentOrderLabel.gameObject.SetActive(false);
+    }
+
+    public void SetVisible(bool _visible, bool _instant)
+    {
+        if (_visible == _isVisible && !_instant)
+            return;
+
+        _isVisible = _visible;
+        _canvasGroup.blocksRaycasts = _visible;
         _fadeTween?.Kill();
 
-        if (_isHidden)
-            _canvasGroup.alpha = 0f;
+        if (_instant)
+            _canvasGroup.alpha = _visible ? 1f : 0f;
         else
-            _fadeTween = _canvasGroup.DOFade(1f, _fadeInDuration);
+            _fadeTween = _canvasGroup.DOFade(_visible ? 1f : 0f, _fadeInDuration);
     }
 
     public void ShowOutcomePreview(UnitOutcomePreview unit)
@@ -144,11 +182,45 @@ public class EntityHUD : MonoBehaviour
         _damagePreviewLabel.text = FormatOutcomeAmount(-unit.HealthLost);
     }
 
+    private void LayoutIntent(string value)
+    {
+        float valueWidth = value.Length > 0 ? _intentValueLabel.GetPreferredValues(value).x : 0f;
+        RectTransform valueRect = _intentValueLabel.rectTransform;
+        valueRect.sizeDelta = new Vector2(valueWidth, valueRect.sizeDelta.y);
+
+        float valueReach = value.Length > 0 ? valueWidth + _intentValueSpacing : 0f;
+        RectTransform iconRect = _intentIcon.rectTransform;
+        iconRect.anchoredPosition = new Vector2(-valueReach - iconRect.rect.width * (1f - iconRect.pivot.x), iconRect.anchoredPosition.y);
+
+        RectTransform intent = (RectTransform)_intentGroup.transform;
+        intent.sizeDelta = new Vector2(valueReach + iconRect.rect.width, intent.sizeDelta.y);
+    }
+
+    private void PlaceIntent()
+    {
+        float leftEdge = GetUnscaledLeftEdge((RectTransform)_healthBar.transform);
+
+        if (_blockIcon.gameObject.activeSelf)
+            leftEdge = Mathf.Min(leftEdge, GetUnscaledLeftEdge(_blockIcon.rectTransform));
+
+        RectTransform intent = (RectTransform)_intentGroup.transform;
+        Vector3 intentRightEdgeInParent = intent.localPosition + Vector3.right * intent.rect.xMax;
+        float intentRightEdge = transform.InverseTransformPoint(intent.parent.TransformPoint(intentRightEdgeInParent)).x;
+        intent.anchoredPosition += Vector2.right * (leftEdge - _intentGap - intentRightEdge);
+    }
+
+    private float GetUnscaledLeftEdge(RectTransform rect)
+    {
+        Vector3 leftEdgeInParent = rect.localPosition + Vector3.right * rect.rect.xMin;
+        return transform.InverseTransformPoint(rect.parent.TransformPoint(leftEdgeInParent)).x;
+    }
+
     private void ShowBlock(int shownBlock)
     {
         _blockIcon.gameObject.SetActive(_block > 0 || shownBlock > 0);
         _blockLabel.text = shownBlock.ToString();
         _blockLabel.color = GetValueColor(shownBlock, _block);
+        PlaceIntent();
     }
 
     private StatusEffectDisplay GetOrCreateEffectDisplay(EffectConfig effect, int turnsBeforeStart)
@@ -285,6 +357,17 @@ public class EntityHUD : MonoBehaviour
 
     private void FollowTarget()
     {
-        transform.position = CameraManager.Instance.MainCam.WorldToScreenPoint(_target.position);
+        Camera camera = CameraManager.Instance.MainCam;
+        Vector3 screenPosition = camera.WorldToScreenPoint(_target.position);
+        transform.position = screenPosition;
+        Depth = screenPosition.z;
+
+        if (!_intentOrderLabel.gameObject.activeSelf)
+            return;
+
+        Vector3 screenRight = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
+        Vector3 screenDown = -Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
+        Vector3 offset = screenRight * _intentOrderOffset.x + screenDown * _intentOrderOffset.y;
+        _intentOrderLabel.transform.position = camera.WorldToScreenPoint(_feet.position + offset);
     }
 }

@@ -9,6 +9,7 @@ namespace Deckbuilder.UI
 
         public abstract void CollectTooltips(List<TooltipContent> _tooltips);
         public abstract Rect GetScreenRect();
+        public virtual bool IsDocked => false;
 
         public void ShowTooltips()
         {
