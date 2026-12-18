@@ -164,7 +164,7 @@ namespace Deckbuilder.Player
         {
             ClearCardHighlights();
 
-            bool _leftPressed = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+            bool _leftPressed = CameraManager.Instance.WasLeftClickedThisFrame;
 
             if (!m_requireClickToEnterMoveMode)
             {
@@ -289,9 +289,15 @@ namespace Deckbuilder.Player
                 return;
 
             if (_confirmPressed && _canTargetCell)
+            {
+                CameraManager.Instance.ClaimPointerPress();
                 PlayCard(_card, _targetCell);
+            }
             else if (Mouse.current.leftButton.wasPressedThisFrame && !_isLockedOnSelf)
+            {
+                CameraManager.Instance.ClaimPointerPress();
                 _deckView.CancelSelection();
+            }
         }
 
         private void ShowOutcomePreviews(CardInstance _card, CardTargets _targets)

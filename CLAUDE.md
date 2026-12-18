@@ -133,7 +133,12 @@ The rig is split in two. **One persistent `CameraManager.prefab`** (InitScene) c
 
 To judge a shot without play mode, the vcam's frustum gizmo (`ShowCameraFrustum` is on) is enough in the Scene view; for a real game-view preview load `InitScene` additively first, since the only `Camera` and the brain live there, then use the vcam's **Solo** button.
 
-The view never changes at runtime: **the camera has no movement input of any kind** — no zoom, no rotation, no pan. The scroll wheel and the mouse buttons are free for gameplay. The one key `CameraManager` reads is F2, which toggles the Cavitoon cavity pass (see Art style). `CameraManager` therefore has no control-gating API; when camera input comes back it brings its own.
+**The player can zoom in and, once zoomed in, pan; nothing else moves the view** (no rotation). Both live in `CameraManager` and are ignored while the pointer is over UI:
+
+- **Zoom** — the scroll wheel steps a ratio of the live vcam's authored `Orthographic Size` by `_zoomStepRatio`, clamped between `_minZoomRatio` (0.5, so 6 for an authored 12) and 1. **The authored size is the zoom-out limit**: it is read from each vcam when it goes live and written back when another takes over or the manager is destroyed, so scene files are never changed and each scene keeps its own framing.
+- **Pan** — a left drag past `_panStartDistance` pixels, started while zoomed in, grabs the ground and moves the camera with the cursor. The pan is an offset on top of the focus target, clamped so the view never leaves what the fully zoomed-out shot shows; zooming back out therefore recentres it, and any new focus or vcam resets it.
+
+**Because a left press can become a drag, board clicks act on release**: gameplay reads `CameraManager.WasLeftClickedThisFrame` (released, and not the end of a pan) for moves, move-mode toggling and placement, never `leftButton.wasPressedThisFrame`. Code that consumes a press itself (card targeting plays or cancels on press) calls `ClaimPointerPress()` so that press cannot start a pan. F2 toggles the Cavitoon cavity pass (see Art style).
 
 All `CameraManager` does is move **the anchor the live vcam tracks**, read each `LateUpdate` off `_brain.ActiveVirtualCamera.Follow` — so it needs no registration call and holds no reference into any scene. It `SmoothDamp`s that anchor onto the current focus target (`_focusSmoothTime`, capped by `_maxFocusSpeed`, which keeps long context jumps from whipping), and the composer keeps the camera `Camera Distance` back along its own forward from it. When the live anchor changes, because another scene's vcam took over, the anchor is **snapped** to the focus target rather than travelling to it, so loading a scene never drags its camera across the map.
 

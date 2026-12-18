@@ -357,7 +357,7 @@ namespace Deckbuilder.Combat
 
             m_placementHoverHighlight.Set(m_hoveredPlacementCells);
 
-            if (_canPlaceOnHoveredCell && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            if (_canPlaceOnHoveredCell && CameraManager.Instance.WasLeftClickedThisFrame)
                 MovePlacementTo(_hoveredCell);
         }
 
