@@ -32,6 +32,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _HatchMap:
         m_Texture: {fileID: 2800000, guid: 7014eaccfcfe03a479d4b3df9de05056, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -51,6 +55,8 @@ Material:
     - _AmbientStrength: 0.5
     - _BrushScale: 0.45
     - _BrushStrength: 0.2
+    - _CreaseBlur: 3
+    - _CreaseLift: 0
     - _Cull: 2
     - _Cutoff: 0.5
     - _DeepSmoothness: 0.04
@@ -62,6 +68,7 @@ Material:
     - _HatchStrength: 0
     - _MarkScale: 0.25
     - _MarkStrength: 0.3
+    - _OutlineDepthPush: 0
     - _OutlineWidth: 0
     - _PaintBlend: 0
     - _PaintUV: 1
@@ -74,7 +81,7 @@ Material:
     - _TopLight: 0.15
     m_Colors:
     - _AlbedoTint: {r: 0.95, g: 0.95, b: 0.95, a: 1}
-    - _BaseColor: {r: 0.41668493, g: 0.5079124, b: 0.8506311, a: 1}
+    - _BaseColor: {r: 0.4655224, g: 0.49194372, b: 0.60064006, a: 1}
     - _DeepShadowColor: {r: 0.26, g: 0.27, b: 0.33, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 0}
     - _GroundColor: {r: 0.24999997, g: 0.19999996, b: 0.34999996, a: 1}
