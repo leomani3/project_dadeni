@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4fe6c04aa173a4c82db229abd72879, type: 3}
+  m_Name: AnimSet_Snakelet
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimationSet
+  m_parent: {fileID: 0}
+  m_idle: {fileID: 1827226128182048838, guid: 211c387469166a94a8231490d3329181, type: 3}
+  m_idleSpeed: 1
+  m_run: {fileID: 1827226128182048838, guid: e9e97ff4e8a989e47af733dafd080787, type: 3}
+  m_runSpeed: 0.38
+  m_inPlaceRunGroundSpeed: 0.91
+  m_death: {fileID: 1827226128182048838, guid: c1694ad78d2b8ca4fa7d27c700415665, type: 3}
+  m_deathSpeed: 1
+  m_casts:
+  - style: 1
+    move: {fileID: 11400000, guid: c6ebdd2df5e688048a549ab64b7e326b, type: 2}
+    speed: 1
+  - style: 2
+    move: {fileID: 11400000, guid: f1e21d168021d3b47a929c5907a6cdfe, type: 2}
+    speed: 1

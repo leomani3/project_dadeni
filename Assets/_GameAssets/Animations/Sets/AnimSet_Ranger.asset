@@ -12,17 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce4fe6c04aa173a4c82db229abd72879, type: 3}
   m_Name: AnimSet_Ranger
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimationSet
-  m_parent: {fileID: 11400000, guid: 5fa70fd253e376d42ae658fe7e7a61dc, type: 2}
-  m_idle: {fileID: 0}
+  m_parent: {fileID: 0}
+  m_idle: {fileID: 1827226128182048838, guid: 5ad01fefe87a47841951ec0a3345baa0, type: 3}
   m_idleSpeed: 1
-  m_run: {fileID: 0}
+  m_run: {fileID: 1827226128182048838, guid: 14e17993b36b4814e893d58ebfc632cc, type: 3}
   m_runSpeed: 1
-  m_death: {fileID: 0}
-  m_deathSpeed: 1
+  m_inPlaceRunGroundSpeed: 0
+  m_death: {fileID: -203655887218126122, guid: 41427803fffd8be4aad3c838f24e7083, type: 3}
+  m_deathSpeed: 1.5
   m_casts:
   - style: 1
     move: {fileID: 11400000, guid: a75719566aeae7e4e83731febeebc0e8, type: 2}
-    speed: 3
+    speed: 2
   - style: 2
-    move: {fileID: 0}
-    speed: 4
+    move: {fileID: 11400000, guid: 15d8e44abe241944ead1d5908a4799e5, type: 2}
+    speed: 1.5

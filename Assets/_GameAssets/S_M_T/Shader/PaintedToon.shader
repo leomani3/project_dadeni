@@ -43,6 +43,8 @@ Shader "Dadeni/PaintedToon"
 
         _Desaturate ("Albedo Desaturate", Range(0,1)) = 0
         _AlbedoTint ("Albedo Tint", Color) = (1,1,1,1)
+        _CreaseLift ("Crease Lift", Range(0,1)) = 0
+        _CreaseBlur ("Crease Lift Blur (mips)", Range(0,6)) = 3
 
         _MarkMap ("Ground Ink Marks", 2D) = "black" {}
         _MarkScale ("Ground Ink Marks World Scale", Float) = 0.25
@@ -53,7 +55,9 @@ Shader "Dadeni/PaintedToon"
 
         _OutlineColor ("Outline Color", Color) = (0.04,0.03,0.03,1)
         _OutlineWidth ("Outline Width (px)", Range(0,6)) = 0
+        _OutlineDepthPush ("Outline Depth Push", Range(0,1)) = 0
 
+        [NoScaleOffset] _EmissionMap ("Emission Map", 2D) = "white" {}
         [HDR] _EmissionColor ("Emission", Color) = (0,0,0,0)
     }
 
@@ -97,12 +101,15 @@ Shader "Dadeni/PaintedToon"
             half4 _GroundColor;
             half _Desaturate;
             half4 _AlbedoTint;
+            half _CreaseLift;
+            half _CreaseBlur;
             float _MarkScale;
             half _MarkStrength;
             half4 _MarkColor;
             half _AdditionalLightsStrength;
             half4 _OutlineColor;
             float _OutlineWidth;
+            float _OutlineDepthPush;
             half4 _EmissionColor;
         CBUFFER_END
 
@@ -111,6 +118,7 @@ Shader "Dadeni/PaintedToon"
         TEXTURE2D(_HatchMap); SAMPLER(sampler_HatchMap);
         TEXTURE2D(_BrushMap); SAMPLER(sampler_BrushMap);
         TEXTURE2D(_MarkMap); SAMPLER(sampler_MarkMap);
+        TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
 
         half SampleBaseAlpha(float2 uv)
         {
@@ -220,6 +228,8 @@ Shader "Dadeni/PaintedToon"
                 float2 paintUV = _PaintUV > 0.5 ? input.uv.zw : input.uv.xy;
                 half3 painted = SAMPLE_TEXTURE2D(_PaintMap, sampler_PaintMap, paintUV).rgb;
                 half3 albedo = lerp(baseSample.rgb, painted * _BaseColor.rgb, _PaintBlend);
+                half3 creaseFree = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, uv0, _CreaseBlur).rgb * _BaseColor.rgb;
+                albedo = lerp(albedo, max(albedo, creaseFree), _CreaseLift);
 
                 half3 normalWS = normalize(input.normalWS);
                 normalWS = isFrontFace ? normalWS : -normalWS;
@@ -297,7 +307,7 @@ Shader "Dadeni/PaintedToon"
                 rimMask *= saturate(NdotL * 0.5h + 0.6h) * lerp(0.25h, 1.0h, castShadow);
                 color += _RimColor.rgb * rimMask * _RimStrength * (albedo * 0.6h + 0.4h);
 
-                color += _EmissionColor.rgb;
+                color += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, uv0).rgb * _EmissionColor.rgb;
                 color = MixFog(color, input.fogFactor);
                 return half4(color, 1.0h);
             }
@@ -336,10 +346,13 @@ Shader "Dadeni/PaintedToon"
             {
                 Varyings output = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
-                float4 positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                float3 positionVS = TransformWorldToView(TransformObjectToWorld(input.positionOS.xyz));
+                positionVS.z -= _OutlineDepthPush;
+                float4 positionCS = TransformWViewToHClip(positionVS);
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
                 float2 normalCS = mul((float3x3)UNITY_MATRIX_VP, normalWS).xy;
-                float2 direction = normalCS / max(length(normalCS), 1e-5);
+                float3 normalVS = mul((float3x3)UNITY_MATRIX_V, normalWS);
+                float2 direction = normalCS / max(length(normalCS), 1e-5) * smoothstep(0.25, 0.7, length(normalVS.xy));
                 positionCS.xy += direction * (_OutlineWidth * 2.0 / _ScreenParams.xy) * positionCS.w;
                 output.positionCS = positionCS;
                 output.uv0 = input.uv0;

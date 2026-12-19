@@ -21,6 +21,7 @@ public class CharacterAnimationSet : ScriptableObject
     [SerializeField, Min(0.05f)] private float m_idleSpeed = 1f;
     [SerializeField] private AnimationClip m_run;
     [SerializeField, Min(0.05f)] private float m_runSpeed = 1f;
+    [SerializeField, Min(0f)] private float m_inPlaceRunGroundSpeed;
     [SerializeField] private AnimationClip m_death;
     [SerializeField, Min(0.05f)] private float m_deathSpeed = 1f;
     [SerializeField] private List<CastEntry> m_casts = new List<CastEntry>();
@@ -30,6 +31,7 @@ public class CharacterAnimationSet : ScriptableObject
     public float IdleSpeed => m_idleSpeed;
     public AnimationClip Run => ResolveClipOwner(_set => _set.m_run, "Run").m_run;
     public float RunSpeed => m_runSpeed;
+    public float InPlaceRunGroundSpeed => ResolveClipOwner(_set => _set.m_run, "Run").m_inPlaceRunGroundSpeed;
     public AnimationClip Death => ResolveClipOwner(_set => _set.m_death, "Death").m_death;
     public float DeathSpeed => m_deathSpeed;
 

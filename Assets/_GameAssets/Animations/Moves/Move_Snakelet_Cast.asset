@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f124468209e5e6545b91b1401b2e7187, type: 3}
+  m_Name: Move_Snakelet_Cast
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationMove
+  m_clip: {fileID: 1827226128182048838, guid: e40f0b936e6f87b49adffb816a83f69c, type: 3}
+  m_impactTime: 0.6
+  m_delivery: 0
+  m_projectile: {fileID: 0}

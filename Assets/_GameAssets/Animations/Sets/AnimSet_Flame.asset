@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4fe6c04aa173a4c82db229abd72879, type: 3}
+  m_Name: AnimSet_Flame
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimationSet
+  m_parent: {fileID: 0}
+  m_idle: {fileID: 1827226128182048838, guid: b1a0981bd6b349b409e5a9a020c5f05b, type: 3}
+  m_idleSpeed: 1
+  m_run: {fileID: 1827226128182048838, guid: f5209ce96fe43f34d9bfe7fd32f29e3a, type: 3}
+  m_runSpeed: 1
+  m_inPlaceRunGroundSpeed: 4.56
+  m_death: {fileID: 1827226128182048838, guid: 48de80f824318004794d601ac3ac8f42, type: 3}
+  m_deathSpeed: 1.2
+  m_casts:
+  - style: 1
+    move: {fileID: 11400000, guid: cd3176b2e25110b4195ad0984c645bae, type: 2}
+    speed: 1
+  - style: 2
+    move: {fileID: 11400000, guid: 40d779a1833532a4d88fb08d2a20582c, type: 2}
+    speed: 1

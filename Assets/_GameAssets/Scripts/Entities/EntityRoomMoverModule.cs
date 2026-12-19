@@ -120,7 +120,8 @@ public class EntityRoomMoverModule : EntityModule
         if (m_animationModule == null)
             return;
 
-        m_animationModule.SetLocomotionSpeed(m_agent.velocity.magnitude > MovingVelocityThreshold ? 1f : 0f);
+        float _groundSpeed = m_agent.velocity.magnitude;
+        m_animationModule.SetGroundSpeed(_groundSpeed > MovingVelocityThreshold ? _groundSpeed : 0f);
     }
 
     private void UpdateDestination()

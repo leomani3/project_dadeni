@@ -136,7 +136,7 @@ public class EntityCombatMoverModule : EntityModule
     private IEnumerator FollowPath()
     {
         IsMoving = true;
-        m_animationModule.SetLocomotionSpeed(1f);
+        m_animationModule.SetGroundSpeed(m_moveSpeed);
 
         for (int _i = 1; _i < m_path.Count; _i++)
         {
@@ -151,7 +151,7 @@ public class EntityCombatMoverModule : EntityModule
             }
         }
 
-        m_animationModule.SetLocomotionSpeed(0f);
+        m_animationModule.SetGroundSpeed(0f);
 
         IsMoving = false;
         DestinationCell = null;

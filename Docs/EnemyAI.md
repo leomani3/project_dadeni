@@ -115,11 +115,11 @@ A card models a player's choice: cost, exhaust, upgrade, piles. Enemies need int
 
 | Enemy | Look | Health / MP | Pattern (cycle) | Behaviour in one sentence |
 |---|---|---|---|---|
-| **Skeleton** | Plain skeleton | 20 / 3 | Slash (6) | Walks next to you and hits. If it cannot reach you, it rattles and gains 1 Strength. |
-| **Brute** | Hulking armoured skeleton, chained fists | 32 / 2 | Smash (7), Smash, Enrage | Walks next to you and hits hard. If it cannot reach you, it gets angry and gains 3 Strength. |
-| **Archer** | Lean hooded skeleton, quiver | 14 / 3 | Shoot (6) | Shoots you from as far as it can (2 to 3 cells, clear line), then backs away. If it cannot see you, it takes aim and gains 2 Strength. |
-| **Bomber** | Squat sapper, powder keg on its back | 16 / 2 | Bombard (8, cross), Bombard, Pack Powder | Marks a cross of cells around you, bombards it from where it stands, then backs away. Hits its allies too. Packs powder keeping away from you, and when you are too far to mark, walks toward you and packs powder instead. |
-| **Shaman** | Ram-skull mask, runed robe | 18 / 3 | Ward (8 block), Hex (2 Weak) | Wards the ally in most danger (the one closest to you, the one with the least health plus block on a tie, itself included) from as far from you as it can, then curses you from range. If it cannot, it shields itself. |
+| **Skeleton** | Small cobra (Snakelet) | 20 / 3 | Slash (6) | Walks next to you and hits. If it cannot reach you, it rattles and gains 1 Strength. |
+| **Brute** | Large grim reaper with a scythe | 32 / 2 | Smash (7), Smash, Enrage | Walks next to you and hits hard. If it cannot reach you, it gets angry and gains 3 Strength. |
+| **Archer** | Spiked snake, spits venom | 14 / 3 | Shoot (6) | Shoots you from as far as it can (2 to 3 cells, clear line), then backs away. If it cannot see you, it takes aim and gains 2 Strength. |
+| **Bomber** | Floating flame, lobs fireballs | 16 / 2 | Bombard (8, cross), Bombard, Pack Powder | Marks a cross of cells around you, bombards it from where it stands, then backs away. Hits its allies too. Packs powder keeping away from you, and when you are too far to mark, walks toward you and packs powder instead. |
+| **Shaman** | Small hooded purple spirit (Gloom) | 18 / 3 | Ward (8 block), Hex (2 Weak) | Wards the ally in most danger (the one closest to you, the one with the least health plus block on a tie, itself included) from as far from you as it can, then curses you from range. If it cannot, it shields itself. |
 
 The abilities live in `Assets/_GameAssets/Objects/Enemy Abilities/`, the prefabs are variants of `Enemy_Skeleton`, and `CombatSandbox` fights all four special enemies at once.
 

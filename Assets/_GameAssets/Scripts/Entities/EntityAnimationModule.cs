@@ -38,6 +38,7 @@ public class EntityAnimationModule : EntityModule
     private float m_targetLocomotionSpeed;
     private float m_idlePlaybackSpeed;
     private float m_runPlaybackSpeed;
+    private float m_runClipGroundSpeed;
 
     public Animator Animator => m_animator;
     public CharacterAnimationSet AnimationSet => m_animationSet;
@@ -55,11 +56,22 @@ public class EntityAnimationModule : EntityModule
         m_animator.runtimeAnimatorController = m_overrideController;
         m_idlePlaybackSpeed = m_animationSet.IdleSpeed;
         m_runPlaybackSpeed = m_animationSet.RunSpeed;
+        float _modelRunSpeed = m_animationSet.InPlaceRunGroundSpeed > 0f ? m_animationSet.InPlaceRunGroundSpeed : m_animationSet.Run.averageSpeed.z * m_animator.humanScale;
+        m_runClipGroundSpeed = _modelRunSpeed * m_animator.transform.lossyScale.y;
+        if (m_runClipGroundSpeed <= 0.01f)
+            throw new InvalidOperationException($"The run clip '{m_animationSet.Run.name}' of '{m_animationSet.name}' carries no forward root motion and the set gives no in-place run ground speed, so its stride cannot be matched to the ground speed.");
     }
 
-    public void SetLocomotionSpeed(float _normalizedSpeed)
+    public void SetGroundSpeed(float _unitsPerSecond)
     {
-        m_targetLocomotionSpeed = _normalizedSpeed;
+        if (_unitsPerSecond <= 0f)
+        {
+            m_targetLocomotionSpeed = 0f;
+            return;
+        }
+
+        m_targetLocomotionSpeed = 1f;
+        m_runPlaybackSpeed = m_animationSet.RunSpeed * _unitsPerSecond / m_runClipGroundSpeed;
     }
 
     private void Update()

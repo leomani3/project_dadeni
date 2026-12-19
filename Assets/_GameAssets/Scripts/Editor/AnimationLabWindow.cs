@@ -13,7 +13,6 @@ namespace Deckbuilder.EditorTools
         private const string PrefabFolder = "Assets/_GameAssets/Prefabs";
         private const string SetFolder = "Assets/_GameAssets/Animations/Sets";
         private const string MoveFolder = "Assets/_GameAssets/Animations/Moves";
-        private const string DefaultSetPath = SetFolder + "/AnimSet_Humanoid_Default.asset";
         private const float SidebarWidth = 300f;
         private const float ToolbarHeight = 22f;
         private const float TimelineHeight = 62f;
@@ -555,10 +554,6 @@ namespace Deckbuilder.EditorTools
         private static CharacterAnimationSet CreateSetFor(string _entityName)
         {
             CharacterAnimationSet _set = CreateInstance<CharacterAnimationSet>();
-
-            SerializedObject _serialized = new SerializedObject(_set);
-            _serialized.FindProperty("m_parent").objectReferenceValue = AssetDatabase.LoadAssetAtPath<CharacterAnimationSet>(DefaultSetPath);
-            _serialized.ApplyModifiedPropertiesWithoutUndo();
 
             string _path = AssetDatabase.GenerateUniqueAssetPath($"{SetFolder}/AnimSet_{_entityName}.asset");
             AssetDatabase.CreateAsset(_set, _path);
