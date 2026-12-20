@@ -82,6 +82,7 @@ public class EntityHUD : MonoBehaviour
     [SerializeField, Range(0f, 1f), Tooltip("End of the opening morph during which the compact bar, block and intent cross-fade into the detailed ones, as a part of the morph. Closing swaps them at once.")] private float _barCrossfadePortion = 0.3f;
     [SerializeField, Tooltip("Gap between the top of the health bar and its label, without block.")] private float _healthLabelGap = 1f;
     [SerializeField, Tooltip("Gap between the top of the health bar and its label while the block frame and badge show.")] private float _healthLabelGapWithBlock = 7f;
+    [SerializeField, Tooltip("How fast the HUD slides to the height that keeps it clear of the HUDs below it.")] private float _liftSharpness = 14f;
     [SerializeField] private float _blockGainPunch = 0.35f;
     [SerializeField] private float _blockGainPunchDuration = 0.3f;
 
@@ -114,10 +115,16 @@ public class EntityHUD : MonoBehaviour
     private int _block;
     private bool _isPreviewing;
     private bool _isVisible;
+    private Vector2 _anchorScreenPosition;
+    private float _lift;
+    private float _targetLift;
 
     public bool IsHovered { get; set; }
     public bool IsDetailed { get; private set; }
     public float Depth { get; private set; }
+    public bool IsVisible => _isVisible;
+    public Vector2 AnchorScreenPosition => _anchorScreenPosition;
+    public RectTransform BodyDamage => _bodyDamage;
 
     private void Reset()
     {
@@ -166,17 +173,15 @@ public class EntityHUD : MonoBehaviour
         Canvas.willRenderCanvases -= PlaceRiders;
     }
 
-    private void LateUpdate()
-    {
-        FollowTarget();
-    }
-
     private void OnDestroy()
     {
         _fadeTween?.Kill();
         _detailTween?.Kill();
         DOTween.Kill(_compactHealth.blockBadge);
         DOTween.Kill(_detailedHealth.blockBadge);
+
+        if (_bodyDamage != null)
+            Destroy(_bodyDamage.gameObject);
     }
 
     public void Setup(Transform target, Transform body, string displayName, float currentHealth, float maxHealth, int block)
@@ -189,6 +194,47 @@ public class EntityHUD : MonoBehaviour
         _compactHealth.gauge.Setup(currentHealth, maxHealth);
         _detailedHealth.gauge.Setup(currentHealth, maxHealth);
         FollowTarget();
+    }
+
+    public Rect GetContentBoundsAroundAnchor()
+    {
+        bool hasBounds = false;
+        Rect bounds = default;
+
+        if (_morphFrame.enabled)
+            Encapsulate(_morphFrame.rectTransform, ref bounds, ref hasBounds);
+        else if (IsDetailed)
+            Encapsulate(_detailedBackground.rectTransform, ref bounds, ref hasBounds);
+        else
+            Encapsulate(_compactBar, ref bounds, ref hasBounds);
+
+        if (IsDetailed)
+            Encapsulate(_detailedAbove, ref bounds, ref hasBounds);
+        else if (_compactIntent.root.activeSelf)
+            Encapsulate((RectTransform)_compactIntent.root.transform, ref bounds, ref hasBounds);
+
+        bounds.position -= (Vector2)transform.position;
+        return bounds;
+    }
+
+    public void SetTargetLift(float lift)
+    {
+        _targetLift = lift;
+    }
+
+    private void Encapsulate(RectTransform rect, ref Rect bounds, ref bool hasBounds)
+    {
+        rect.GetWorldCorners(_corners);
+        Rect rectBounds = Rect.MinMaxRect(_corners[0].x, _corners[0].y, _corners[2].x, _corners[2].y);
+
+        if (!hasBounds)
+        {
+            bounds = rectBounds;
+            hasBounds = true;
+            return;
+        }
+
+        bounds = Rect.MinMaxRect(Mathf.Min(bounds.xMin, rectBounds.xMin), Mathf.Min(bounds.yMin, rectBounds.yMin), Mathf.Max(bounds.xMax, rectBounds.xMax), Mathf.Max(bounds.yMax, rectBounds.yMax));
     }
 
     public void SetHealth(float currentHealth, float maxHealth, bool showFeedback)
@@ -622,10 +668,12 @@ public class EntityHUD : MonoBehaviour
         badge.DOPunchScale(Vector3.one * _blockGainPunch, _blockGainPunchDuration, 6, 0.5f).SetTarget(badge);
     }
 
-    private void FollowTarget()
+    public void FollowTarget()
     {
         Vector3 screenPosition = CameraManager.Instance.MainCam.WorldToScreenPoint(_target.position);
-        transform.position = screenPosition;
+        _anchorScreenPosition = screenPosition;
+        _lift = _isVisible ? Mathf.Lerp(_lift, _targetLift, 1f - Mathf.Exp(-_liftSharpness * Time.unscaledDeltaTime)) : _targetLift;
+        transform.position = new Vector3(screenPosition.x, screenPosition.y + _lift, screenPosition.z);
         Depth = screenPosition.z;
         PlaceBodyDamage();
     }
