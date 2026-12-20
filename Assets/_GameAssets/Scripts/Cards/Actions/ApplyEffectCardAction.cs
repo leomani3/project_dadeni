@@ -27,7 +27,7 @@ namespace Deckbuilder.Cards.Actions
         public override object[] DescriptionValues => new object[] { m_amount, m_effect.DisplayName };
 
         protected override string EffectZoneDescriptionFormat => $"Apply {EffectFormat}{DurationSuffix}";
-        protected override string SelfDescriptionFormat => $"Apply {EffectFormat} to yourself{DurationSuffix}";
+        protected override string SelfDescriptionFormat => $"You gain {EffectFormat}{DurationSuffix}";
 
         private bool IsSpelledOut => m_effect.IsSpelledOut && TargetsCaster;
         private string EffectFormat => m_effect.UsesAmount ? "{0} {1}" : "{1}";

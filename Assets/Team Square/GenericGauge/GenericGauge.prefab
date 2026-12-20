@@ -314,6 +314,7 @@ GameObject:
   - component: {fileID: 4486510638842556635}
   - component: {fileID: 8183665895319185834}
   - component: {fileID: 9102000399118111834}
+  - component: {fileID: 1413858803069103350}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -395,8 +396,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 10
-  m_fontSizeBase: 10
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -440,6 +441,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1413858803069103350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5165478408765002753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 9102000399118111834}
+  _category: 10
 --- !u!1 &5495769016639856997
 GameObject:
   m_ObjectHideFlags: 0
@@ -497,6 +512,7 @@ MonoBehaviour:
   _flashOverlay: {fileID: 6740292901310985810}
   _canvasGroup: {fileID: 8980898437426065827}
   _showText: 1
+  _labelFormat: 0
   _label: {fileID: 9102000399118111834}
   _hideWhenFull: 0
   _hideDelay: 1
@@ -508,10 +524,15 @@ MonoBehaviour:
   _smoothFillDuration: 0.3
   _chunkYScale: 2
   _chunkColor: {r: 1, g: 1, b: 1, a: 1}
+  _damageTrailDelay: 0.35
+  _damageTrailDuration: 0.35
   _flashDuration: 0.1
   _flashColor: {r: 1, g: 1, b: 1, a: 1}
   _chunkShakeIntensity: 8
   _barShakeIntensity: 6
+  _previewFillImage: {fileID: 0}
+  _previewLossColor: {r: 1, g: 0.6, b: 0.1, a: 1}
+  _previewGainColor: {r: 0.36, g: 0.9, b: 0.36, a: 1}
   _damageChunkPrefab: {fileID: 5315576438177105048, guid: 4dbbe5b4e2cff80498d974d9b2e5b881, type: 3}
   _chunkPoolSize: 4
 --- !u!225 &8980898437426065827

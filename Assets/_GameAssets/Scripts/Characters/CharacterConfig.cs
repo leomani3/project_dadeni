@@ -19,6 +19,7 @@ public class CharacterConfig : ScriptableObject
     [SerializeField] private string _displayName;
     [SerializeField, TextArea(2, 5)] private string _description;
     [SerializeField] private Sprite _portrait;
+    [SerializeField, Required] private Sprite _cardOrnament;
     [SerializeField, Required] private Entity _prefab;
     [SerializeField, Min(0)] private int _startingGold = 99;
     [SerializeField] private List<StartingDeckEntry> _startingDeck = new List<StartingDeckEntry>();
@@ -28,6 +29,7 @@ public class CharacterConfig : ScriptableObject
     public string DisplayName => _displayName;
     public string Description => _description;
     public Sprite Portrait => _portrait;
+    public Sprite CardOrnament => _cardOrnament;
     public Entity Prefab => _prefab;
     public int StartingGold => _startingGold;
     public IReadOnlyList<StartingDeckEntry> StartingDeck => _startingDeck;

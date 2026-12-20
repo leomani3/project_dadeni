@@ -654,15 +654,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6401288677029213524, guid: ae66b19dd15d33149bdc49418055e134, type: 3}
       propertyPath: m_fontSize
-      value: 30
+      value: 28
       objectReference: {fileID: 0}
     - target: {fileID: 6401288677029213524, guid: ae66b19dd15d33149bdc49418055e134, type: 3}
       propertyPath: m_fontSizeBase
-      value: 30
+      value: 28
       objectReference: {fileID: 0}
     - target: {fileID: 6401288677029213524, guid: ae66b19dd15d33149bdc49418055e134, type: 3}
       propertyPath: m_VerticalAlignment
       value: 512
+      objectReference: {fileID: 0}
+    - target: {fileID: 7753846461828785974, guid: ae66b19dd15d33149bdc49418055e134, type: 3}
+      propertyPath: _category
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

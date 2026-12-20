@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632f287d3ec204d9b588067fb73a6eed, type: 3}
+  m_Name: CardSkewer
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Cards.CardConfig
+  m_id: card.skewer
+  m_title: Skewer
+  m_type: 0
+  m_illustration: {fileID: 21300000, guid: 9912302b87bfee546b393957ae2c9d93, type: 3}
+  m_illustrationOutline: {fileID: 2800000, guid: 5fb4cb6e868ddf84ca2b67a87c5c12f2, type: 3}
+  m_illustrationBackground: {fileID: 21300000, guid: a94968977b2e9e74daf9ab3dd4ba4d43, type: 3}
+  m_illustrationPosition: {x: 0.8, y: -119.6}
+  m_illustrationHeight: 162.6
+  m_illustrationCoversLowerFrame: 1
+  m_castStyle: 1
+  m_cost: 1
+  m_costResource: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
+  m_exhausts: 0
+  m_targetZone:
+    m_shape: 1
+    m_range: {x: 1, y: 5}
+  m_requiresLineOfSight: 1
+  m_effectZone:
+    m_shape: 0
+    m_range: {x: 0, y: 1}
+  m_actions:
+  - rid: 1638063867319550277
+  m_costUpgraded: 1
+  m_costResourceUpgraded: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
+  m_exhaustsUpgraded: 0
+  m_targetZoneUpgraded:
+    m_shape: 1
+    m_range: {x: 1, y: 7}
+  m_requiresLineOfSightUpgraded: 1
+  m_effectZoneUpgraded:
+    m_shape: 0
+    m_range: {x: 0, y: 1}
+  m_actionsUpgraded:
+  - rid: 1638063867319550278
+  references:
+    version: 2
+    RefIds:
+    - rid: 1638063867319550277
+      type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 0
+        m_targetTeams: 3
+        m_damage: 8
+    - rid: 1638063867319550278
+      type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 0
+        m_targetTeams: 3
+        m_damage: 10

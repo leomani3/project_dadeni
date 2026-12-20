@@ -9,6 +9,7 @@ public class FloatingText : MonoBehaviour, IPoolable
 {
     [SerializeField] private TMP_Text _text;
     [SerializeField] private AccentText _accentText;
+    [SerializeField] private StyledText _styledText;
     [SerializeField] private RectTransform _motionRoot;
 
     private Sequence _sequence;
@@ -19,6 +20,7 @@ public class FloatingText : MonoBehaviour, IPoolable
     {
         _text = GetComponentInChildren<TMP_Text>();
         _accentText = GetComponentInChildren<AccentText>();
+        _styledText = GetComponentInChildren<StyledText>();
     }
 
     private void LateUpdate()
@@ -62,8 +64,7 @@ public class FloatingText : MonoBehaviour, IPoolable
         _sequence?.Kill();
 
         _accentText.SetText(message, showIcons);
-        _text.font = config.font;
-        _text.fontSize = config.fontSize;
+        _styledText.SetCategory(config.textCategory);
         _text.color = color.WithAlphaSetTo(config.enableFadeIn ? 0f : color.a);
 
         _motionRoot.anchoredPosition = new Vector2(0f, stackOffset);

@@ -72,7 +72,7 @@ namespace Deckbuilder.Grid
 
             foreach (GridCell _cell in _cells)
             {
-                if (_cell != null && m_pendingCellSet.Add(_cell))
+                if (_cell != null && !_cell.IsObstacle && m_pendingCellSet.Add(_cell))
                     m_pendingCells.Add(_cell);
             }
 

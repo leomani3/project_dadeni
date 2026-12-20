@@ -12,7 +12,7 @@ namespace Deckbuilder.UI
         [SerializeField, Required] private TooltipView m_tooltipPrefab;
         [SerializeField, Required] private Card m_cardPrefab;
         [SerializeField, Min(0f)] private float m_cardScale = 1f;
-        [SerializeField] private Vector2 m_cardSize = new Vector2(230f, 364f);
+        [SerializeField] private Vector2 m_cardSize = new Vector2(260f, 370f);
         [SerializeField, Min(0f)] private float m_tooltipSpacing = 8f;
         [SerializeField, Min(0f)] private float m_sourceDistance = 12f;
         [SerializeField, Min(0f)] private float m_screenMargin = 12f;
@@ -143,7 +143,15 @@ namespace Deckbuilder.UI
 
         private Vector2 GetSize(int _index)
         {
-            return m_tooltips[_index].IsCard ? m_cardSize * m_cardScale : m_views[m_viewIndices[_index]].Size;
+            if (!m_tooltips[_index].IsCard)
+                return m_views[m_viewIndices[_index]].Size;
+
+            return new Vector2(m_cardSize.x, m_cardSize.y + GetInfoHeight(_index)) * m_cardScale;
+        }
+
+        private float GetInfoHeight(int _index)
+        {
+            return m_cardViews[m_viewIndices[_index]].TargetingLine.HeightAboveCard;
         }
 
         private void SetTopLeft(int _index, Vector2 _topLeft)
@@ -155,7 +163,8 @@ namespace Deckbuilder.UI
             }
 
             Vector2 _halfSize = m_cardSize * (m_cardScale * 0.5f);
-            m_cardViews[m_viewIndices[_index]].SnapTo(_topLeft + new Vector2(_halfSize.x, -_halfSize.y), 0f, m_cardScale);
+            float _infoHeight = GetInfoHeight(_index) * m_cardScale;
+            m_cardViews[m_viewIndices[_index]].SnapTo(_topLeft + new Vector2(_halfSize.x, -_halfSize.y - _infoHeight), 0f, m_cardScale);
         }
 
         private Rect ToCanvasRect(Rect _screenRect)

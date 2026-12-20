@@ -321,22 +321,6 @@ PrefabInstance:
       value: 100/100
       objectReference: {fileID: 0}
     - target: {fileID: 9102000399118111834, guid: 8ba6804fea548b84ea546c434c84122b, type: 3}
-      propertyPath: m_fontSize
-      value: 15
-      objectReference: {fileID: 0}
-    - target: {fileID: 9102000399118111834, guid: 8ba6804fea548b84ea546c434c84122b, type: 3}
-      propertyPath: m_fontAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
-    - target: {fileID: 9102000399118111834, guid: 8ba6804fea548b84ea546c434c84122b, type: 3}
-      propertyPath: m_fontSizeBase
-      value: 15
-      objectReference: {fileID: 0}
-    - target: {fileID: 9102000399118111834, guid: 8ba6804fea548b84ea546c434c84122b, type: 3}
-      propertyPath: m_sharedMaterial
-      value: 
-      objectReference: {fileID: -15851341527743926, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
-    - target: {fileID: 9102000399118111834, guid: 8ba6804fea548b84ea546c434c84122b, type: 3}
       propertyPath: m_characterSpacing
       value: -10
       objectReference: {fileID: 0}

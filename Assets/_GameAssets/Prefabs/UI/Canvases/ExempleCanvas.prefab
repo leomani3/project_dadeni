@@ -192,6 +192,7 @@ GameObject:
   - component: {fileID: 1890803819474612878}
   - component: {fileID: 636296622859912601}
   - component: {fileID: 3527546321746554914}
+  - component: {fileID: 3479725112862692401}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -248,8 +249,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: PLAY
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 54d05fa4d023fb348be732a2f484ea00, type: 2}
-  m_sharedMaterial: {fileID: 7533641381303467566, guid: 54d05fa4d023fb348be732a2f484ea00, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
+  m_sharedMaterial: {fileID: -1053741554786984334, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -273,8 +274,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 28
+  m_fontSizeBase: 28
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -318,6 +319,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3479725112862692401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3021291177550296494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 3527546321746554914}
+  _category: 5
 --- !u!1 &3471079113674649537
 GameObject:
   m_ObjectHideFlags: 0
@@ -499,6 +514,7 @@ GameObject:
   - component: {fileID: 7077049957410864908}
   - component: {fileID: 8597513955858011791}
   - component: {fileID: 9068989097755789216}
+  - component: {fileID: 3733216384908950312}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -555,8 +571,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: QUIT
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 54d05fa4d023fb348be732a2f484ea00, type: 2}
-  m_sharedMaterial: {fileID: 7533641381303467566, guid: 54d05fa4d023fb348be732a2f484ea00, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
+  m_sharedMaterial: {fileID: -1053741554786984334, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -580,8 +596,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 28
+  m_fontSizeBase: 28
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -625,6 +641,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3733216384908950312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5683281492479116580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 9068989097755789216}
+  _category: 5
 --- !u!1 &5721884042490325420
 GameObject:
   m_ObjectHideFlags: 0
@@ -860,7 +890,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2411042569430108113, guid: e7bbf731359d92b4da3be979d7117d1c, type: 3}
       propertyPath: m_Name
-      value: MenuCanvas
+      value: ExempleCanvas
       objectReference: {fileID: 0}
     - target: {fileID: 3936351494354976019, guid: e7bbf731359d92b4da3be979d7117d1c, type: 3}
       propertyPath: m_Pivot.x
@@ -979,6 +1009,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuCanvas
   m_canvas: {fileID: 8664067267877504214}
+  _continueButton: {fileID: 0}
+  _newGameButton: {fileID: 0}
 --- !u!224 &6236859061558750798 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3936351494354976019, guid: e7bbf731359d92b4da3be979d7117d1c, type: 3}

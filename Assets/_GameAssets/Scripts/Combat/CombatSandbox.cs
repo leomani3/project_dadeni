@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Deckbuilder.Cards;
+using Deckbuilder.Enemies;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -36,12 +37,12 @@ public class CombatSandbox : ScriptableObject
     [SerializeField] private bool _bootStraightIntoCombat = true;
     [SerializeField, Required] private CharacterConfig _character;
     [SerializeField] private string _seed = string.Empty;
-    [SerializeField] private List<EnemyEntry> _enemies = new List<EnemyEntry>();
+    [SerializeField, Required] private List<EnemyFamily> _enemyFamilies = new List<EnemyFamily>();
+    [SerializeField] private List<EnemyEntry> _forcedEnemies = new List<EnemyEntry>();
 
     public bool BootStraightIntoCombat => _bootStraightIntoCombat;
     public CharacterConfig Character => _character;
     public string Seed => _seed;
-    public IReadOnlyList<EnemyEntry> Enemies => _enemies;
 
     public List<CardInstance> BuildDeck()
     {
@@ -58,9 +59,12 @@ public class CombatSandbox : ScriptableObject
 
     public List<Entity> BuildEnemyPrefabs()
     {
+        if (_forcedEnemies.Count == 0)
+            return new List<Entity>(EnemyFamily.PickRandom(_enemyFamilies).EnemyPrefabs);
+
         List<Entity> _prefabs = new List<Entity>();
 
-        foreach (EnemyEntry _entry in _enemies)
+        foreach (EnemyEntry _entry in _forcedEnemies)
         {
             for (int _copy = 0; _copy < _entry.count; _copy++)
                 _prefabs.Add(_entry.prefab);
@@ -78,17 +82,19 @@ public class CombatSandbox : ScriptableObject
 
         List<string> _enemyParts = new List<string>();
 
-        foreach (EnemyEntry _entry in _enemies)
+        foreach (EnemyEntry _entry in _forcedEnemies)
             _enemyParts.Add($"{_entry.prefab.name} x{_entry.count}");
 
-        return $"character={_character.Id} seed={_seed} deck=[{string.Join(", ", _deckParts)}] enemies=[{string.Join(", ", _enemyParts)}]";
+        List<string> _familyNames = _enemyFamilies.ConvertAll(_family => _family.name);
+
+        return $"character={_character.Id} seed={_seed} deck=[{string.Join(", ", _deckParts)}] families=[{string.Join(", ", _familyNames)}] forcedEnemies=[{string.Join(", ", _enemyParts)}]";
     }
 
     [Button]
-    private void SetEnemiesToSinglePrefab(Entity _prefab, int _count)
+    private void ForceSinglePrefab(Entity _prefab, int _count)
     {
-        _enemies.Clear();
-        _enemies.Add(new EnemyEntry { prefab = _prefab, count = Mathf.Max(1, _count) });
+        _forcedEnemies.Clear();
+        _forcedEnemies.Add(new EnemyEntry { prefab = _prefab, count = Mathf.Max(1, _count) });
 
         MarkDirty();
     }

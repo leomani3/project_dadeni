@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Deckbuilder.Enemies;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using Utils;
 
@@ -8,7 +10,7 @@ public class EntityGroup : MonoBehaviour
     private const int MaxPlacementAttempts = 30;
     private const float GoldenAngleDegrees = 137.5f;
 
-    [SerializeField] private List<Entity> _entityPrefabs = new List<Entity>();
+    [SerializeField, Required] private List<EnemyFamily> _enemyFamilies = new List<EnemyFamily>();
     [SerializeField] private float _spawnRadius = 3f;
     [SerializeField] private float _minDistanceBetweenEntities = 1.5f;
 
@@ -18,7 +20,7 @@ public class EntityGroup : MonoBehaviour
 
     private void Awake()
     {
-        Init(_entityPrefabs);
+        Init(EnemyFamily.PickRandom(_enemyFamilies).EnemyPrefabs);
     }
 
     public void Init(IReadOnlyList<Entity> _entitiesToSpawn)

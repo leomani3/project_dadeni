@@ -29,7 +29,7 @@ MonoBehaviour:
     delayBeforeCanValidateOnClick: 0.2
     retainBlockBetweenTurns: 0
   uiSettings:
-    shieldColor: {r: 0.24, g: 0.56, b: 1, a: 1}
+    shieldColor: {r: 0.101960786, g: 0.4745098, b: 0.9882353, a: 1}
     tooltipValueColor: {r: 0.53, g: 0.81, b: 0.92, a: 1}
     bounceOnClick: 1
     clickScaleDuration: 0.07

@@ -13,13 +13,13 @@ namespace Deckbuilder.Cards.Actions
         public ActionResourceConfig Resource => m_resource;
         public int Amount => m_amount;
 
-        protected override string EffectZoneDescriptionFormat => "Gain {0} {1}";
-        protected override string SelfDescriptionFormat => "You gain {0} {1}";
-        public override object[] DescriptionValues => new object[] { m_amount, m_resource.DisplayName };
+        protected override string EffectZoneDescriptionFormat => "Gain {0}";
+        protected override string SelfDescriptionFormat => "You gain {0}";
+        public override object[] DescriptionValues => new object[] { m_resource.BuildIcons(m_amount) };
 
         protected override string GetGroupDescriptionFormat(string _group)
         {
-            return $"Give {{0}} {{1}} to {_group}";
+            return $"Give {{0}} to {_group}";
         }
 
         protected override void MultiplyAmount(int _multiplier)

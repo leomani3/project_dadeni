@@ -23,6 +23,12 @@ namespace Deckbuilder.UI
 
         public override void CollectTooltips(List<TooltipContent> _tooltips)
         {
+            if (m_card.TargetingLine.TryGetHoveredTooltip(out TooltipContent _info))
+            {
+                _tooltips.Add(_info);
+                return;
+            }
+
             CollectReferencedCards(m_card.DisplayedCard.Actions, _tooltips);
             m_descriptionText.CollectTooltips(_tooltips);
         }

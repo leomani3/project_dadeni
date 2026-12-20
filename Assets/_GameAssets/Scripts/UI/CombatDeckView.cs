@@ -43,26 +43,30 @@ public class CombatDeckView : MonoBehaviour
     [SerializeField, Required] private RectTransform _exhaustPileAnchor;
     [SerializeField, Required] private TMP_Text _exhaustPileCountLabel;
 
-    [SerializeField, Min(0f)] private float _cardSpacing = 150f;
-    [SerializeField, Min(0f)] private float _maxHandWidth = 900f;
-    [SerializeField] private float _maxFanAngle = 10f;
-    [SerializeField] private float _fanHeight = 30f;
+    [SerializeField, Min(0f)] private float _cardSpacing = 183f;
+    [SerializeField, Min(0f)] private float _maxHandWidth = 1100f;
+    [SerializeField] private float _maxFanAngle = 4f;
+    [SerializeField] private float _fanHeight = 10f;
+    [SerializeField, Min(0f)] private float _handScale = 0.68f;
+    [SerializeField] private float _restingHeight = 15f;
 
-    [SerializeField] private float _hoverHeight = 160f;
-    [SerializeField, Min(0f)] private float _hoverScale = 1.3f;
-    [SerializeField] private float _hoverNeighbourPush = 70f;
+    [SerializeField] private float _hoverBottom = -54f;
+    [SerializeField, Min(0f)] private float _hoverScale = 0.95f;
+    [SerializeField] private float _hoverNeighbourPush = 36f;
 
-    [SerializeField, Range(0f, 1f)] private float _selectionScreenHeight = 0.3f;
+    [SerializeField, Range(0f, 1f)] private float _selectionScreenHeight = 0.2f;
     [SerializeField, Min(0f)] private float _clickMaxDistance = 20f;
-    [SerializeField, Min(0f)] private float _draggedScale = 1.15f;
-    [SerializeField] private Vector2 _selectedPosition = new Vector2(0f, 150f);
-    [SerializeField, Min(0f)] private float _selectedScale = 1.1f;
+    [SerializeField, Min(0f)] private float _draggedScale = 0.75f;
+    [SerializeField] private float _selectedBottom = -45f;
+    [SerializeField, Min(0f)] private float _selectedScale = 0.8f;
+    [SerializeField] private float _aimingHandDrop = 60f;
+    [SerializeField] private Vector2 _aimingParallaxDistance = new Vector2(700f, 600f);
 
     [SerializeField, Required] private HorizontalCardLayout _pickedRow;
-    [SerializeField] private float _unselectableDrop = 60f;
+    [SerializeField] private float _unselectableDrop = 40f;
 
     [SerializeField] private Vector2 _revealPosition = new Vector2(0f, 480f);
-    [SerializeField, Min(0f)] private float _revealSpacing = 240f;
+    [SerializeField, Min(0f)] private float _revealSpacing = 270f;
     [SerializeField, Min(0f)] private float _revealDuration = 0.6f;
 
     [SerializeField, Min(0f)] private float _layoutDuration = 0.2f;
@@ -126,7 +130,7 @@ public class CombatDeckView : MonoBehaviour
         _deck.onCardChanged += HandleCardChanged;
 
         foreach (CardInstance _card in _deck.Hand.Cards)
-            _handViews.Add(_card, SpawnCardView(_card, Vector2.zero, 1f, true));
+            _handViews.Add(_card, SpawnCardView(_card, Vector2.zero, _handScale, true, CardForm.Compact));
 
         _nextTransferStartTime = Time.time;
         RefreshPileCounts();
@@ -394,10 +398,9 @@ public class CombatDeckView : MonoBehaviour
             if (Vector2.Distance(_pointerScreenPosition, _pressScreenPosition) <= _clickMaxDistance)
                 _isDragButtonHeld = false;
             else
-            {
                 CancelSelection();
-                return;
-            }
+
+            return;
         }
         else if (!_isDragButtonHeld && (Mouse.current.leftButton.wasPressedThisFrame || Mouse.current.rightButton.wasPressedThisFrame))
         {
@@ -407,7 +410,9 @@ public class CombatDeckView : MonoBehaviour
 
         _draggedView.SnapTo(GetPointerLocalPosition(), 0f, _draggedScale);
 
-        if (_pointerScreenPosition.y > Screen.height * _selectionScreenHeight)
+        bool _isPressStillAClick = _isDragButtonHeld && Vector2.Distance(_pointerScreenPosition, _pressScreenPosition) <= _clickMaxDistance;
+
+        if (!_isPressStillAClick && _pointerScreenPosition.y > Screen.height * _selectionScreenHeight)
             SelectDraggedCard();
     }
 
@@ -481,7 +486,7 @@ public class CombatDeckView : MonoBehaviour
         else if (_sourcePile != null)
         {
             bool _isDrawnIntoHand = _pile == _deck.Hand;
-            Card _view = SpawnCardView(_card, GetPileLocalPosition(_sourcePile), _isDrawnIntoHand ? 0f : _pileCardScale, _isDrawnIntoHand);
+            Card _view = SpawnCardView(_card, GetPileLocalPosition(_sourcePile), _isDrawnIntoHand ? 0f : _pileCardScale, _isDrawnIntoHand, CardForm.Compact);
             SendViewTo(_view, _pile, _pile == _deck.Hand ? _handTransferInterval : _pileTransferInterval);
         }
         else
@@ -514,7 +519,7 @@ public class CombatDeckView : MonoBehaviour
         float _side = _revealedThisFrame % 2 == 0 ? -1f : 1f;
         _revealedThisFrame++;
 
-        Card _view = SpawnCardView(_card, _revealPosition + Vector2.right * (_side * _distanceFromCenter * _revealSpacing), 1f, true);
+        Card _view = SpawnCardView(_card, _revealPosition + Vector2.right * (_side * _distanceFromCenter * _revealSpacing), 1f, true, CardForm.Full);
         _view.Punch();
         SendViewTo(_view, _pile, _handTransferInterval, _revealDuration);
     }
@@ -573,6 +578,7 @@ public class CombatDeckView : MonoBehaviour
             _arrival.StartScale = _rectTransform.localScale.x;
             ComputeHandPose(_pair.Key, out _arrival.SmoothedSlotPosition, out _arrival.SmoothedSlotAngle, out _arrival.SmoothedSlotScale);
             _rectTransform.SetAsLastSibling();
+            _pair.Key.SetForm(CardForm.Compact, _flightDuration);
         }
 
         float _slotSmoothing = _layoutDuration > 0f ? 1f - Mathf.Exp(-4f * Time.deltaTime / _layoutDuration) : 1f;
@@ -641,10 +647,11 @@ public class CombatDeckView : MonoBehaviour
         return _startTime;
     }
 
-    private Card SpawnCardView(CardInstance _card, Vector2 _localPosition, float _scale, bool _isFaceUp)
+    private Card SpawnCardView(CardInstance _card, Vector2 _localPosition, float _scale, bool _isFaceUp, CardForm _form)
     {
         Card _view = LeanPool.Spawn(_cardPrefab, _cardContainer);
         _view.Initialize(_card, false);
+        _view.SetForm(_form, 0f);
         _view.SetFaceUp(_isFaceUp);
         _view.SnapTo(_localPosition, 0f, _scale);
         _view.SetBlocksRaycasts(true);
@@ -707,7 +714,7 @@ public class CombatDeckView : MonoBehaviour
         _orderedHandViews.Clear();
         foreach (CardInstance _card in _deck.Hand.Cards)
         {
-            if (_card != _selectedCard && !IsPicked(_card) && _handViews.TryGetValue(_card, out Card _view))
+            if (!IsPicked(_card) && _handViews.TryGetValue(_card, out Card _view))
                 _orderedHandViews.Add(_view);
         }
     }
@@ -727,6 +734,7 @@ public class CombatDeckView : MonoBehaviour
                 continue;
 
             _view.RectTransform.SetAsLastSibling();
+            _view.SetForm(CardForm.Full, _layoutDuration);
             _view.MoveTo(_cardContainer.InverseTransformPoint(_pickedRow.GetWorldPosition(i, _count)), 0f, _pickedRow.CardScale, _layoutDuration);
         }
     }
@@ -741,16 +749,23 @@ public class CombatDeckView : MonoBehaviour
         float _offsetFromCenter = _index - (_count - 1) * 0.5f;
         float _normalizedOffset = _count > 1 ? _offsetFromCenter / ((_count - 1) * 0.5f) : 0f;
 
-        _position = new Vector2(_offsetFromCenter * _spacing, -_normalizedOffset * _normalizedOffset * _fanHeight);
+        _position = new Vector2(_offsetFromCenter * _spacing, _restingHeight - _normalizedOffset * _normalizedOffset * _fanHeight);
         _angle = -_normalizedOffset * _maxFanAngle;
-        _scale = 1f;
+        _scale = _handScale;
 
         if (_handChoice != null && !_handChoice.IsCandidate(_view.Instance))
             _position.y -= _unselectableDrop;
 
-        if (_index >= 0 && _index == _hoveredIndex)
+        if (_selectedCard != null)
         {
-            _position.y = _hoverHeight;
+            bool _isSelected = _view.Instance == _selectedCard;
+            _position.y = _isSelected ? _selectedBottom + _view.GetHeight(CardForm.Aiming) * _selectedScale * 0.5f : _position.y - _aimingHandDrop;
+            _angle = _isSelected ? 0f : _angle;
+            _scale = _isSelected ? _selectedScale : _handScale;
+        }
+        else if (_index >= 0 && _index == _hoveredIndex)
+        {
+            _position.y = _hoverBottom + _view.GetHeight(CardForm.Full) * _hoverScale * 0.5f;
             _angle = 0f;
             _scale = _hoverScale;
         }
@@ -759,6 +774,14 @@ public class CombatDeckView : MonoBehaviour
             int _distanceToHovered = _index - _hoveredIndex;
             _position.x += Mathf.Sign(_distanceToHovered) * _hoverNeighbourPush / Mathf.Abs(_distanceToHovered);
         }
+    }
+
+    private CardForm GetHandForm(Card _view)
+    {
+        if (_view.Instance == _selectedCard)
+            return CardForm.Aiming;
+
+        return _view == _hoveredView || _view == _draggedView ? CardForm.Full : CardForm.Compact;
     }
 
     private void RefreshHandLayout()
@@ -776,7 +799,12 @@ public class CombatDeckView : MonoBehaviour
             if (!_isArriving)
                 _view.RectTransform.SetSiblingIndex(i);
 
-            if (_isArriving || _view == _draggedView)
+            if (_isArriving)
+                continue;
+
+            _view.SetForm(GetHandForm(_view), _layoutDuration);
+
+            if (_view == _draggedView)
                 continue;
 
             ComputeHandPose(_view, out Vector2 _position, out float _angle, out float _scale);
@@ -796,10 +824,7 @@ public class CombatDeckView : MonoBehaviour
             _draggedView.RectTransform.SetAsLastSibling();
 
         if (_selectedCard != null && _handViews.TryGetValue(_selectedCard, out Card _selectedView))
-        {
             _selectedView.RectTransform.SetAsLastSibling();
-            _selectedView.MoveTo(_selectedPosition, 0f, _selectedScale, _layoutDuration);
-        }
 
         if (_handChoice != null)
             LayOutPicks();
@@ -848,10 +873,15 @@ public class CombatDeckView : MonoBehaviour
             return;
         }
 
-        float _halfCardHeight = _selectedView.RectTransform.rect.height * _selectedScale * 0.5f;
-        Vector2 _arrowStart = _selectedPosition + Vector2.up * _halfCardHeight;
+        RectTransform _selectedRect = _selectedView.RectTransform;
+        float _topOffset = (_selectedRect.rect.height * 0.5f + _selectedView.IllustrationOverflow) * _selectedRect.localScale.y;
+        Vector2 _arrowStart = _selectedRect.anchoredPosition + Vector2.up * _topOffset;
 
-        Vector2 _arrowEnd = _arrowLockedWorldPoint.HasValue ? GetWorldPointLocalPosition(_arrowLockedWorldPoint.Value) : GetPointerLocalPosition();
+        Vector2 _pointerPosition = GetPointerLocalPosition();
+        Vector2 _pointerOffset = _pointerPosition - _selectedRect.anchoredPosition;
+        _selectedView.AimTowardThisFrame(_pointerOffset / _aimingParallaxDistance);
+
+        Vector2 _arrowEnd = _arrowLockedWorldPoint.HasValue ? GetWorldPointLocalPosition(_arrowLockedWorldPoint.Value) : _pointerPosition;
         _targetingArrow.Show(_arrowStart, _arrowEnd, _isArrowOnValidTarget);
         _targetingArrow.transform.SetAsLastSibling();
     }

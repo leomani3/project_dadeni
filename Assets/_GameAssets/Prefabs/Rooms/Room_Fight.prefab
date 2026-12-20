@@ -44,10 +44,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54a4957421b4d4b46bfee76de40416e1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntityGroup
-  _entityPrefabs:
-  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
-  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
-  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
+  _enemyFamilies:
+  - {fileID: 11400000, guid: 2271e647db71afd4393852d344e2fd48, type: 2}
+  - {fileID: 11400000, guid: 05c870dcbfc88ef4cbcfbdaf47174380, type: 2}
   _spawnRadius: 3
   _minDistanceBetweenEntities: 1.5
 --- !u!1 &5706608525825905178
@@ -94,10 +93,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54a4957421b4d4b46bfee76de40416e1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntityGroup
-  _entityPrefabs:
-  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
-  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
-  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
+  _enemyFamilies:
+  - {fileID: 11400000, guid: 2271e647db71afd4393852d344e2fd48, type: 2}
+  - {fileID: 11400000, guid: 05c870dcbfc88ef4cbcfbdaf47174380, type: 2}
   _spawnRadius: 3
   _minDistanceBetweenEntities: 1.5
 --- !u!1 &6864161516156358936
@@ -144,10 +142,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54a4957421b4d4b46bfee76de40416e1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntityGroup
-  _entityPrefabs:
-  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
-  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
-  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
+  _enemyFamilies:
+  - {fileID: 11400000, guid: 2271e647db71afd4393852d344e2fd48, type: 2}
+  - {fileID: 11400000, guid: 05c870dcbfc88ef4cbcfbdaf47174380, type: 2}
   _spawnRadius: 3
   _minDistanceBetweenEntities: 1.5
 --- !u!1001 &321518970163638112

@@ -8,17 +8,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 174224904303495883, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
+      propertyPath: _category
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_HorizontalAlignment
+      propertyPath: m_text
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_VerticalAlignment
-      value: 512
-      objectReference: {fileID: 0}
-    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_enableAutoSizing
-      value: 1
+      propertyPath: m_fontSize
+      value: 28
       objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_fontAsset
@@ -37,28 +37,24 @@ PrefabInstance:
       value: 0.98039216
       objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4293523194
-      objectReference: {fileID: 0}
-    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_fontSize
-      value: 29.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_fontSizeBase
-      value: 32
-      objectReference: {fileID: 0}
-    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_fontSizeMax
-      value: 29.4
+      value: 28
       objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: -15851341527743926, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_text
-      value: "2"
+      propertyPath: m_fontColor32.rgba
+      value: 4293523194
+      objectReference: {fileID: 0}
+    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
+      propertyPath: m_VerticalAlignment
+      value: 512
+      objectReference: {fileID: 0}
+    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
+      propertyPath: m_HorizontalAlignment
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_useMaxVisibleDescender

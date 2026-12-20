@@ -4,7 +4,7 @@ This file provides guidance to Codex (claude.ai/code) when working with code in 
 
 ## Project
 
-Before generating or revising any card illustration in this project, read [Docs/CardIllustrationStyle.md](Docs/CardIllustrationStyle.md) and use the active Block and Attack illustrations linked there as visual references.
+Before generating or revising any card illustration in this project, read [Docs/CardIllustrationStyle.md](Docs/CardIllustrationStyle.md): it holds the validated style, the layers of a card and the pipeline. An illustration is a cut-out subject over a separate scenery image, made with Codex's built-in `image_gen` tool on flat green and cut by `Tools/ArtStyle/card_art.py`, never Tripo.
 
 Unity **6000.3.9f1** (Unity 6), URP, new Input System.
 This project is dedicated to building a roguelike deckbuilding game with tactical grid based combat. 
@@ -68,7 +68,7 @@ Odin Inspector (Sirenix), DOTween (Demigiant), Easy Save 3, Lean Pool (CW), MyBo
 ### Three ScriptableObject singletons in `Assets/Team Square/Resources/`
 `GameConfig`, `GameData`, `GameAssets` — each exposes `static Instance` backed by `Resources.Load<T>("<Name>")`. They are the global service locator for data (`CombatSandbox`, under Combat sandbox below, follows the same pattern from `Assets/_GameAssets/Resources/`):
 
-- **GameConfig** — tuning + `cheatSettings` (`preventSave`, `startResetData`, `noFTUE`, `noCurrencyRequired`, `noMenu`, `disableBootStrapper`, `debugSeed`) and `uiSettings` (shared button hover/click tween values, and `shieldColor`: **the one blue used for anything about block/shield** — read it from there rather than hard-coding a blue). `EntityHUD` tints the health bar's red `Fill` with it and shows the shield icon (`Sprites/UI/Icon_Shield.png`, painted in that same blue and never tinted, so changing `shieldColor` means repainting it and pressing `RebuildIconSpriteAsset` on the accent word library) while the entity has block. `debugSeed` forces every run onto one seed; leave it empty for a fresh random seed per run.
+- **GameConfig** — tuning + `cheatSettings` (`preventSave`, `startResetData`, `noFTUE`, `noCurrencyRequired`, `noMenu`, `disableBootStrapper`, `debugSeed`) and `uiSettings` (shared button hover/click tween values, and `shieldColor`: **the one blue used for anything about block/shield** — read it from there rather than hard-coding a blue). `EntityHUD` tints the health bar's red `Fill` with it and shows the shield icon (`Sprites/UI/Icon_Shield.png`, never tinted). **The icon sets the colour**: `shieldColor` is the exact main blue of that icon, so repainting it means copying its new blue into `shieldColor`, which `Tools/ArtStyle/icon_art.py` prints, and pressing `RebuildIconSpriteAsset` on the accent word library while the entity has block. `debugSeed` forces every run onto one seed; leave it empty for a fresh random seed per run.
 - **GameAssets** — Odin `[AssetList]`-populated asset arrays (currencies today).
 - **GameData** — *the save file*. Persisted with Easy Save 3 (`ES3.Save("GameData", this)` / `ES3.LoadInto`) into the same ScriptableObject instance. Runtime-only fields and `Action`s must be marked `[ES3NonSerializable]`. Writes set `isDirty`; `SaveManager` flushes every 5s and on `OnApplicationQuit`. Because save data loads *into the asset*, playing in the editor mutates the checked-in `GameData.asset` — use `GameData.ResetGameData()` or `cheatSettings.startResetData` to get a clean state.
 
@@ -165,10 +165,10 @@ In the sandbox the deck comes from the asset rather than `RunState`, so `GameFlo
 **The design is in `Docs/EnemyAI.md`; read it before changing behaviour.** Intents are announced at the start of the player's turn (never during placement). An intent locks the **ability and the target unit** (and the cells, for `MarkedCells` abilities). Movement is resolved only when the enemy acts. An enemy that cannot act still advances, then uses its ability's fallback.
 
 - `EnemyAbility` (`Objects/Enemy Abilities/`) is a `PlayableConfig` like `CardConfig`, so it reuses zones, `CardAction`s, `CardExecutor`, `PlayCardAction` (with `_isFromDeck` false) and `CardOutcomePreview`. It adds target mode, `EnemyMovementRule`, retreat, fallback and intent icon.
-- `EnemyIntentModule` (on `Enemy_Skeleton` and every variant) holds the pattern (`Cycle` / `RandomNoRepeat` on `RandomChannel.EnemyIntent`), the current intent and its HUD widget and tooltip. **Every enemy prefab needs one.**
+- `EnemyIntentModule` (on `Enemy_Snakelet` and every variant) holds the pattern (`Cycle` / `RandomNoRepeat` on `RandomChannel.EnemyIntent`), the current intent and its HUD widget and tooltip. **Every enemy prefab needs one.**
 - `EnemyPlanner` (Core, tested in `EnemyPlannerTests`) is the only place that decides where an enemy moves and whether it can act, on a `TacticalBoard`. `EnemyDirector` (owned by `CombatManager`) uses the same call for the live forecast, every frame of the player turn (the player's hovered move cell included), and for execution, so the forecast cannot drift from what happens. Enemies are forecast in order on one board, carrying `UnitOutcomePreview`s, so kills and block chain across enemies.
 - **Paths stay hidden** unless `CombatManager.m_revealsEnemyMovement` is on. Hovering an enemy shows its movement range (`EnemyPlanner.CollectReachableCells`) and attack range (`EnemyPlanner.CollectThreatenedCells`), or its locked zone, and planning avoids the cells other pending enemies have marked (`EnemyPlanRequest.AvoidedCells`).
-- Archetypes are variants of `Enemy_Skeleton` with a tinted material variant (`Materials/Enemies/`), a KayKit accessory in a hand slot, their own `EntityType` and stat definition (registered on `StatManager.prefab`), and an animation set when their attack differs.
+- Archetypes are variants of `Enemy_Snakelet` with a tinted material variant (`Materials/Enemies/`), a KayKit accessory in a hand slot, their own `EntityType` and stat definition (registered on `StatManager.prefab`), and an animation set when their attack differs.
 
 ### Arena layouts and the Arena Editor
 
@@ -266,7 +266,7 @@ Rules of the format:
 
 **Every effect is visible on its owner**: one badge per effect with its total, and a separate dimmed one per start turn while it has not started. Spelled-out and waiting effects use `TriggeredEffectDisplay.prefab`. Hovering the unit lists them as tooltips: a spelled-out or waiting effect is titled with the card's name when all its applications come from the same card, any other with the effect's name. A temporary one says what is left (`TriggerWording.GetRemainingLine`). `CardText` builds the text of both cards and these tooltips, joining consecutive actions that share a `DescriptionPrefix` ("Next turn, A and B").
 
-Icons live in `S_M_T/Textures/TriggeredEffects` and `StatusEffects`; those of Bulwark, Energized, Onslaught and Double Damage are placeholders, like the first three names.
+Icons live in `S_M_T/Textures/TriggeredEffects` and `StatusEffects`; they follow `Docs/IconStyle.md`. Energized uses the Action Points badge. The names Bulwark, Energized and Onslaught are still placeholders.
 
 ### Card categories, powers and events
 `CardConfig.m_type` is authored, not derived: **Attack** = the card deals damage (even if it also does something else), **Skill** = it does not, **Power** = it applies effects for the whole combat. **A power always exhausts, always targets its caster's own cell and never needs line of sight**: `CardConfig`'s getters force this and the inspector hides those fields. Otherwise it is played like any card.

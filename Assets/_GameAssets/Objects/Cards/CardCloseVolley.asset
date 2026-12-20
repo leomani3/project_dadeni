@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632f287d3ec204d9b588067fb73a6eed, type: 3}
+  m_Name: CardCloseVolley
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Cards.CardConfig
+  m_id: card.close_volley
+  m_title: Close Volley
+  m_type: 0
+  m_illustration: {fileID: 21300000, guid: 1473bc6ef7f3b574f8beef97bde489ee, type: 3}
+  m_illustrationOutline: {fileID: 2800000, guid: 8aca1d0f08b1590419606fad21c33886, type: 3}
+  m_illustrationBackground: {fileID: 21300000, guid: a94968977b2e9e74daf9ab3dd4ba4d43, type: 3}
+  m_illustrationPosition: {x: 1.3, y: -99.5}
+  m_illustrationHeight: 206.3
+  m_illustrationCoversLowerFrame: 0
+  m_castStyle: 1
+  m_cost: 1
+  m_costResource: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
+  m_exhausts: 0
+  m_targetZone:
+    m_shape: 0
+    m_range: {x: 0, y: 1}
+  m_requiresLineOfSight: 0
+  m_effectZone:
+    m_shape: 3
+    m_range: {x: 1, y: 2}
+  m_actions:
+  - rid: 1638063867319550285
+  m_costUpgraded: 1
+  m_costResourceUpgraded: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
+  m_exhaustsUpgraded: 0
+  m_targetZoneUpgraded:
+    m_shape: 0
+    m_range: {x: 0, y: 1}
+  m_requiresLineOfSightUpgraded: 0
+  m_effectZoneUpgraded:
+    m_shape: 3
+    m_range: {x: 1, y: 2}
+  m_actionsUpgraded:
+  - rid: 1638063867319550286
+  references:
+    version: 2
+    RefIds:
+    - rid: 1638063867319550285
+      type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 0
+        m_targetTeams: 3
+        m_damage: 5
+    - rid: 1638063867319550286
+      type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 0
+        m_targetTeams: 3
+        m_damage: 8

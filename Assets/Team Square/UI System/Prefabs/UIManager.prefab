@@ -590,10 +590,6 @@ PrefabInstance:
       propertyPath: m_text
       value: Attack
       objectReference: {fileID: 0}
-    - target: {fileID: 8297763895473057377, guid: c0e0e6bd94f04de46a425f3071ae5c74, type: 3}
-      propertyPath: m_fontSize
-      value: 22.5
-      objectReference: {fileID: 0}
     - target: {fileID: 8926669493276231806, guid: c0e0e6bd94f04de46a425f3071ae5c74, type: 3}
       propertyPath: _debugConfig
       value: 

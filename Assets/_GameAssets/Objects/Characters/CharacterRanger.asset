@@ -16,6 +16,7 @@ MonoBehaviour:
   _displayName: Ranger
   _description: This is the ranger
   _portrait: {fileID: 0}
+  _cardOrnament: {fileID: 21300000, guid: d6c5c27614ee44268fbf946c6eea91ef, type: 3}
   _prefab: {fileID: 4393746303590305835, guid: f8e509c3ceca4744990e726e4c894f8a, type: 3}
   _startingGold: 99
   _startingDeck:
@@ -31,4 +32,22 @@ MonoBehaviour:
   - card: {fileID: 11400000, guid: e1b0a2334943f6c44ac392ae80518b2d, type: 2}
     upgraded: 0
     copies: 2
+  - card: {fileID: 11400000, guid: 6bbf5da65fa989246aa4c94e024c6e3f, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: 84939018ed5ab0f4b893e0fe98bdc4ca, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: 97f014452301e9542b4587b099764244, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: 1636b6ca48939e2479e62e8446190e2a, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: d6231162556c18b439d0cc8342089178, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: 04ce310ca6457aa49b083dc308ab1438, type: 2}
+    upgraded: 0
+    copies: 3
   _unlockedByDefault: 1

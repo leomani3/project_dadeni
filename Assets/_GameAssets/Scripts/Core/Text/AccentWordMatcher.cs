@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Deckbuilder.Text
 {
@@ -9,13 +10,15 @@ namespace Deckbuilder.Text
         public readonly int Length;
         public readonly int WordIndex;
         public readonly bool HasExplicitColor;
+        public readonly bool IsIconOnly;
 
-        public AccentWordMatch(int _start, int _length, int _wordIndex, bool _hasExplicitColor)
+        public AccentWordMatch(int _start, int _length, int _wordIndex, bool _hasExplicitColor, bool _isIconOnly = false)
         {
             Start = _start;
             Length = _length;
             WordIndex = _wordIndex;
             HasExplicitColor = _hasExplicitColor;
+            IsIconOnly = _isIconOnly;
         }
     }
 
@@ -25,6 +28,8 @@ namespace Deckbuilder.Text
 
         private const string CARD_NAME_OPENING_TAG = "<card>";
         private const string CARD_NAME_CLOSING_TAG = "</card>";
+        private const string ICON_OPENING_TAG = "<icon>";
+        private const string ICON_CLOSING_TAG = "</icon>";
         private const string NO_PARSE_OPENING_TAG = "<noparse>";
         private const string NO_PARSE_CLOSING_TAG = "</noparse>";
 
@@ -64,8 +69,16 @@ namespace Deckbuilder.Text
             return CARD_NAME_OPENING_TAG + _name + CARD_NAME_CLOSING_TAG;
         }
 
+        public static string TagIcons(string _word, int _count)
+        {
+            return string.Join(" ", Enumerable.Repeat(ICON_OPENING_TAG + _word + ICON_CLOSING_TAG, _count));
+        }
+
         public static string GetMatchedText(string _text, AccentWordMatch _match)
         {
+            if (_match.IsIconOnly)
+                return _text.Substring(_match.Start + ICON_OPENING_TAG.Length, _match.Length - ICON_OPENING_TAG.Length - ICON_CLOSING_TAG.Length);
+
             if (_match.WordIndex != CARD_NAME_INDEX)
                 return _text.Substring(_match.Start, _match.Length);
 
@@ -102,6 +115,16 @@ namespace Deckbuilder.Text
                             _position += _length;
                             continue;
                         }
+                    }
+
+                    if (StartsWith(_text, _position, ICON_OPENING_TAG)
+                        && TryMatchAt(_text, _position + _tagLength, out Spelling _iconSpelling)
+                        && StartsWith(_text, _position + _tagLength + _iconSpelling.Text.Length, ICON_CLOSING_TAG))
+                    {
+                        int _length = _tagLength + _iconSpelling.Text.Length + ICON_CLOSING_TAG.Length;
+                        _matches.Add(new AccentWordMatch(_position, _length, _iconSpelling.WordIndex, _colorDepth > 0, true));
+                        _position += _length;
+                        continue;
                     }
 
                     if (StartsWith(_text, _position, "<color=") || StartsWith(_text, _position, "<#"))
@@ -144,7 +167,7 @@ namespace Deckbuilder.Text
             if (_position > 0 && IsWordCharacter(_text[_position - 1]))
                 return false;
 
-            if (!m_spellingsByFirstLetter.TryGetValue(char.ToLowerInvariant(_text[_position]), out List<Spelling> _spellings))
+            if (_position >= _text.Length || !m_spellingsByFirstLetter.TryGetValue(char.ToLowerInvariant(_text[_position]), out List<Spelling> _spellings))
                 return false;
 
             foreach (Spelling _spelling in _spellings)

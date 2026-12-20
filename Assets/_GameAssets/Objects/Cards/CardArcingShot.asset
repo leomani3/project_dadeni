@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632f287d3ec204d9b588067fb73a6eed, type: 3}
+  m_Name: CardArcingShot
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Cards.CardConfig
+  m_id: card.arcing_shot
+  m_title: Arcing Shot
+  m_type: 0
+  m_illustration: {fileID: 21300000, guid: 5f66acf45ae02bd428aa81d1b21b60f6, type: 3}
+  m_illustrationOutline: {fileID: 2800000, guid: 51fdcc96b90b7f945b034d65bdd0f61b, type: 3}
+  m_illustrationBackground: {fileID: 21300000, guid: a94968977b2e9e74daf9ab3dd4ba4d43, type: 3}
+  m_illustrationPosition: {x: 2, y: -104}
+  m_illustrationHeight: 212
+  m_illustrationCoversLowerFrame: 1
+  m_castStyle: 1
+  m_cost: 1
+  m_costResource: {fileID: 11400000, guid: 77a6b93b78cdf9a4297c6d52a56c3ec0, type: 2}
+  m_exhausts: 0
+  m_targetZone:
+    m_shape: 2
+    m_range: {x: 3, y: 7}
+  m_requiresLineOfSight: 0
+  m_effectZone:
+    m_shape: 0
+    m_range: {x: 0, y: 1}
+  m_actions:
+  - rid: 1638063867319550279
+  m_costUpgraded: 1
+  m_costResourceUpgraded: {fileID: 11400000, guid: 77a6b93b78cdf9a4297c6d52a56c3ec0, type: 2}
+  m_exhaustsUpgraded: 0
+  m_targetZoneUpgraded:
+    m_shape: 2
+    m_range: {x: 3, y: 8}
+  m_requiresLineOfSightUpgraded: 0
+  m_effectZoneUpgraded:
+    m_shape: 0
+    m_range: {x: 0, y: 1}
+  m_actionsUpgraded:
+  - rid: 1638063867319550280
+  references:
+    version: 2
+    RefIds:
+    - rid: 1638063867319550279
+      type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 0
+        m_targetTeams: 3
+        m_damage: 7
+    - rid: 1638063867319550280
+      type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 0
+        m_targetTeams: 3
+        m_damage: 9

@@ -61,6 +61,7 @@ GameObject:
   - component: {fileID: 6771862937710527397}
   - component: {fileID: 5596811503204809979}
   - component: {fileID: 4415909360836413837}
+  - component: {fileID: 1648310551775428838}
   m_Layer: 5
   m_Name: Value
   m_TagString: Untagged
@@ -142,8 +143,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.5
-  m_fontSizeBase: 13.5
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -187,6 +188,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1648310551775428838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 484630119873777999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 4415909360836413837}
+  _category: 10
 --- !u!1 &538404499676700737
 GameObject:
   m_ObjectHideFlags: 0
@@ -691,6 +706,7 @@ GameObject:
   - component: {fileID: 5103835039354135543}
   - component: {fileID: 2478278053028806385}
   - component: {fileID: 6371402354312916686}
+  - component: {fileID: 3087005930696361797}
   m_Layer: 5
   m_Name: OutcomePreview
   m_TagString: Untagged
@@ -830,6 +846,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.AccentText
   _label: {fileID: 2478278053028806385}
+--- !u!114 &3087005930696361797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435806992122165802}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 2478278053028806385}
+  _category: 10
 --- !u!1 &1779097852603011764
 GameObject:
   m_ObjectHideFlags: 0
@@ -1296,6 +1326,7 @@ GameObject:
   - component: {fileID: 372639745789364477}
   - component: {fileID: 6348384476407215742}
   - component: {fileID: 1703507466810347882}
+  - component: {fileID: 1144201774444176016}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -1422,6 +1453,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1144201774444176016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3104668923081299058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 1703507466810347882}
+  _category: 10
 --- !u!1 &3549079863968779538
 GameObject:
   m_ObjectHideFlags: 0
@@ -2472,6 +2517,7 @@ GameObject:
   - component: {fileID: 8421028423370760292}
   - component: {fileID: 6191618603134929302}
   - component: {fileID: 4093320556758653542}
+  - component: {fileID: 9023404911754953190}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -2610,6 +2656,20 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
+--- !u!114 &9023404911754953190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4897402722592726645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 6191618603134929302}
+  _category: 10
 --- !u!1 &5017939911065958286
 GameObject:
   m_ObjectHideFlags: 0
@@ -2621,6 +2681,7 @@ GameObject:
   - component: {fileID: 2364450391193302938}
   - component: {fileID: 2814362804831737959}
   - component: {fileID: 8239579579444991182}
+  - component: {fileID: 5151658388170665482}
   m_Layer: 5
   m_Name: Value
   m_TagString: Untagged
@@ -2702,8 +2763,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 17
-  m_fontSizeBase: 17
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2747,6 +2808,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5151658388170665482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5017939911065958286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 8239579579444991182}
+  _category: 10
 --- !u!1 &5076094832385980160
 GameObject:
   m_ObjectHideFlags: 0
@@ -2758,6 +2833,7 @@ GameObject:
   - component: {fileID: 5566895524215824081}
   - component: {fileID: 5182118595868515682}
   - component: {fileID: 7755132300429075977}
+  - component: {fileID: 8370711862475639737}
   m_Layer: 5
   m_Name: Order
   m_TagString: Untagged
@@ -2884,6 +2960,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8370711862475639737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5076094832385980160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 7755132300429075977}
+  _category: 10
 --- !u!1 &5110698209377889537
 GameObject:
   m_ObjectHideFlags: 0
@@ -3825,6 +3915,7 @@ GameObject:
   - component: {fileID: 1757729952806970539}
   - component: {fileID: 334378856583612645}
   - component: {fileID: 6555136617688288013}
+  - component: {fileID: 3555312403349269523}
   m_Layer: 5
   m_Name: Value
   m_TagString: Untagged
@@ -3906,8 +3997,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13
-  m_fontSizeBase: 13
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -3951,6 +4042,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3555312403349269523
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6882202041117295175}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 6555136617688288013}
+  _category: 10
 --- !u!1 &6895528782729255309
 GameObject:
   m_ObjectHideFlags: 0
@@ -4139,6 +4244,7 @@ GameObject:
   - component: {fileID: 13503799434520821}
   - component: {fileID: 6714785460492743331}
   - component: {fileID: 4376832104823949566}
+  - component: {fileID: 5173184539471190656}
   m_Layer: 5
   m_Name: Value
   m_TagString: Untagged
@@ -4265,6 +4371,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5173184539471190656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7578604796479518023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 4376832104823949566}
+  _category: 10
 --- !u!1 &7656656482947487152
 GameObject:
   m_ObjectHideFlags: 0
@@ -4454,6 +4574,7 @@ GameObject:
   - component: {fileID: 2532645763630674510}
   - component: {fileID: 2924130890425352995}
   - component: {fileID: 6177541410459044117}
+  - component: {fileID: 3193197595456785915}
   m_Layer: 5
   m_Name: Value
   m_TagString: Untagged
@@ -4535,8 +4656,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 12
-  m_fontSizeBase: 12
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4580,6 +4701,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3193197595456785915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8273736967000194843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac1203a6764c6394a91b5b91c19932e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.StyledText
+  _label: {fileID: 6177541410459044117}
+  _category: 10
 --- !u!1 &8301580451234707949
 GameObject:
   m_ObjectHideFlags: 0

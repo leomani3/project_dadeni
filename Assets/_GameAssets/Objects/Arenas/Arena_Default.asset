@@ -13,17 +13,9 @@ MonoBehaviour:
   m_Name: Arena_Default
   m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Grid.ArenaLayout
   m_cellSize: 1.75
-  m_areaSize: {x: 30, y: 25}
+  m_areaSize: {x: 24, y: 18}
   m_cells:
-  - coordinate: {x: -8, y: 1}
-    type: 0
-  - coordinate: {x: -7, y: 0}
-    type: 0
   - coordinate: {x: -7, y: 1}
-    type: 0
-  - coordinate: {x: -7, y: 2}
-    type: 0
-  - coordinate: {x: -6, y: -1}
     type: 0
   - coordinate: {x: -6, y: 0}
     type: 0
@@ -31,12 +23,8 @@ MonoBehaviour:
     type: 0
   - coordinate: {x: -6, y: 2}
     type: 0
-  - coordinate: {x: -6, y: 3}
-    type: 1
-  - coordinate: {x: -5, y: -2}
-    type: 3
   - coordinate: {x: -5, y: -1}
-    type: 2
+    type: 0
   - coordinate: {x: -5, y: 0}
     type: 0
   - coordinate: {x: -5, y: 1}
@@ -45,12 +33,8 @@ MonoBehaviour:
     type: 0
   - coordinate: {x: -5, y: 3}
     type: 0
-  - coordinate: {x: -5, y: 4}
-    type: 0
-  - coordinate: {x: -4, y: -3}
-    type: 0
   - coordinate: {x: -4, y: -2}
-    type: 3
+    type: 0
   - coordinate: {x: -4, y: -1}
     type: 0
   - coordinate: {x: -4, y: 0}
@@ -62,10 +46,6 @@ MonoBehaviour:
   - coordinate: {x: -4, y: 3}
     type: 0
   - coordinate: {x: -4, y: 4}
-    type: 0
-  - coordinate: {x: -4, y: 5}
-    type: 2
-  - coordinate: {x: -3, y: -4}
     type: 0
   - coordinate: {x: -3, y: -3}
     type: 0
@@ -80,14 +60,10 @@ MonoBehaviour:
   - coordinate: {x: -3, y: 2}
     type: 0
   - coordinate: {x: -3, y: 3}
-    type: 0
+    type: 1
   - coordinate: {x: -3, y: 4}
     type: 0
   - coordinate: {x: -3, y: 5}
-    type: 2
-  - coordinate: {x: -3, y: 6}
-    type: 2
-  - coordinate: {x: -2, y: -5}
     type: 0
   - coordinate: {x: -2, y: -4}
     type: 0
@@ -96,7 +72,7 @@ MonoBehaviour:
   - coordinate: {x: -2, y: -2}
     type: 0
   - coordinate: {x: -2, y: -1}
-    type: 2
+    type: 0
   - coordinate: {x: -2, y: 0}
     type: 0
   - coordinate: {x: -2, y: 1}
@@ -111,18 +87,14 @@ MonoBehaviour:
     type: 0
   - coordinate: {x: -2, y: 6}
     type: 0
-  - coordinate: {x: -2, y: 7}
-    type: 0
-  - coordinate: {x: -1, y: -6}
-    type: 0
   - coordinate: {x: -1, y: -5}
     type: 0
   - coordinate: {x: -1, y: -4}
-    type: 1
+    type: 0
   - coordinate: {x: -1, y: -3}
     type: 0
   - coordinate: {x: -1, y: -2}
-    type: 0
+    type: 1
   - coordinate: {x: -1, y: -1}
     type: 0
   - coordinate: {x: -1, y: 0}
@@ -140,11 +112,7 @@ MonoBehaviour:
   - coordinate: {x: -1, y: 6}
     type: 0
   - coordinate: {x: -1, y: 7}
-    type: 0
-  - coordinate: {x: -1, y: 8}
-    type: 0
-  - coordinate: {x: 0, y: -7}
-    type: 0
+    type: 2
   - coordinate: {x: 0, y: -6}
     type: 0
   - coordinate: {x: 0, y: -5}
@@ -170,11 +138,7 @@ MonoBehaviour:
   - coordinate: {x: 0, y: 5}
     type: 0
   - coordinate: {x: 0, y: 6}
-    type: 0
-  - coordinate: {x: 0, y: 7}
-    type: 0
-  - coordinate: {x: 1, y: -8}
-    type: 0
+    type: 2
   - coordinate: {x: 1, y: -7}
     type: 0
   - coordinate: {x: 1, y: -6}
@@ -196,15 +160,11 @@ MonoBehaviour:
   - coordinate: {x: 1, y: 2}
     type: 0
   - coordinate: {x: 1, y: 3}
-    type: 2
+    type: 0
   - coordinate: {x: 1, y: 4}
     type: 0
   - coordinate: {x: 1, y: 5}
-    type: 0
-  - coordinate: {x: 1, y: 6}
-    type: 0
-  - coordinate: {x: 2, y: -7}
-    type: 0
+    type: 2
   - coordinate: {x: 2, y: -6}
     type: 0
   - coordinate: {x: 2, y: -5}
@@ -224,21 +184,17 @@ MonoBehaviour:
   - coordinate: {x: 2, y: 2}
     type: 0
   - coordinate: {x: 2, y: 3}
-    type: 2
+    type: 0
   - coordinate: {x: 2, y: 4}
-    type: 0
-  - coordinate: {x: 2, y: 5}
-    type: 0
-  - coordinate: {x: 3, y: -6}
-    type: 0
+    type: 2
   - coordinate: {x: 3, y: -5}
     type: 0
   - coordinate: {x: 3, y: -4}
     type: 0
   - coordinate: {x: 3, y: -3}
-    type: 2
+    type: 0
   - coordinate: {x: 3, y: -2}
-    type: 2
+    type: 0
   - coordinate: {x: 3, y: -1}
     type: 0
   - coordinate: {x: 3, y: 0}
@@ -248,11 +204,7 @@ MonoBehaviour:
   - coordinate: {x: 3, y: 2}
     type: 0
   - coordinate: {x: 3, y: 3}
-    type: 0
-  - coordinate: {x: 3, y: 4}
-    type: 0
-  - coordinate: {x: 4, y: -5}
-    type: 0
+    type: 2
   - coordinate: {x: 4, y: -4}
     type: 0
   - coordinate: {x: 4, y: -3}
@@ -266,11 +218,7 @@ MonoBehaviour:
   - coordinate: {x: 4, y: 1}
     type: 0
   - coordinate: {x: 4, y: 2}
-    type: 3
-  - coordinate: {x: 4, y: 3}
-    type: 0
-  - coordinate: {x: 5, y: -4}
-    type: 0
+    type: 2
   - coordinate: {x: 5, y: -3}
     type: 0
   - coordinate: {x: 5, y: -2}
@@ -280,24 +228,12 @@ MonoBehaviour:
   - coordinate: {x: 5, y: 0}
     type: 0
   - coordinate: {x: 5, y: 1}
-    type: 0
-  - coordinate: {x: 5, y: 2}
-    type: 3
-  - coordinate: {x: 6, y: -3}
-    type: 0
+    type: 2
   - coordinate: {x: 6, y: -2}
     type: 0
   - coordinate: {x: 6, y: -1}
     type: 0
   - coordinate: {x: 6, y: 0}
-    type: 0
-  - coordinate: {x: 6, y: 1}
-    type: 0
-  - coordinate: {x: 7, y: -2}
-    type: 0
+    type: 2
   - coordinate: {x: 7, y: -1}
-    type: 0
-  - coordinate: {x: 7, y: 0}
-    type: 0
-  - coordinate: {x: 8, y: -1}
     type: 0

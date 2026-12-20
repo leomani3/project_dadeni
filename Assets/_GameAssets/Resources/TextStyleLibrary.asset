@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b72c4e7eba71e648acadb2483b09c4f, type: 3}
+  m_Name: TextStyleLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Text.TextStyleLibrary
+  m_styles:
+  - category: 0
+    font: {fileID: 11400000, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
+    size: 58
+    lineSpacing: 0
+  - category: 1
+    font: {fileID: 11400000, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
+    size: 38
+    lineSpacing: 0
+  - category: 2
+    font: {fileID: 11400000, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
+    size: 28
+    lineSpacing: 0
+  - category: 3
+    font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
+    size: 20
+    lineSpacing: 0
+  - category: 4
+    font: {fileID: 11400000, guid: 54d05fa4d023fb348be732a2f484ea00, type: 2}
+    size: 18
+    lineSpacing: 0
+  - category: 5
+    font: {fileID: 11400000, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
+    size: 28
+    lineSpacing: 0
+  - category: 6
+    font: {fileID: 11400000, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
+    size: 20
+    lineSpacing: 0
+  - category: 7
+    font: {fileID: 11400000, guid: 54d05fa4d023fb348be732a2f484ea00, type: 2}
+    size: 20
+    lineSpacing: -12
+  - category: 8
+    font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
+    size: 28
+    lineSpacing: 0
+  - category: 9
+    font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
+    size: 24
+    lineSpacing: 0
+  - category: 10
+    font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
+    size: 15
+    lineSpacing: 0
+  - category: 11
+    font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
+    size: 56
+    lineSpacing: 0
+  - category: 12
+    font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
+    size: 40
+    lineSpacing: 0
+  - category: 13
+    font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
+    size: 34
+    lineSpacing: 0

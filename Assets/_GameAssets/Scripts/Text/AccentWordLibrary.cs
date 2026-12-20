@@ -151,6 +151,13 @@ namespace Deckbuilder.Text
             }
 
             AccentWord _word = WordsAndEffects[_match.WordIndex];
+
+            if (_match.IsIconOnly)
+            {
+                m_builder.Append(BuildSpriteTag(_word.icon));
+                return;
+            }
+
             bool _displaysIcon = _showIcons && _word.icon != null;
 
             if (_displaysIcon)
@@ -164,7 +171,12 @@ namespace Deckbuilder.Text
 
         public string BuildIconTag(Sprite _icon)
         {
-            return FormattableString.Invariant($"<space={m_iconSpacing}em><sprite=\"{m_iconSpriteAsset.name}\" name=\"{_icon.name}\">");
+            return FormattableString.Invariant($"<space={m_iconSpacing}em>") + BuildSpriteTag(_icon);
+        }
+
+        private string BuildSpriteTag(Sprite _icon)
+        {
+            return $"<sprite=\"{m_iconSpriteAsset.name}\" name=\"{_icon.name}\">";
         }
 
         private void AppendColored(string _text, Color _color, bool _hasExplicitColor)

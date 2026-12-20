@@ -54,7 +54,7 @@ Mythic and mournful, like a Welsh lament. Not grimdark, not jokey.
 
 - Environment: grey-green mist, cold slate, wet black rock, low and desaturated.
 - The only warm light is **shard-light**: bronze and amber. In story terms the warm pool of light under every unit (`UnitLight`) is the faint shard-light that animates them all, heroes included.
-- Units stay brighter and outlined, as the art style requires (see *Art style* in `CLAUDE.md`).
+- Units stay brighter and outlined, as the art style requires (see `.claude/rules/art-style.md`).
 
 ## Production (Locked)
 

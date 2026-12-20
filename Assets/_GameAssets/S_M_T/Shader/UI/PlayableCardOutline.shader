@@ -2,24 +2,25 @@ Shader "Deckbuilder/UI/PlayableCardOutline"
 {
     Properties
     {
-        [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
-        _Color ("Tint", Color) = (1, 1, 1, 1)
+        [PerRendererData] _MainTex ("Subject Distance Map", 2D) = "white" {}
+        _SubjectReach ("Distance Map Reach (of subject height)", Float) = 0.22
+        _CornerRadius ("Corner Radius", Float) = 12
+        _JoinSoftness ("Subject Join Softness", Range(0.01, 30)) = 8
 
-        _CardSize ("Card Size (px)", Vector) = (244.64, 328.73, 0, 0)
-        _GlowMargin ("Glow Margin (px)", Float) = 40
-        _CornerRadius ("Corner Radius (px)", Float) = 17
+        _OutlineColor ("Outline Color", Color) = (0.03, 0.02, 0.03, 1)
+        _OutlineWidth ("Outline Width", Float) = 5.5
+        _WaveHeight ("Wave Height", Float) = 1.8
+        _WaveLength ("Wave Length", Float) = 34
+        _WaveSpeed ("Wave Scroll Speed", Float) = 14
 
-        _PulseSpeed ("Pulse Speed", Float) = 1.4
-        _EdgePulseMin ("Edge Pulse Minimum", Range(0, 1)) = 0.75
-
-        _GlowStrength ("Glow Strength", Range(0, 1)) = 0.45
-        _GlowFalloff ("Glow Falloff", Range(0.5, 8)) = 2.5
-
-        _WaveColor ("Wave Color", Color) = (1, 1, 0.8, 1)
-        _WaveCount ("Waves In Flight", Float) = 1
-        _WaveWidth ("Wave Width", Range(0.02, 1)) = 0.35
-        _WaveStrength ("Wave Strength", Range(0, 2)) = 0.9
-        _WaveFade ("Wave Fade", Range(0.5, 8)) = 1.6
+        _GlowColor ("Glow Color", Color) = (1, 0.5, 0.04, 1)
+        _RingWidth ("Glow Ring Width", Float) = 5
+        _HaloWidth ("Glow Halo Width", Float) = 26
+        _HaloStrength ("Glow Halo Strength", Range(0, 1)) = 0.75
+        _HaloFalloff ("Glow Halo Falloff", Range(0.5, 8)) = 1.8
+        _PulseColor ("Pulse Color", Color) = (1, 0.68, 0.2, 1)
+        _PulseSpeed ("Pulse Speed", Float) = 0.8
+        _PulseStrength ("Pulse Strength", Range(0, 1)) = 0.5
 
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -39,7 +40,7 @@ Shader "Deckbuilder/UI/PlayableCardOutline"
             "IgnoreProjector" = "True"
             "RenderType" = "Transparent"
             "PreviewType" = "Plane"
-            "CanUseSpriteAtlas" = "True"
+            "CanUseSpriteAtlas" = "False"
         }
 
         Stencil
@@ -65,7 +66,7 @@ Shader "Deckbuilder/UI/PlayableCardOutline"
             CGPROGRAM
             #pragma vertex Vertex
             #pragma fragment Fragment
-            #pragma target 2.0
+            #pragma target 3.0
 
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
@@ -77,7 +78,8 @@ Shader "Deckbuilder/UI/PlayableCardOutline"
             {
                 float4 vertex : POSITION;
                 float4 color : COLOR;
-                float2 texcoord : TEXCOORD0;
+                float4 positionAndHalfSize : TEXCOORD0;
+                float4 subject : TEXCOORD1;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -85,34 +87,64 @@ Shader "Deckbuilder/UI/PlayableCardOutline"
             {
                 float4 vertex : SV_POSITION;
                 fixed4 color : COLOR;
-                float2 texcoord : TEXCOORD0;
-                float4 worldPosition : TEXCOORD1;
+                float4 positionAndHalfSize : TEXCOORD0;
+                float4 subject : TEXCOORD1;
+                float4 worldPosition : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
             sampler2D _MainTex;
-            fixed4 _Color;
-            fixed4 _TextureSampleAdd;
             float4 _ClipRect;
-            float4 _MainTex_ST;
 
-            float4 _CardSize;
-            float _GlowMargin;
+            float _SubjectReach;
             float _CornerRadius;
+            float _JoinSoftness;
+            fixed4 _OutlineColor;
+            float _OutlineWidth;
+            float _WaveHeight;
+            float _WaveLength;
+            float _WaveSpeed;
+            fixed4 _GlowColor;
+            float _RingWidth;
+            float _HaloWidth;
+            float _HaloStrength;
+            float _HaloFalloff;
+            fixed4 _PulseColor;
             float _PulseSpeed;
-            float _EdgePulseMin;
-            float _GlowStrength;
-            float _GlowFalloff;
-            fixed4 _WaveColor;
-            float _WaveCount;
-            float _WaveWidth;
-            float _WaveStrength;
-            float _WaveFade;
+            float _PulseStrength;
 
-            float RoundedBoxDistance(float2 position, float2 halfSize, float radius)
+            float DistanceToCard(float2 position, float2 halfSize)
             {
-                float2 corner = abs(position) - halfSize + radius;
-                return length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - radius;
+                float2 corner = abs(position) - halfSize + _CornerRadius;
+                return length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - _CornerRadius;
+            }
+
+            float DistanceToSubject(float2 position, float4 subject)
+            {
+                float reach = subject.w * _SubjectReach;
+                float2 mapHalfSize = subject.zw * 0.5 + reach;
+                float2 fromCenter = position - subject.xy;
+                float2 inMap = clamp(fromCenter, -mapHalfSize, mapHalfSize);
+                float2 uv = inMap / (mapHalfSize * 2.0) + 0.5;
+                return tex2Dlod(_MainTex, float4(uv, 0, 0)).r * reach + length(fromCenter - inMap);
+            }
+
+            float DistanceToShape(float2 position, float2 halfSize, float4 subject)
+            {
+                float card = DistanceToCard(position, halfSize);
+
+                if (subject.w <= 0.0)
+                    return card;
+
+                float subjectDistance = DistanceToSubject(position, subject);
+                float blend = saturate(0.5 + 0.5 * (subjectDistance - card) / _JoinSoftness);
+                return lerp(subjectDistance, card, blend) - _JoinSoftness * blend * (1.0 - blend);
+            }
+
+            float ScrollingWave(float along, float direction)
+            {
+                float phase = (along - direction * _Time.y * _WaveSpeed) * 6.2831853 / _WaveLength;
+                return sin(phase) * 0.75 + sin(phase * 0.43 + 1.7) * 0.25;
             }
 
             Varyings Vertex(Attributes input)
@@ -123,38 +155,43 @@ Shader "Deckbuilder/UI/PlayableCardOutline"
 
                 output.worldPosition = input.vertex;
                 output.vertex = UnityObjectToClipPos(output.worldPosition);
-                output.texcoord = TRANSFORM_TEX(input.texcoord, _MainTex);
-                output.color = input.color * _Color;
+                output.positionAndHalfSize = input.positionAndHalfSize;
+                output.subject = input.subject;
+                output.color = input.color;
                 return output;
             }
 
             fixed4 Fragment(Varyings input) : SV_Target
             {
-                fixed4 color = (tex2D(_MainTex, input.texcoord) + _TextureSampleAdd) * input.color;
+                float2 position = input.positionAndHalfSize.xy;
+                float2 halfSize = input.positionAndHalfSize.zw;
 
-                float margin = max(_GlowMargin, 0.001);
-                float2 quadSize = _CardSize.xy + 2.0 * margin;
-                float2 position = (input.texcoord - 0.5) * quadSize;
-                float distanceToEdge = RoundedBoxDistance(position, _CardSize.xy * 0.5, _CornerRadius);
+                float shape = DistanceToShape(position, halfSize, input.subject);
+                float2 slope = float2(
+                    DistanceToShape(position + float2(1.5, 0), halfSize, input.subject),
+                    DistanceToShape(position + float2(0, 1.5), halfSize, input.subject)) - shape;
+                float2 outward = slope / max(length(slope), 0.0001);
 
-                float time = _Time.y * _PulseSpeed;
-                float outward = saturate(distanceToEdge / margin);
-                float remaining = 1.0 - outward;
+                float wave = outward.y * outward.y * ScrollingWave(position.x, sign(outward.y))
+                    + outward.x * outward.x * ScrollingWave(position.y, -sign(outward.x));
 
-                float edgeAntialias = saturate(1.0 - distanceToEdge);
-                float edgePulse = lerp(_EdgePulseMin, 1.0, pow(1.0 - frac(time - 0.5), 3.0));
+                float pixel = max(fwidth(position.x) + fwidth(position.y), 0.0001) * 0.75;
+                float fromOutline = shape - _OutlineWidth - wave * _WaveHeight;
+                float outline = saturate(0.5 - fromOutline / pixel);
 
-                float glow = pow(remaining, _GlowFalloff) * _GlowStrength * edgePulse;
+                float ring = saturate(0.5 - (fromOutline - _RingWidth) / pixel);
+                float remaining = saturate(1.0 - (fromOutline - _RingWidth) / _HaloWidth);
+                float halo = pow(remaining, _HaloFalloff) * _HaloStrength;
+                float spread = saturate(fromOutline / (_RingWidth + _HaloWidth));
+                float pulse = saturate(1.0 - abs(frac(_Time.y * _PulseSpeed - spread) - 0.5) * 4.0) * _PulseStrength;
+                float glow = max(ring, halo * (1.0 + pulse)) * input.color.r;
 
-                float wavePhase = frac(time - outward * max(_WaveCount, 1.0));
-                float waveShape = saturate(1.0 - abs(wavePhase - 0.5) * 2.0 / _WaveWidth);
-                waveShape = waveShape * waveShape * (3.0 - 2.0 * waveShape);
-                float wave = waveShape * pow(remaining, _WaveFade) * _WaveStrength * step(0.0, distanceToEdge);
-
-                float alpha = max(edgeAntialias * edgePulse, glow + wave);
-
-                color.rgb = lerp(color.rgb, _WaveColor.rgb, saturate(wave));
-                color.a *= saturate(alpha);
+                fixed4 color;
+                float glowBehind = saturate(glow) * (1.0 - outline);
+                float coverage = outline + glowBehind;
+                float3 glowColor = lerp(_GlowColor.rgb, _PulseColor.rgb, pulse);
+                color.rgb = (_OutlineColor.rgb * outline + glowColor * glowBehind) / max(coverage, 0.0001);
+                color.a = coverage * input.color.a;
 
                 #ifdef UNITY_UI_CLIP_RECT
                 color.a *= UnityGet2DClipping(input.worldPosition.xy, _ClipRect);

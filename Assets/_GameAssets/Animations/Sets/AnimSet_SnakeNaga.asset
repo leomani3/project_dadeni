@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4fe6c04aa173a4c82db229abd72879, type: 3}
+  m_Name: AnimSet_SnakeNaga
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimationSet
+  m_parent: {fileID: 0}
+  m_idle: {fileID: 7400000, guid: 583be27c36686204b8d2504c0bad3009, type: 3}
+  m_idleSpeed: 1
+  m_run: {fileID: 7400000, guid: 9949cfe85d758844da2f9d94933ecb6d, type: 3}
+  m_runSpeed: 0.42
+  m_inPlaceRunGroundSpeed: 1.92
+  m_death: {fileID: 7400000, guid: e30146bb890ddf64c8267f38e2c02975, type: 3}
+  m_deathSpeed: 1
+  m_casts:
+  - style: 1
+    move: {fileID: 11400000, guid: ab412cc2b2208ef489ff0db13f323d45, type: 2}
+    speed: 1
+  - style: 2
+    move: {fileID: 11400000, guid: 50089ca0a28407b4faee405545fa13c1, type: 2}
+    speed: 1
+  - style: 3
+    move: {fileID: 11400000, guid: 6b9ddb7d28a974c40baad9112d097219, type: 2}
+    speed: 1

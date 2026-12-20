@@ -159,15 +159,15 @@ MonoBehaviour:
   m_cardPrefab: {fileID: 8926669493276231806, guid: c0e0e6bd94f04de46a425f3071ae5c74, type: 3}
   m_area: {fileID: 1151083736326579607}
   m_content: {fileID: 8962055244166091521}
-  m_cardSize: {x: 230, y: 350}
+  m_cardSize: {x: 260, y: 370}
   m_cardScale: 1
-  m_spacing: {x: 35, y: 50}
+  m_spacing: {x: 35, y: 64}
   m_hoverScale: 1.08
   m_emphasisScale: 1.08
   m_moveDuration: 0.12
   m_gizmoCardCount: 13
   m_scroll: {fileID: 382936506539339205}
-  m_padding: {x: 40, y: 40}
+  m_padding: {x: 40, y: 64}
   m_maxColumns: 6
   m_centersLastRow: 0
 --- !u!1 &7732052518262651525

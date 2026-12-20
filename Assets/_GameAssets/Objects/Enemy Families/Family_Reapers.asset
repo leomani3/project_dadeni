@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1c6fd0a985a7c8488de65f444abfe7e, type: 3}
+  m_Name: Family_Reapers
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Enemies.EnemyFamily
+  m_enemyPrefabs:
+  - {fileID: 7481374591949930612, guid: d8271653609e46742bf793cc703b0971, type: 3}
+  - {fileID: 4999255635189913541, guid: ae4b2fc154e176c40838e98ef768e978, type: 3}
+  - {fileID: 4999255635189913541, guid: 204c071a50ae5aa40b35659310f6b59d, type: 3}

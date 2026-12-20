@@ -26,6 +26,20 @@ These were used verbatim. Copy the closest one and change the character, silhoue
 
 **Negative:** weapon, sword, shield, base, pedestal, ground plane, realistic photo, noisy micro detail, A-pose
 
+**Lesson (2026-12-18):** "thin bony arms and legs" was a mistake. At combat size the limbs are 3-4 px wide, the outline covers them, and the amber bone with Tripo's painted crease lines reads as speckle. A rework asks for thick chunky bones, pale ivory bone and no crevice shading.
+
+## Chunky skeleton (`Skeleton_Chunky_Ravenswatch`, 2026-12-18, face_limit 20000, pbr false), replaces the skeleton above
+
+**Prompt:**
+
+> Stylized undead skeleton warrior game character for a top-down tactical card game, full body, single character standing in a strict T-pose with arms straight out to the sides and legs slightly apart, facing forward, empty open hands, no weapon held. Dark painted ink fantasy style like Ravenswatch, chunky cartoon proportions made to read from far above: very oversized round skull with deep dark eye sockets and a faint ember glow, broad hunched shoulders, thick chunky bones on the arms and legs (bones as thick as wrists of a strong man, never thin or spindly), simplified blocky ribcage, big bony hands and big bony feet. Bold simple silhouette: one large battered rusty iron pauldron on one shoulder, a torn dark crimson loincloth, a short tattered crimson cape scrap on the back. Only three flat colour blocks: pale ivory bone (light, almost white), dark rusted iron, deep desaturated crimson cloth. Hand-painted flat texture with broad brush strokes and strong value contrast between the colour blocks, matte, no fine noise or micro detail, no painted ambient occlusion or dark crevice lines, no baked lighting or shadows, no base or pedestal.
+
+**Negative:** weapon, sword, shield, bow in hands, base, pedestal, ground plane, realistic photo materials, metallic shine, noisy micro detail, multiple characters, thin limbs, spindly bones, dark crevice lines, ambient occlusion, A-pose
+
+Result: pale ivory bone, two pauldrons instead of one, arms slightly bent rather than a strict T-pose (the bind-pose fix handled it). It needed the same bind-pose fix as the others, and its auto-mapping missed `Left Thumb Distal` (`mixamorig:LeftHandThumb3`), added by hand. Being pale, its material uses `_AlbedoTint` 1.1 and `_Desaturate` 0.3: the archetypes' 1.4 turned the bone yellow.
+
+**Rig failure (2026-12-18):** Tripo's auto-rig put this model's arm bones 7-8 cm outside the arm mesh (about 3x the limb radius; healthy rigs stay under 0.6x) and its finger bones behind the wrist, so the forearms smeared and the hands broke apart in every clip. Re-rigging is deterministic: task `01a28ae4-bae6-7c55-87de-9f5e3ece7b6c` returned identical weights on all 13,431 vertices. Repairing the weights in Unity only removed the worst spikes, because the joints were in the wrong place. The fix is to export the unrigged model (export `01a28af5-61d3-78cd-8295-9ee6c0aa8ac5`, `fbx_preset` mixamo) and rig it with Mixamo's auto-rigger, placing the markers by hand. Check every new rig by measuring, per limb bone, how far the centroid of the vertices it drives sits from the bone line compared with the limb radius.
+
 ## Ids (for recovery or re-export)
 
 | Asset | Text task | Model | Rigged model | Export |
@@ -33,6 +47,7 @@ These were used verbatim. Copy the closest one and change the character, silhoue
 | Skeleton | `01a28123-dd79-7088-87b1-324a30350d72` | `01a28124-9e92-7a1f-ad14-2efe68df9bbc` | `01a28125-9107-7c13-9dbc-eb211445bc2c` | `01a28125-ce79-7884-a6b2-70d3cac02420` |
 | Archer body | `01a265c7-1665-730d-97fc-63c36ebe6b74` | `01a265c8-59a4-7caa-956c-69e9634fa10e` | `01a265c9-8fd7-7a88-9cf7-3a1ceddbd297` | |
 | Bow | | `01a265ca-4133-7a8e-96e4-3199ff49de77` | (not rigged) | |
+| Chunky skeleton | `01a28ac0-f0ce-75a3-b23c-7825272a5c53` | `01a28ac1-d784-71b6-b676-1f6ff34c940d` | `01a28ac3-23c9-708a-9bb9-5bd843d55c04` | `01a28ac5-94b9-719a-a888-faf621034531` |
 
 ## Archetype enemies (2026-12-17, face_limit 20000, Brute 25000, strict T-pose, empty hands)
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   m_title: Hex
   m_type: 1
   m_castStyle: 4
-  m_intentIcon: {fileID: 21300000, guid: 41a668744449bb446a4f75486993e9c1, type: 3}
+  m_intentIcon: {fileID: 21300000, guid: 0543b5c42a056d249bff1dced5047dbf, type: 3}
   m_target: 0
   m_movement: 1
   m_retreatsAfterActing: 0

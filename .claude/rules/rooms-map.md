@@ -1,0 +1,10 @@
+---
+paths:
+  - "Assets/_GameAssets/Scripts/Core/Map/**"
+  - "Assets/_GameAssets/Scripts/Rooms/**"
+  - "Assets/_GameAssets/Scripts/RunManager.cs"
+  - "Assets/_GameAssets/Prefabs/Rooms/**"
+---
+
+### Rooms and map
+`MapData` is a branching Slay-the-Spire-style graph produced by `MapGenerator` (`_GameAssets/Scripts/Map/`) from a `MapGenerationSettings` serialized on `RunManager` and the `RandomChannel.Map` stream. Nodes are a `width * floorCount` grid plus one boss node, flat-indexed `floor * width + x`, so a room is still addressed by a single `int`. Because an edge only ever spans one column, the sign of `dx` maps exactly onto `DoorDirection` (Left/Straight/Right) — that is how the graph stays behind the two original topology calls, `GetNextRoomDirections(index)` and `TryGetNextRoomIndex(index, direction)`. Generation order is paths → trim converging first-floor edges → assign room types from a ratio bucket under the placement rules → connect the boss (last, so it never affects the bucket maths or the placement rules). `pathCount` is a number of path-drawing *iterations*, not visible branches: iterations share starting columns and merge as they climb, so 6 iterations yield ~3.4 entry points. `MapData.ToDebugString()` renders the graph as ASCII; `RunManager` writes it to `Logs/Map.txt` (editor) or `<persistentDataPath>/Logs/Map.txt` (build) on every run, because Unity's console font is proportional and mangles the alignment. `RunManager` maps `RoomType` → `Room` prefab (one `RoomBase` variant per type) and only ever has one room instantiated, in MainScene at the world origin, walking on MainScene's baked NavMesh. `SpawnRoom` destroys the current room, instantiates the next, enables the doors matching the next directions and warps the player to `Room.SpawnPoint`. A `Door` (`DoorDirection`, trigger collider + kinematic Rigidbody) locked until `Room.Complete()` calls `RunManager.EnterNextRoom(direction)` once the player stays inside it for `_enterDuration`, which fades to black and spawns the next room. `RunCanvas`'s complete-room button is a mock of the real completion condition.

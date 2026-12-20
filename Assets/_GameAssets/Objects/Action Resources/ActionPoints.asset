@@ -19,6 +19,11 @@ MonoBehaviour:
 
     Refilled at the start of your turn.'
   m_color: {r: 0, g: 0.8156863, b: 0.972549, a: 1}
+  m_badgeFace: {fileID: 21300000, guid: f5429c1c89e9cbb499fcc273b6585f94, type: 3}
+  m_badgeBack: {fileID: 21300000, guid: cfb8dfffb3a1d894ab05619e8d826f9c, type: 3}
+  m_badgeNumberOffset: {x: 0, y: 0}
+  m_badgeBackSlide: {x: 0, y: 0}
+  m_badgeBackGrowth: 0.09
   m_maxStat: 16
   m_startsCombatFull: 1
   m_refillsOnTurnStart: 1

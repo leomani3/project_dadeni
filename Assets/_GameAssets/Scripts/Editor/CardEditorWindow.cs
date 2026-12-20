@@ -260,7 +260,7 @@ namespace Deckbuilder.EditorTools
             _row.AddToClassList("library-row");
             _row.AddToClassList(_card.Type.ToString().ToLowerInvariant());
             _row.EnableInClassList("selected", _card == m_card);
-            _row.Add(new Image { sprite = _card.Illustration, scaleMode = ScaleMode.ScaleAndCrop });
+            _row.Add(new Image { sprite = _card.Illustration, scaleMode = ScaleMode.ScaleToFit });
 
             VisualElement _texts = new VisualElement();
             _texts.AddToClassList("library-texts");
@@ -451,9 +451,11 @@ namespace Deckbuilder.EditorTools
             VisualElement _art = new VisualElement();
             _art.AddToClassList("art");
             _section.Add(_art);
-            Image _image = new Image { scaleMode = ScaleMode.ScaleAndCrop };
+            Image _image = new Image { scaleMode = ScaleMode.ScaleToFit };
             _art.Add(_image);
-            _art.Add(new PropertyField(m_serialized.FindProperty("m_illustration"), string.Empty));
+            PropertyField _illustration = new PropertyField(m_serialized.FindProperty("m_illustration"), string.Empty);
+            _illustration.RegisterValueChangeCallback(_ => AssignIllustrationOutline());
+            _art.Add(_illustration);
             m_refreshers.Add(() => _image.sprite = m_card.Illustration);
 
             VisualElement _fields = new VisualElement();
@@ -489,6 +491,28 @@ namespace Deckbuilder.EditorTools
             PropertyField _cast = new PropertyField(m_serialized.FindProperty("m_castStyle"), string.Empty);
             _cast.AddToClassList("grow");
             _castRow.Add(_cast);
+
+            AddIllustrationRow(_fields, "Position", "m_illustrationPosition");
+            AddIllustrationRow(_fields, "Height", "m_illustrationHeight");
+            AddIllustrationRow(_fields, "Over frame", "m_illustrationCoversLowerFrame");
+        }
+
+        private void AssignIllustrationOutline()
+        {
+            string _path = AssetDatabase.GetAssetPath(m_card.Illustration).Replace("_subject.png", CardOutlineImporter.FILE_SUFFIX);
+            Texture2D _outline = AssetDatabase.LoadAssetAtPath<Texture2D>(_path);
+
+            if (_outline != m_card.IllustrationOutline)
+                Edit(() => m_serialized.FindProperty("m_illustrationOutline").objectReferenceValue = _outline);
+        }
+
+        private void AddIllustrationRow(VisualElement _parent, string _label, string _propertyName)
+        {
+            VisualElement _row = AddRow(_parent, "line");
+            AddLabel(_row, _label, "line-label");
+            PropertyField _field = new PropertyField(m_serialized.FindProperty(_propertyName), string.Empty);
+            _field.AddToClassList("grow");
+            _row.Add(_field);
         }
 
         private void BuildProblems(VisualElement _parent)
@@ -1160,6 +1184,13 @@ namespace Deckbuilder.EditorTools
             return string.Empty;
         }
 
+        private static CharacterConfig FindCharacter(CardConfig _card)
+        {
+            return LoadAssets<CharacterConfig>()
+                .OrderByDescending(_character => _character.StartingDeck.Any(_entry => _entry.card == _card))
+                .First();
+        }
+
         private static List<string> FindDecks(CardConfig _card)
         {
             List<string> _decks = new List<string>();
@@ -1187,6 +1218,9 @@ namespace Deckbuilder.EditorTools
 
             if (_card.Illustration == null)
                 _problems.Add("It has no illustration.");
+
+            if (_card.Illustration != null && _card.IllustrationOutline == null)
+                _problems.Add("Its illustration has no outline map, run card_art.py outline.");
 
             SerializedObject _serialized = new SerializedObject(_card);
 
@@ -1295,7 +1329,9 @@ namespace Deckbuilder.EditorTools
         private static string Describe(IReadOnlyList<CardAction> _actions)
         {
             List<string> _lines = CardText.BuildLines(_actions, Array.Empty<CardAction>(), false, (_action, _, _isClause) => CardText.FormatAction(_action, _action.DescriptionValues, _isClause), (_prefix, _) => _prefix);
-            return Regex.Replace(string.Join("\n", _lines), "</?card>", string.Empty);
+            string _text = Regex.Replace(string.Join("\n", _lines), "</?card>", string.Empty);
+            _text = Regex.Replace(_text, @"(\d+|no) <icon>(.*?)</icon>", "$1 $2");
+            return Regex.Replace(_text, "(<icon>(.*?)</icon>)( \\1)*", _match => $"{_match.Groups[3].Captures.Count + 1} {_match.Groups[2].Value}");
         }
 
         private static string DescribeVariant(CardConfig _card, bool _upgraded)
@@ -1496,8 +1532,8 @@ namespace Deckbuilder.EditorTools
         {
             private const int WIDTH = 600;
             private const int HEIGHT = 744;
-            private const float HALF_HEIGHT = 186f;
-            private const float CENTER_HEIGHT = 9f;
+            private const float HALF_HEIGHT = 220f;
+            private const float CENTER_HEIGHT = 21f;
 
             private static readonly Color Background = new Color32(42, 43, 46, 255);
 
@@ -1518,6 +1554,7 @@ namespace Deckbuilder.EditorTools
                 }
 
                 m_card.Initialize(new CardInstance(_config, _upgraded), true);
+                m_card.SetCharacterLook(FindCharacter(_config));
                 m_card.SetPlayable(false);
                 Canvas.ForceUpdateCanvases();
                 m_camera.targetTexture = _texture;
@@ -1693,6 +1730,30 @@ namespace Deckbuilder.EditorTools
                 _painter.ClosePath();
                 _painter.Fill();
             }
+        }
+    }
+
+    public class CardOutlineImporter : AssetPostprocessor
+    {
+        public const string FILE_SUFFIX = "_outline.png";
+
+        private void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith("Assets/_GameAssets/Sprites/CardIllustrations/") || !assetPath.EndsWith(FILE_SUFFIX))
+                return;
+
+            TextureImporter _importer = (TextureImporter)assetImporter;
+            TextureImporterSettings _settings = new TextureImporterSettings();
+            _importer.ReadTextureSettings(_settings);
+            _settings.ApplyTextureType(TextureImporterType.SingleChannel);
+            _settings.singleChannelComponent = TextureImporterSingleChannelComponent.Red;
+            _settings.sRGBTexture = false;
+            _settings.mipmapEnabled = false;
+            _settings.npotScale = TextureImporterNPOTScale.None;
+            _settings.wrapMode = TextureWrapMode.Clamp;
+            _settings.filterMode = FilterMode.Bilinear;
+            _importer.SetTextureSettings(_settings);
+            _importer.textureCompression = TextureImporterCompression.Uncompressed;
         }
     }
 }

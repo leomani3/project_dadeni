@@ -1,13 +1,12 @@
+using Deckbuilder.Text;
 using DG.Tweening;
-using TMPro;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "FloatingTextConfig", menuName = "ScriptableObjects/FloatingTextConfig")]
 public class FloatingTextConfig : ScriptableObject
 {
     public Color color = Color.white;
-    public TMP_FontAsset font;
-    public float fontSize = 24f;
+    public TextCategory textCategory = TextCategory.FloatingMessage;
 
     [Header("Spawn")]
     public float spawnDuration = 0.2f;

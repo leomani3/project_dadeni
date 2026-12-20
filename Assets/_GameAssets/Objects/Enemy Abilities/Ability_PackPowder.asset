@@ -15,7 +15,7 @@ MonoBehaviour:
   m_title: Pack Powder
   m_type: 1
   m_castStyle: 0
-  m_intentIcon: {fileID: 21300000, guid: 5686a8f73fcde9f4fa549f4a794b86f2, type: 3}
+  m_intentIcon: {fileID: 21300000, guid: edb09db2347767e44b27a67f79e1afce, type: 3}
   m_target: 2
   m_movement: 2
   m_retreatsAfterActing: 0

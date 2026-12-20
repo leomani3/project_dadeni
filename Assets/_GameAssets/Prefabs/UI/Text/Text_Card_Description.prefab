@@ -8,33 +8,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_HorizontalAlignment
-      value: 2
+    - target: {fileID: 174224904303495883, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
+      propertyPath: _category
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_VerticalAlignment
-      value: 512
+      propertyPath: m_text
+      value: "Spawns a Bouncer. Push every unit around on collision \nDestroyed on
+        turn end"
       objectReference: {fileID: 0}
-    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_fontAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 54d05fa4d023fb348be732a2f484ea00, type: 2}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_fontSize
-      value: 18
-      objectReference: {fileID: 0}
-    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_fontSizeBase
-      value: 18
-      objectReference: {fileID: 0}
-    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_fontSizeMax
-      value: 18
-      objectReference: {fileID: 0}
-    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_fontSizeMin
-      value: 14
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_margin.w
@@ -53,12 +38,20 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_sharedMaterial
-      value: 
-      objectReference: {fileID: 7533641381303467566, guid: 54d05fa4d023fb348be732a2f484ea00, type: 2}
+      propertyPath: m_lineSpacing
+      value: -12
+      objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
-      propertyPath: m_text
-      value: "Spawns a Bouncer. Push every unit around on collision \nDestroyed on turn end"
+      propertyPath: m_fontSizeBase
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
+      propertyPath: m_VerticalAlignment
+      value: 512
+      objectReference: {fileID: 0}
+    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
+      propertyPath: m_HorizontalAlignment
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6616634422697884267, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_Pivot.x

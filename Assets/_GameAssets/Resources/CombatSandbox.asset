@@ -15,14 +15,7 @@ MonoBehaviour:
   _bootStraightIntoCombat: 1
   _character: {fileID: 11400000, guid: f7632b9646c47ea45a2c622ca17210a3, type: 2}
   _seed: 
-  _enemies:
-  - prefab: {fileID: 4999255635189913541, guid: 204c071a50ae5aa40b35659310f6b59d, type: 3}
-    count: 1
-  - prefab: {fileID: 4910194197765102098, guid: c3e3b9ddc2a32e14985496bd1de0c75e, type: 3}
-    count: 1
-  - prefab: {fileID: 1245578898215232884, guid: eee5d6edbed73cd4ba5f321bd6d99398, type: 3}
-    count: 1
-  - prefab: {fileID: 7481374591949930612, guid: d8271653609e46742bf793cc703b0971, type: 3}
-    count: 1
-  - prefab: {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
-    count: 1
+  _enemyFamilies:
+  - {fileID: 11400000, guid: 2271e647db71afd4393852d344e2fd48, type: 2}
+  - {fileID: 11400000, guid: 05c870dcbfc88ef4cbcfbdaf47174380, type: 2}
+  _forcedEnemies: []

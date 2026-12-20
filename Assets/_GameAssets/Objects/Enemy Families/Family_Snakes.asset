@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1c6fd0a985a7c8488de65f444abfe7e, type: 3}
+  m_Name: Family_Snakes
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Enemies.EnemyFamily
+  m_enemyPrefabs:
+  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
+  - {fileID: 4910194197765102098, guid: c3e3b9ddc2a32e14985496bd1de0c75e, type: 3}
+  - {fileID: 4999255635189913541, guid: 372e43de07045a44c9abace47e420de4, type: 3}

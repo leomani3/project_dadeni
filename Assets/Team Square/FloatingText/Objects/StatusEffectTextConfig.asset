@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: StatusEffectTextConfig
   m_EditorClassIdentifier: Assembly-CSharp::FloatingTextConfig
   color: {r: 0.8, g: 0.5, b: 1, a: 1}
-  font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
-  fontSize: 34
+  textCategory: 13
   spawnDuration: 0.25
   enableScaleIn: 1
   scaleInEase: 18

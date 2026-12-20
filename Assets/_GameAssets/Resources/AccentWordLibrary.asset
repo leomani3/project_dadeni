@@ -40,8 +40,8 @@ MonoBehaviour:
     - AP
     colorSource: 0
     customColor: {r: 1, g: 1, b: 1, a: 1}
-    actionResource: {fileID: 0}
-    icon: {fileID: 0}
+    actionResource: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}
+    icon: {fileID: 21300000, guid: 0c57d912233cf5b40838f391ee264153, type: 3}
     tooltip: 
   - spellings:
     - Movement Points
@@ -50,7 +50,7 @@ MonoBehaviour:
     colorSource: 0
     customColor: {r: 1, g: 1, b: 1, a: 1}
     actionResource: {fileID: 11400000, guid: 66b504c4c963d224b8eaf9e90877dd56, type: 2}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b0bd1c21b034dd44799ed6b364ead2fb, type: 3}
     tooltip: 
   - spellings:
     - Arrows
@@ -58,7 +58,7 @@ MonoBehaviour:
     colorSource: 0
     customColor: {r: 1, g: 1, b: 1, a: 1}
     actionResource: {fileID: 11400000, guid: 77a6b93b78cdf9a4297c6d52a56c3ec0, type: 2}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 93f25b5bf3d7cbb498af2c5d9bd22d07, type: 3}
     tooltip: 
   - spellings:
     - Retain

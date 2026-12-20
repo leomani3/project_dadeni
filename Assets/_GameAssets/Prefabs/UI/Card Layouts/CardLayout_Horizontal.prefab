@@ -52,7 +52,7 @@ MonoBehaviour:
   m_cardPrefab: {fileID: 8926669493276231806, guid: c0e0e6bd94f04de46a425f3071ae5c74, type: 3}
   m_area: {fileID: 3584802144187279389}
   m_content: {fileID: 4917103051828805563}
-  m_cardSize: {x: 230, y: 350}
+  m_cardSize: {x: 260, y: 370}
   m_cardScale: 1
   m_spacing: {x: 35, y: 50}
   m_hoverScale: 1.08

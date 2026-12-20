@@ -84,7 +84,7 @@ namespace Deckbuilder.Cards.Conditions
         [SerializeField] private NumberComparison m_comparison = NumberComparison.AtLeast;
         [SerializeField, Min(0)] private int m_amount = 1;
 
-        public override string Clause => ConditionWording.GetAmountClause(Subject, m_resource.DisplayName, m_comparison, m_amount);
+        public override string Clause => ConditionWording.GetAmountClause(Subject, m_resource.BuildIcons(1), m_comparison, m_amount);
 
         public override bool IsMet(UnitOutcomePreview _unit)
         {

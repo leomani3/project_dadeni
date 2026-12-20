@@ -8,14 +8,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 174224904303495883, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
+      propertyPath: _category
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_fontSize
-      value: 18
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
+    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_fontSizeBase
-      value: 18
+      value: 20
       objectReference: {fileID: 0}
+    - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -15851341527743926, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
     - target: {fileID: 6616634422697884267, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

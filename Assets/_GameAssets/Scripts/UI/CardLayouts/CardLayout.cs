@@ -15,7 +15,7 @@ namespace Deckbuilder.UI
         [SerializeField, Required] private Card m_cardPrefab;
         [SerializeField, Required] private RectTransform m_area;
         [SerializeField, Required] private RectTransform m_content;
-        [SerializeField] private Vector2 m_cardSize = new Vector2(230f, 350f);
+        [SerializeField] private Vector2 m_cardSize = new Vector2(260f, 370f);
         [SerializeField, Min(0.01f)] private float m_cardScale = 1f;
         [SerializeField] private Vector2 m_spacing = new Vector2(35f, 50f);
         [SerializeField, Min(0f)] private float m_hoverScale = 1.08f;
@@ -127,6 +127,7 @@ namespace Deckbuilder.UI
         {
             Card _view = LeanPool.Spawn(m_cardPrefab, m_content);
             _view.Initialize(_card, false);
+            _view.SetForm(CardForm.Full, 0f);
             _view.SetFaceUp(true);
             _view.SetBlocksRaycasts(true);
             _view.SetPlayable(false);

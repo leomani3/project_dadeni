@@ -4,13 +4,15 @@ using System.Collections.Generic;
 [Flags]
 public enum EntityType
 {
-    Player   = 1 << 0,
-    Skeleton = 1 << 1,
-    Boss     = 1 << 2,
-    Brute    = 1 << 3,
-    Archer   = 1 << 4,
-    Bomber   = 1 << 5,
-    Shaman   = 1 << 6,
+    Player     = 1 << 0,
+    Snakelet   = 1 << 1,
+    Boss       = 1 << 2,
+    GrimReaper = 1 << 3,
+    Snake      = 1 << 4,
+    Flame      = 1 << 5,
+    Gloom      = 1 << 6,
+    Wraith     = 1 << 7,
+    SnakeNaga  = 1 << 8,
 }
 
 public static class EntityTypeExtensions

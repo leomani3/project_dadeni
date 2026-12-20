@@ -1,4 +1,6 @@
+using Deckbuilder.Text;
 using Deckbuilder.UI;
+using Sirenix.OdinInspector;
 using Stats;
 using UnityEngine;
 
@@ -12,6 +14,11 @@ namespace Deckbuilder.ActionResources
         [SerializeField] private string m_shortName;
         [SerializeField, TextArea] private string m_description;
         [SerializeField] private Color m_color = Color.white;
+        [SerializeField, Required] private Sprite m_badgeFace;
+        [SerializeField, Required] private Sprite m_badgeBack;
+        [SerializeField, Tooltip("From the middle of the badge, as a portion of its size.")] private Vector2 m_badgeNumberOffset;
+        [SerializeField, Tooltip("How far the back layer travels, as a portion of the badge's size.")] private Vector2 m_badgeBackSlide;
+        [SerializeField, Tooltip("How much the back layer grows, 0.1 being 10%.")] private float m_badgeBackGrowth;
         [SerializeField] private StatType m_maxStat;
         [SerializeField] private bool m_startsCombatFull = true;
         [SerializeField] private bool m_refillsOnTurnStart = true;
@@ -22,6 +29,11 @@ namespace Deckbuilder.ActionResources
         public string DisplayName => m_displayName;
         public string ShortName => m_shortName;
         public Color Color => m_color;
+        public Sprite BadgeFace => m_badgeFace;
+        public Sprite BadgeBack => m_badgeBack;
+        public Vector2 BadgeNumberOffset => m_badgeNumberOffset;
+        public Vector2 BadgeBackSlide => m_badgeBackSlide;
+        public float BadgeBackGrowth => m_badgeBackGrowth;
         public StatType MaxStat => m_maxStat;
         public bool StartsCombatFull => m_startsCombatFull;
         public bool RefillsOnTurnStart => m_refillsOnTurnStart;
@@ -36,6 +48,11 @@ namespace Deckbuilder.ActionResources
         public static int LimitGainToMax(int _amount, int _remaining, int _max)
         {
             return Mathf.Min(_amount, Mathf.Max(0, _max - _remaining));
+        }
+
+        public string BuildIcons(int _count)
+        {
+            return AccentWordMatcher.TagIcons(m_displayName, _count);
         }
 
         public string BuildDescription()

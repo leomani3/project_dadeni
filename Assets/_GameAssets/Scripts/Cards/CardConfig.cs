@@ -12,6 +12,10 @@ namespace Deckbuilder.Cards
         [SerializeField] private string m_title;
         [SerializeField] private CardType m_type;
         [SerializeField] private Sprite m_illustration;
+        [SerializeField] private Texture2D m_illustrationOutline;
+        [SerializeField] private Vector2 m_illustrationPosition = new Vector2(0f, -105f);
+        [SerializeField, Min(1f)] private float m_illustrationHeight = 200f;
+        [SerializeField] private bool m_illustrationCoversLowerFrame;
         [SerializeField] private CastStyle m_castStyle;
 
         [SerializeField, Min(0)] private int m_cost;
@@ -35,6 +39,10 @@ namespace Deckbuilder.Cards
         public override CardType Type => m_type;
         public override bool IsPower => m_type == CardType.Power;
         public Sprite Illustration => m_illustration;
+        public Texture2D IllustrationOutline => m_illustrationOutline;
+        public Vector2 IllustrationPosition => m_illustrationPosition;
+        public float IllustrationHeight => m_illustrationHeight;
+        public bool IllustrationCoversLowerFrame => m_illustrationCoversLowerFrame;
         public override CastStyle CastStyle => m_castStyle;
 
         public override int GetCost(bool _upgraded)

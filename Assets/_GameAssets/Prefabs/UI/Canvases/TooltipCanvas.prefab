@@ -138,11 +138,12 @@ MonoBehaviour:
   m_screen: {fileID: 8763441103949337020}
   m_tooltipPrefab: {fileID: 5868614025038968779, guid: 9d65cf2603cf88847aa0845404cb0189, type: 3}
   m_cardPrefab: {fileID: 8926669493276231806, guid: c0e0e6bd94f04de46a425f3071ae5c74, type: 3}
-  m_cardScale: 0.8
-  m_cardSize: {x: 230, y: 364}
+  m_cardScale: 1
+  m_cardSize: {x: 260, y: 370}
   m_tooltipSpacing: 8
   m_sourceDistance: 12
   m_screenMargin: 12
+  m_dockedTopRight: {x: 1, y: 0.8}
 --- !u!224 &8763441103949337020 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3936351494354976019, guid: e7bbf731359d92b4da3be979d7117d1c, type: 3}

@@ -15,7 +15,12 @@ MonoBehaviour:
   m_id: card.block
   m_title: Block
   m_type: 1
-  m_illustration: {fileID: 21300000, guid: cb73d8988f813fa46afca32d589f2d8e, type: 3}
+  m_illustration: {fileID: 21300000, guid: c4d0238a75285224d898618d046d3075, type: 3}
+  m_illustrationOutline: {fileID: 2800000, guid: fec33dc7343fba34e96e3c41c91c88b3, type: 3}
+  m_illustrationBackground: {fileID: 21300000, guid: a94968977b2e9e74daf9ab3dd4ba4d43, type: 3}
+  m_illustrationPosition: {x: 5.6, y: -110}
+  m_illustrationHeight: 184.5
+  m_illustrationCoversLowerFrame: 0
   m_castStyle: 2
   m_cost: 1
   m_costResource: {fileID: 11400000, guid: db9a79edff388044bb5f0e5318e50dd7, type: 2}

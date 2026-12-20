@@ -35,6 +35,10 @@ namespace Dadeni.Core.Tests
         [TestCase("Add <card>Weak+</card>, Weak", "-1:Weak+ 4:Weak")]
         [TestCase("<color=red><card>Weak</card></color>", "-1:Weak!")]
         [TestCase("<card>Weak", "4:Weak")]
+        [TestCase("Gain <icon>Arrows</icon> <icon>Arrows</icon>", "1:Arrows# 1:Arrows#")]
+        [TestCase("<color=red><icon>Arrows</icon></color> Arrows", "1:Arrows!# 1:Arrows")]
+        [TestCase("<icon>Unknown</icon>", "")]
+        [TestCase("<icon>", "")]
         [TestCase("if 1 < 2 Weak > 1", "4:Weak")]
         [TestCase("Weak\nWeak", "4:Weak 4:Weak")]
         [TestCase("", "")]
@@ -44,7 +48,7 @@ namespace Dadeni.Core.Tests
             new AccentWordMatcher(Words).FindMatches(_text, _matches);
 
             Assert.AreEqual(_expected, string.Join(" ", _matches.Select(_match =>
-                $"{_match.WordIndex}:{AccentWordMatcher.GetMatchedText(_text, _match)}{(_match.HasExplicitColor ? "!" : string.Empty)}")));
+                $"{_match.WordIndex}:{AccentWordMatcher.GetMatchedText(_text, _match)}{(_match.HasExplicitColor ? "!" : string.Empty)}{(_match.IsIconOnly ? "#" : string.Empty)}")));
         }
     }
 }
