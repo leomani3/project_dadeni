@@ -15,7 +15,7 @@ PrefabInstance:
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_fontAsset
       value: 
-      objectReference: {fileID: 11400000, guid: 20e16e15bb8be274e86ac1ec810c918b, type: 2}
+      objectReference: {fileID: 11400000, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_fontSizeBase
       value: 30
@@ -23,7 +23,7 @@ PrefabInstance:
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 9222596237866965274, guid: 20e16e15bb8be274e86ac1ec810c918b, type: 2}
+      objectReference: {fileID: -1053741554786984334, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 1

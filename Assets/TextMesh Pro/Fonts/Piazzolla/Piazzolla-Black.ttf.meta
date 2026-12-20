@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 0208ab9fd0032f44e8ef497fc35d36cd
+guid: 45c32475aa1e4fd489c603e0adeb1b9c
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Cinzel
+  - Piazzolla
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

@@ -19,7 +19,7 @@ PrefabInstance:
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_fontAsset
       value: 
-      objectReference: {fileID: 11400000, guid: 56bc68eedd5d5664086bd3ce5aac3a4b, type: 2}
+      objectReference: {fileID: 11400000, guid: 54d05fa4d023fb348be732a2f484ea00, type: 2}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_fontSize
       value: 18
@@ -55,7 +55,7 @@ PrefabInstance:
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: -5759397651033611870, guid: 56bc68eedd5d5664086bd3ce5aac3a4b, type: 2}
+      objectReference: {fileID: 7533641381303467566, guid: 54d05fa4d023fb348be732a2f484ea00, type: 2}
     - target: {fileID: 3541017625767073961, guid: acc1640f81096ad42b8c5a48301c67b8, type: 3}
       propertyPath: m_text
       value: "Spawns a Bouncer. Push every unit around on collision \nDestroyed on turn end"

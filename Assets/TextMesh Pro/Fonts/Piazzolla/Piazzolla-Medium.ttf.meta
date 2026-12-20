@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: fe39e59abbf01184b8435cfd614c547a
+guid: 1dcab87eab83fc449854f7ce0f05a691
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Fira Sans
+  - Piazzolla
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
