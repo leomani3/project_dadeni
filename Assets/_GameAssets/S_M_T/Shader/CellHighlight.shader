@@ -253,7 +253,7 @@ Shader "Deckbuilder/CellHighlight"
                 float _head = min((_toTip * _slope - _side) / sqrt(1 + _slope * _slope), _notch);
                 float _distance = max(_body, _head) + _wobble * 0.02 - 0.03;
 
-                float _flow = frac((_toTip + _side * 0.8) / 0.9 + _Time.y * 0.9);
+                float _flow = 1 - frac((_toTip - _side * 0.8) / 0.9 + _Time.y * 0.9);
                 float _spark = smoothstep(0.55, 0.75, _flow) * (1 - smoothstep(0.9, 1, _flow));
 
                 half4 _color = half4(0, 0, 0, 0);
