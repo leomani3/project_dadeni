@@ -22,8 +22,7 @@ MonoBehaviour:
   m_badgeFace: {fileID: 21300000, guid: c5a89591e7a2ee247838b14ca6258791, type: 3}
   m_badgeBack: {fileID: 21300000, guid: e12c75772db55fb4c80fba3b10605d9a, type: 3}
   m_badgeNumberOffset: {x: 0, y: -0.06}
-  m_badgeBackSlide: {x: 0, y: 0.07}
-  m_badgeBackGrowth: 0
+  m_badgeAmountAndMaxOffset: {x: 0, y: -0.06}
   m_maxStat: 17
   m_startsCombatFull: 1
   m_refillsOnTurnStart: 0

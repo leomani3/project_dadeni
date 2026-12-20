@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Deckbuilder.Actions;
 using Deckbuilder.Cards;
+using Deckbuilder.Cards.Actions;
 using Deckbuilder.Combat;
 using Deckbuilder.Grid;
 using Sirenix.OdinInspector;
@@ -271,7 +272,7 @@ namespace Deckbuilder.Player
                 ShowOutcomePreviews(_card, _targets);
 
                 FaceAimedCell(_targetCell);
-                m_combatManager.ShowTargetingArrowThisFrame(Owner, _targetCell);
+                m_combatManager.ShowTargetingArrowThisFrame(Owner, _targetCell, GetArrowType(_targetCell == _entityCell));
             }
             else
             {
@@ -301,6 +302,15 @@ namespace Deckbuilder.Player
                 CameraManager.Instance.ClaimPointerPress();
                 _deckView.CancelSelection();
             }
+        }
+
+        private TargetingArrowType GetArrowType(bool _targetsOwnCell)
+        {
+            if (_targetsOwnCell)
+                return TargetingArrowType.PlayerTargetsSelf;
+
+            bool _hitsEnemy = m_targetedEntities.Exists(_entity => EntityCardAction.AreOpponents(Owner, _entity));
+            return _hitsEnemy ? TargetingArrowType.PlayerHitsEnemy : TargetingArrowType.PlayerMissesEnemies;
         }
 
         private void ShowOutcomePreviews(CardInstance _card, CardTargets _targets)

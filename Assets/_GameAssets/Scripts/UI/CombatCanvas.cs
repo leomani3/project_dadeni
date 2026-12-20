@@ -10,12 +10,10 @@ using UnityEngine.InputSystem;
 public class CombatCanvas : CanvasHandler
 {
     public Action onEndTurnClicked;
-    public Action onEndCombatClicked;
     public Action onLockPlacementClicked;
     public Action<CardPileType> onPileClicked;
 
     [SerializeField] private CustomButton _endTurnButton;
-    [SerializeField] private CustomButton _endCombatButton;
     [SerializeField, Required] private CustomButton _lockPlacementButton;
     [SerializeField, Required] private TurnBanner _turnBanner;
     [SerializeField, Required] private CombatDeckView _deckView;
@@ -40,7 +38,6 @@ public class CombatCanvas : CanvasHandler
     {
         base.Init();
         _endTurnButton.onClick += HandleEndTurnButtonClicked;
-        _endCombatButton.onClick += HandleEndCombatButtonClicked;
         _lockPlacementButton.onClick += HandleLockPlacementButtonClicked;
         _deckView.onUnaffordableCardRejected += HandleUnaffordableCardRejected;
         _drawPileButton.onClick += _ => onPileClicked?.Invoke(CardPileType.DrawPile);
@@ -145,11 +142,11 @@ public class CombatCanvas : CanvasHandler
         _deckView.SetInputBlocked(false);
     }
 
-    public void ShowTargetingArrowThisFrame(Vector3 fromWorldPosition, Vector3 toWorldPosition)
+    public void ShowTargetingArrowThisFrame(TargetingArrowRequest request)
     {
         Canvas canvas = _targetingArrowTemplate.GetComponentInParent<Canvas>(true);
         Camera canvasCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-        GetFreeTargetingArrow().ShowThisFrame(fromWorldPosition, toWorldPosition, CameraManager.Instance.MainCam, canvasCamera);
+        GetFreeTargetingArrow().ShowThisFrame(request, CameraManager.Instance.MainCam, canvasCamera);
     }
 
     private TargetingArrow GetFreeTargetingArrow()
@@ -178,11 +175,6 @@ public class CombatCanvas : CanvasHandler
     private void HandleEndTurnButtonClicked(int buttonIndex)
     {
         onEndTurnClicked?.Invoke();
-    }
-
-    private void HandleEndCombatButtonClicked(int buttonIndex)
-    {
-        onEndCombatClicked?.Invoke();
     }
 
     private void HandleLockPlacementButtonClicked(int buttonIndex)

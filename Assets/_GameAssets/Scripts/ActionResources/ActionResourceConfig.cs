@@ -17,8 +17,7 @@ namespace Deckbuilder.ActionResources
         [SerializeField, Required] private Sprite m_badgeFace;
         [SerializeField, Required] private Sprite m_badgeBack;
         [SerializeField, Tooltip("From the middle of the badge, as a portion of its size.")] private Vector2 m_badgeNumberOffset;
-        [SerializeField, Tooltip("How far the back layer travels, as a portion of the badge's size.")] private Vector2 m_badgeBackSlide;
-        [SerializeField, Tooltip("How much the back layer grows, 0.1 being 10%.")] private float m_badgeBackGrowth;
+        [SerializeField, Tooltip("Same, for the wider amount and max of the combat panel.")] private Vector2 m_badgeAmountAndMaxOffset;
         [SerializeField] private StatType m_maxStat;
         [SerializeField] private bool m_startsCombatFull = true;
         [SerializeField] private bool m_refillsOnTurnStart = true;
@@ -32,8 +31,7 @@ namespace Deckbuilder.ActionResources
         public Sprite BadgeFace => m_badgeFace;
         public Sprite BadgeBack => m_badgeBack;
         public Vector2 BadgeNumberOffset => m_badgeNumberOffset;
-        public Vector2 BadgeBackSlide => m_badgeBackSlide;
-        public float BadgeBackGrowth => m_badgeBackGrowth;
+        public Vector2 BadgeAmountAndMaxOffset => m_badgeAmountAndMaxOffset;
         public StatType MaxStat => m_maxStat;
         public bool StartsCombatFull => m_startsCombatFull;
         public bool RefillsOnTurnStart => m_refillsOnTurnStart;

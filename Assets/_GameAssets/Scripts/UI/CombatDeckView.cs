@@ -33,6 +33,7 @@ public class CombatDeckView : MonoBehaviour
     [SerializeField, Required] private RectTransform _cardContainer;
     [SerializeField, Required] private RectTransform _flightLayer;
     [SerializeField, Required] private CardTrail _trailPrefab;
+    [SerializeField, Required] private RectTransform _trailLayer;
     [SerializeField] private bool _showHotkeyLabels;
 
     [SerializeField, Required] private RectTransform _drawPileAnchor;
@@ -531,8 +532,7 @@ public class CombatDeckView : MonoBehaviour
         _view.RectTransform.SetParent(_flightLayer, false);
         _view.RectTransform.SetAsLastSibling();
 
-        CardTrail _trail = LeanPool.Spawn(_trailPrefab, _flightLayer);
-        _trail.rectTransform.SetAsFirstSibling();
+        CardTrail _trail = LeanPool.Spawn(_trailPrefab, _trailLayer);
         _trail.Follow(_view.RectTransform);
 
         _flyingViews.Add(_view);

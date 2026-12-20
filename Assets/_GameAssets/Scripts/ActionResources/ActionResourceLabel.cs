@@ -1,6 +1,5 @@
 using DG.Tweening;
 using Sirenix.OdinInspector;
-using TMPro;
 using UnityEngine;
 
 namespace Deckbuilder.ActionResources
@@ -10,7 +9,6 @@ namespace Deckbuilder.ActionResources
     {
         [SerializeField, Required] private RectTransform _rectTransform;
         [SerializeField, Required] private ResourceBadge _badge;
-        [SerializeField, Required] private TMP_Text _maxLabel;
         [SerializeField] private Color _numberColor = Color.white;
         [SerializeField] private Color _notEnoughColor = new Color(1f, 0.28f, 0.22f);
         [SerializeField, Min(0f)] private float _shakeDuration = 0.4f;
@@ -20,7 +18,7 @@ namespace Deckbuilder.ActionResources
         private Vector2 _restPosition;
         private Sequence _shakeTween;
 
-        public Canvas Canvas => _maxLabel.canvas;
+        public Canvas Canvas => _badge.NumberLabel.canvas;
 
         private void Reset()
         {
@@ -36,16 +34,13 @@ namespace Deckbuilder.ActionResources
         {
             _restPosition = position;
             _rectTransform.anchoredPosition = position;
-            _maxLabel.color = resource.Color;
-            _badge.Show(resource);
+            _badge.Show(resource, resource.BadgeAmountAndMaxOffset);
             SetAmount(0, 0);
         }
 
         public void SetAmount(int remaining, int max)
         {
-            _badge.NumberLabel.text = remaining.ToString();
-            _maxLabel.text = $"/{max}";
-            _badge.SetMoving(remaining > 0);
+            _badge.NumberLabel.text = $"{remaining}/{max}";
         }
 
         public void ShakeNotEnough()

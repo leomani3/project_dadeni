@@ -31,7 +31,7 @@
 
 ## Resource badges
 
-Action Points, Movement Points and Arrows are **abstract badges that hold a number**: one plain shape with a wide calm face, over a darker back layer that moves. They are deliberately simpler than the icons above.
+Action Points, Movement Points and Arrows are **abstract badges that hold a number**: one plain shape with a wide calm face, over a darker back layer. They are deliberately simpler than the icons above.
 
 | Resource | Shape | Back layer |
 |---|---|---|
@@ -47,7 +47,7 @@ Action Points, Movement Points and Arrows are **abstract badges that hold a numb
   ```
 
 - `Tools/ArtStyle/generate_resource_badges.py` cuts that sheet into both layers of each badge (`Sprites/UI/Resources/<Resource>_Face` and `_Back`), both flattened for use in text (`_Icon`), and `Effect_Energized`. It needs Pillow. `BOXES` sets where each layer sits on the shared canvas, so they line up when stacked.
-- **Only the combat panel showing the amount and the max is animated.** Badges on cards and icons in text stay still.
+- **Badges are never animated**, in the combat panel, on cards and in text.
 - A card description shows the icon once per point and never writes the resource's name.
 - The resource's `m_color`, used for text, stays close to the main colour of the face.
 - A new resource needs its own outline, not only its own colour, so a cost reads without its number.

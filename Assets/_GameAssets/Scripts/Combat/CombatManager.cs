@@ -111,7 +111,6 @@ namespace Deckbuilder.Combat
 
             m_combatCanvas = UIManager.Instance.GetCanvas<CombatCanvas>();
             m_combatCanvas.onEndTurnClicked += EndPlayerTurn;
-            m_combatCanvas.onEndCombatClicked += EndCombat;
             m_combatCanvas.onLockPlacementClicked += LockPlacement;
             m_combatCanvas.onPileClicked += ShowPile;
             m_combatCanvas.Open();
@@ -167,7 +166,6 @@ namespace Deckbuilder.Combat
                 return;
 
             m_combatCanvas.onEndTurnClicked -= EndPlayerTurn;
-            m_combatCanvas.onEndCombatClicked -= EndCombat;
             m_combatCanvas.onLockPlacementClicked -= LockPlacement;
             m_combatCanvas.onPileClicked -= ShowPile;
             m_combatCanvas.HidePile();
@@ -283,13 +281,19 @@ namespace Deckbuilder.Combat
             m_movePreviewCell = _cell;
         }
 
-        public void ShowTargetingArrowThisFrame(Entity _attacker, GridCell _targetCell)
+        public void ShowTargetingArrowThisFrame(Entity _attacker, GridCell _targetCell, TargetingArrowType _type)
         {
-            if (CardExecutor.GetEffectiveCell(_attacker) == _targetCell)
+            if (_type == TargetingArrowType.EnemyAttack && CardExecutor.GetEffectiveCell(_attacker) == _targetCell)
                 return;
 
             _attacker.TryGetModule(out EntityAnimationModule _animationModule);
-            m_combatCanvas.ShowTargetingArrowThisFrame(_animationModule.HitPoint.position, _targetCell.transform.position);
+            m_combatCanvas.ShowTargetingArrowThisFrame(new TargetingArrowRequest
+            {
+                attackerGround = _attacker.transform.position,
+                attackerHitPoint = _animationModule.HitPoint.position,
+                targetGround = _targetCell.transform.position,
+                type = _type,
+            });
         }
 
         private void LateUpdate()

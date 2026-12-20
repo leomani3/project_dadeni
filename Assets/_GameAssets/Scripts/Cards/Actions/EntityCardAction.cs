@@ -155,7 +155,7 @@ namespace Deckbuilder.Cards.Actions
             return false;
         }
 
-        private static bool AreOpponents(Entity _first, Entity _second)
+        public static bool AreOpponents(Entity _first, Entity _second)
         {
             _first.TryGetModule(out EntityTeamModule _firstTeam);
             _second.TryGetModule(out EntityTeamModule _secondTeam);
