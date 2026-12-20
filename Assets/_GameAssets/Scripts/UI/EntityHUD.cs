@@ -64,7 +64,6 @@ public class EntityHUD : MonoBehaviour
     [SerializeField] private HealthDisplay _detailedHealth = new HealthDisplay();
     [SerializeField] private IntentDisplay _compactIntent = new IntentDisplay();
     [SerializeField] private IntentDisplay _detailedIntent = new IntentDisplay();
-    [SerializeField, Required] private TMP_Text _intentOrderLabel;
     [SerializeField, Required] private RectTransform _statusEffectContainer;
     [SerializeField, Required] private StatusEffectDisplay _statusEffectDisplayPrefab;
     [SerializeField, Required] private StatusEffectDisplay _triggeredEffectDisplayPrefab;
@@ -72,7 +71,6 @@ public class EntityHUD : MonoBehaviour
     [SerializeField, Required] private TMP_Text _damagePreviewLabel;
     [SerializeField, Required] private GameObject _lethalIcon;
     [SerializeField, Required] private AccentText _outcomePreviewText;
-    [SerializeField, Tooltip("Where the turn order is drawn from the unit's feet, in world units on the ground: x toward the right of the screen, y toward its bottom.")] private Vector2 _intentOrderOffset = new Vector2(0.65f, 0.1f);
     [SerializeField] private Color _outcomeHealColor = new Color(0.36f, 0.9f, 0.36f);
     [SerializeField] private Color _valueColor = Color.white;
     [SerializeField] private Color _previewIncreaseColor = new Color(0.36f, 0.9f, 0.36f);
@@ -107,7 +105,6 @@ public class EntityHUD : MonoBehaviour
     private Vector2 _morphFrameRestSize;
     private string _shownOutcomePreview = string.Empty;
     private Transform _target;
-    private Transform _feet;
     private Tween _fadeTween;
     private Sequence _detailTween;
     private int _block;
@@ -177,10 +174,9 @@ public class EntityHUD : MonoBehaviour
         DOTween.Kill(_detailedHealth.blockBadge);
     }
 
-    public void Setup(Transform target, Transform feet, float currentHealth, float maxHealth, int block)
+    public void Setup(Transform target, float currentHealth, float maxHealth, int block)
     {
         _target = target;
-        _feet = feet;
         ApplyBlock(block, animate: false);
         _compactHealth.gauge.Setup(currentHealth, maxHealth);
         _detailedHealth.gauge.Setup(currentHealth, maxHealth);
@@ -209,20 +205,16 @@ public class EntityHUD : MonoBehaviour
         RefreshEffectDisplays();
     }
 
-    public void ShowIntent(Sprite icon, string value, int order)
+    public void ShowIntent(Sprite icon, string value)
     {
         ShowIntent(_compactIntent, icon, value);
         ShowIntent(_detailedIntent, icon, value);
-        _intentOrderLabel.gameObject.SetActive(true);
-        _intentOrderLabel.text = order.ToString(CultureInfo.InvariantCulture);
-        FollowTarget();
     }
 
     public void HideIntent()
     {
         _compactIntent.root.SetActive(false);
         _detailedIntent.root.SetActive(false);
-        _intentOrderLabel.gameObject.SetActive(false);
     }
 
     public void SetVisible(bool _visible, bool _instant)
@@ -622,17 +614,8 @@ public class EntityHUD : MonoBehaviour
 
     private void FollowTarget()
     {
-        Camera camera = CameraManager.Instance.MainCam;
-        Vector3 screenPosition = camera.WorldToScreenPoint(_target.position);
+        Vector3 screenPosition = CameraManager.Instance.MainCam.WorldToScreenPoint(_target.position);
         transform.position = screenPosition;
         Depth = screenPosition.z;
-
-        if (!_intentOrderLabel.gameObject.activeSelf)
-            return;
-
-        Vector3 screenRight = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
-        Vector3 screenDown = -Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
-        Vector3 offset = screenRight * _intentOrderOffset.x + screenDown * _intentOrderOffset.y;
-        _intentOrderLabel.transform.position = camera.WorldToScreenPoint(_feet.position + offset);
     }
 }

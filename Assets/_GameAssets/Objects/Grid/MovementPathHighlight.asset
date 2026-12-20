@@ -13,17 +13,23 @@ MonoBehaviour:
   m_Name: MovementPathHighlight
   m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Grid.CellHighlightStyle
   m_mode: 1
-  m_fillColor: {r: 1, g: 1, b: 1, a: 0.98}
-  m_centerColor: {r: 1, g: 1, b: 1, a: 0.98}
-  m_borderColor: {r: 0.015, g: 0.12, b: 0.045, a: 0.715}
-  m_borderWidth: 0.045
-  m_gradientPower: 1.4
-  m_cellScale: 1
-  m_glyphThickness: 0.155
-  m_glyphRadius: 0.18
-  m_glyphScale: 0.42
-  m_glyphSpacing: 0.45
-  m_highlightCoefficient: 1
-  m_heightOffset: 0.032
-  m_order: 30
-  m_blend: 1
+  m_order: 27
+  m_fillColor: {r: 0.9569, g: 0.9098, b: 0.7843, a: 1}
+  m_edgeColor: {r: 0.5608, g: 0.8902, b: 0.6078, a: 1}
+  m_inkColor: {r: 0.01961, g: 0.01961, b: 0.03922, a: 0.8}
+  m_glow: 1
+  m_pulse: 0
+  m_inkWidth: 0.05
+  m_inset: 0.05
+  m_cornerRadius: 0.14
+  m_edgeWidth: 0.06
+  m_centerFill: 0.6
+  m_fillFalloff: 0.35
+  m_hatchStrength: 0
+  m_cornerBracket: 0
+  m_crossSize: 0
+  m_wallColor: {r: 1, g: 0.2902, b: 0.102, a: 1}
+  m_wallHeight: 0
+  m_pathWidth: 0.15
+  m_arrowWidth: 0.46
+  m_arrowLength: 0.7

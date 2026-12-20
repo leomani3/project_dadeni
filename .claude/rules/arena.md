@@ -31,4 +31,22 @@ Editing the Width/Depth fields is a `DelayedFloatField`, so it applies on Enter 
 
 ### Cell highlights
 
+**Shape and colour each say one thing. Keep this language when adding a highlight**:
+
+| Meaning | Look | Style asset |
+|---|---|---|
+| Where a unit can walk, player or enemy alike | Green outline around the whole zone, light tint | `MovementRange` (one asset for both), `PlacementCell` |
+| Where a card can be aimed | Blue outline, light tint | `TargetZone` |
+| In range without line of sight | Darkened cell with an X, outside the outline | `TargetZoneBlocked`, `EnemyOutOfSight` |
+| What the card will hit | Gold cells behind a wall of flames | `EffectZone` |
+| What an enemy will hit | Red striped cells. **Stripes mean certain danger and nothing else** | `EnemyTelegraph` |
+| What a hovered enemy could reach | Red outline, light tint | `EnemyThreat` |
+| Cell under the cursor, aimed cell | Bone corner brackets | `HoveredCell`, `TargetCell` |
+
+- Zones are outlined as one shape: `CellHighlightMeshBuilder` tells `CellHighlight.shader` which of a cell's eight neighbours are outside the zone, and the shader draws the edge from that. The same mesh carries the flame wall (`m_wallHeight` above 0) and the path arrow (`Path` mode).
+- **Two tints never stack**: `CellHighlightSource.Set(cells, outlineOnlyCells)` keeps cells in the outline without filling them. `EnemyDirector` uses it so the movement zone sits inside the red reach outline untinted by it.
+- The player's own movement zone is hidden while an enemy is inspected (`CombatManager.IsInspectingEnemy`), since both are the same green.
+- Marked attacks and the attacks forecast to hit the player on the hovered move cell share one source (`EnemyDirector.RefreshDangerHighlight`).
+- `m_order` sets both the draw order and the height above the tiles.
+
 **No highlight is ever drawn on an obstacle cell**, because the tile would glow under the obstacle's model. `CellHighlightSource.Set` drops obstacle cells, so every highlight (hover, ranges, zones, telegraphs) follows the rule and callers pass their cells unfiltered. This is visual only: the zones used to resolve cards and enemy attacks still contain those cells.

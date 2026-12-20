@@ -40,7 +40,6 @@ namespace Deckbuilder.Enemies
 
         public EnemyIntent Intent { get; private set; }
         public bool IsFallingBack { get; private set; }
-        public int Order { get; private set; }
 
         private void Reset()
         {
@@ -102,9 +101,8 @@ namespace Deckbuilder.Enemies
             m_hud.HideIntent();
         }
 
-        public void ShowForecast(int _order, bool _isFallingBack, string _value)
+        public void ShowForecast(bool _isFallingBack, string _value)
         {
-            Order = _order;
             m_value = _value;
             IsFallingBack = _isFallingBack;
 
@@ -115,7 +113,7 @@ namespace Deckbuilder.Enemies
             }
 
             EnemyAbility _shown = _isFallingBack ? Intent.Ability.Fallback : Intent.Ability;
-            m_hud.ShowIntent(_shown.IntentIcon, _value, _order);
+            m_hud.ShowIntent(_shown.IntentIcon, _value);
         }
 
         public void HideForecast()

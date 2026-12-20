@@ -27,6 +27,8 @@ namespace Deckbuilder.Enemies
         private readonly HashSet<Entity> m_enemiesShowingPath = new();
         private readonly List<GridCell> m_threatCells = new();
         private readonly List<GridCell> m_telegraphCells = new();
+        private readonly List<GridCell> m_forecastHitCells = new();
+        private readonly List<GridCell> m_dangerCells = new();
         private readonly List<GridCell> m_pathCells = new();
         private readonly HashSet<Vector2Int> m_avoidedCells = new();
         private readonly HashSet<Vector2Int> m_rangeCells = new();
@@ -94,13 +96,13 @@ namespace Deckbuilder.Enemies
             TacticalBoard _board = BuildBoard(_playerPreviewCellOrNull != null ? _player : null, _playerPreviewCellOrNull);
             Dictionary<Entity, UnitOutcomePreview> _carriedUnits = new Dictionary<Entity, UnitOutcomePreview>();
             int _playerId = GetId(_player);
-            int _order = 0;
             IReadOnlyList<Entity> _enemies = m_combatManager.Enemies;
             TacticalBoard _boardBeforeEnemiesMove = _board.Clone();
 
             m_threatCells.Clear();
             m_movementRangeCells.Clear();
             m_outOfSightCells.Clear();
+            m_forecastHitCells.Clear();
             m_enemiesShowingPath.Clear();
 
             for (int _index = 0; _index < _enemies.Count; _index++)
@@ -112,7 +114,6 @@ namespace Deckbuilder.Enemies
                 if (_intent == null)
                     continue;
 
-                _order++;
                 int _enemyId = GetId(_enemy);
 
                 if (!_board.HasUnit(_enemyId))
@@ -124,15 +125,23 @@ namespace Deckbuilder.Enemies
                 CollectAvoidedCells(_enemy, _index + 1);
                 EnemyPlanner.Plan(_board, BuildRequest(_enemy, _intent, GetMaxMovementPoints(_enemy)), m_plan);
                 CardInstance _card = m_plan.CanAct ? _intent.Card : _intent.FallbackCardOrNull;
-                _module.ShowForecast(_order, !m_plan.CanAct, FormatIntentValue(_enemy, _intent, _card));
+                _module.ShowForecast(!m_plan.CanAct, FormatIntentValue(_enemy, _intent, _card));
 
                 bool _hitsPlayer = m_plan.CanAct && m_plan.HitUnitIds.Contains(_playerId);
 
                 if (_enemy == _hoveredEntityOrNull)
                     ShowRange(_boardBeforeEnemiesMove, _enemy, _intent);
 
-                if (_enemy == _hoveredEntityOrNull || (_playerPreviewCellOrNull != null && _hitsPlayer))
-                    ShowDetails(_enemy, m_plan);
+                bool _hitsPreviewedPlayer = _playerPreviewCellOrNull != null && _hitsPlayer;
+
+                if (RevealsMovement && (_enemy == _hoveredEntityOrNull || _hitsPreviewedPlayer))
+                    ShowPath(_enemy, m_plan);
+
+                if (_hitsPreviewedPlayer)
+                {
+                    foreach (Vector2Int _coordinate in m_plan.EffectCells)
+                        m_forecastHitCells.Add(Grid.GetCell(_coordinate));
+                }
 
                 List<Entity> _entitiesInZone = CollectEntitiesInZone(_board, _card, _enemyId);
                 EnemyPlanner.ApplyToBoard(_board, _enemyId, m_plan);
@@ -150,9 +159,10 @@ namespace Deckbuilder.Enemies
                 }
             }
 
-            m_threatHighlight.Set(m_threatCells);
+            m_threatHighlight.Set(m_threatCells, m_movementRangeCells);
             m_movementRangeHighlight.Set(m_movementRangeCells);
             m_outOfSightHighlight.Set(m_outOfSightCells);
+            RefreshDangerHighlight();
             ClearPathsNotShown();
         }
 
@@ -161,6 +171,8 @@ namespace Deckbuilder.Enemies
             m_threatHighlight.Clear();
             m_movementRangeHighlight.Clear();
             m_outOfSightHighlight.Clear();
+            m_forecastHitCells.Clear();
+            RefreshDangerHighlight();
             m_enemiesShowingPath.Clear();
             ClearPathsNotShown();
         }
@@ -219,7 +231,15 @@ namespace Deckbuilder.Enemies
                 m_telegraphCells.AddRange(Grid.GetCellsInZone(_intent.LockedCellOrNull.Coordinate, _zone.Shape, _zone.MaxRange, _zone.MinRange));
             }
 
-            m_telegraphHighlight.Set(m_telegraphCells);
+            RefreshDangerHighlight();
+        }
+
+        private void RefreshDangerHighlight()
+        {
+            m_dangerCells.Clear();
+            m_dangerCells.AddRange(m_telegraphCells);
+            m_dangerCells.AddRange(m_forecastHitCells);
+            m_telegraphHighlight.Set(m_dangerCells);
         }
 
         private void CollectAvoidedCells(Entity _actor, int _firstPendingIndex)
@@ -262,6 +282,9 @@ namespace Deckbuilder.Enemies
 
                 foreach (Vector2Int _coordinate in m_rangeCells)
                     m_movementRangeCells.Add(Grid.GetCell(_coordinate));
+
+                if (m_movementRangeCells.Count > 0)
+                    m_movementRangeCells.Add(Grid.GetCell(_board.GetUnit(_enemyId).Coordinate));
             }
 
             if (_intent.LockedCellOrNull != null)
@@ -285,25 +308,21 @@ namespace Deckbuilder.Enemies
                 AddThreatCell(Grid.GetCell(_coordinate));
 
             foreach (Vector2Int _coordinate in m_outOfSightCoordinates)
-                m_outOfSightCells.Add(Grid.GetCell(_coordinate));
+            {
+                GridCell _cell = Grid.GetCell(_coordinate);
+
+                if (!m_movementRangeCells.Contains(_cell))
+                    m_outOfSightCells.Add(_cell);
+            }
+
+            foreach (GridCell _cell in m_movementRangeCells)
+                AddThreatCell(_cell);
         }
 
         private void AddThreatCell(GridCell _cell)
         {
             if (!m_threatCells.Contains(_cell))
                 m_threatCells.Add(_cell);
-        }
-
-        private void ShowDetails(Entity _enemy, EnemyPlan _plan)
-        {
-            if (RevealsMovement)
-                ShowPath(_enemy, _plan);
-
-            if (!_plan.CanAct)
-                return;
-
-            foreach (Vector2Int _coordinate in _plan.EffectCells)
-                AddThreatCell(Grid.GetCell(_coordinate));
         }
 
         private void ShowPath(Entity _enemy, EnemyPlan _plan)

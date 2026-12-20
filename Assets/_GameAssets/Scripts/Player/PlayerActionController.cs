@@ -193,7 +193,7 @@ namespace Deckbuilder.Player
         {
             int _movementPoints = GetRemainingMovementPoints();
             m_grid.GetReachableCells(_entityCell, _movementPoints, m_reachableCells);
-            m_movementRangeHighlight.Set(m_reachableCells);
+            ShowMovementRange(_entityCell);
 
             bool _canMoveToHoveredCell = _canConfirmMove
                 && m_hoveredCell != null
@@ -216,6 +216,20 @@ namespace Deckbuilder.Player
                 EnqueueMove();
                 SetMoveModeActive(false);
             }
+        }
+
+        private void ShowMovementRange(GridCell _entityCell)
+        {
+            if (m_reachableCells.Count == 0 || m_combatManager.IsInspectingEnemy)
+            {
+                m_movementRangeHighlight.Clear();
+                return;
+            }
+
+            m_zoneCells.Clear();
+            m_zoneCells.Add(_entityCell);
+            m_zoneCells.AddRange(m_reachableCells);
+            m_movementRangeHighlight.Set(m_zoneCells);
         }
 
         private void SetMoveModeActive(bool _isActive)

@@ -6,17 +6,30 @@ namespace Deckbuilder.Grid
 {
     public class CellHighlightSource
     {
-        private static readonly int ModeId = Shader.PropertyToID("_Mode");
+        private const float BaseHeight = 0.012f;
+        private const float HeightPerOrder = 0.0008f;
+
         private static readonly int FillColorId = Shader.PropertyToID("_FillColor");
-        private static readonly int CenterColorId = Shader.PropertyToID("_CenterColor");
-        private static readonly int BorderColorId = Shader.PropertyToID("_BorderColor");
-        private static readonly int BorderWidthId = Shader.PropertyToID("_BorderWidth");
-        private static readonly int GradientPowerId = Shader.PropertyToID("_GradientPower");
-        private static readonly int GlyphThicknessId = Shader.PropertyToID("_GlyphThickness");
-        private static readonly int GlyphRadiusId = Shader.PropertyToID("_GlyphRadius");
-        private static readonly int HighlightCoefId = Shader.PropertyToID("_HighlightCoef");
-        private static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend");
-        private static readonly int DstBlendId = Shader.PropertyToID("_DstBlend");
+        private static readonly int EdgeColorId = Shader.PropertyToID("_EdgeColor");
+        private static readonly int InkColorId = Shader.PropertyToID("_InkColor");
+        private static readonly int GlowId = Shader.PropertyToID("_Glow");
+        private static readonly int PulseId = Shader.PropertyToID("_Pulse");
+        private static readonly int InkWidthId = Shader.PropertyToID("_InkWidth");
+        private static readonly int InsetId = Shader.PropertyToID("_Inset");
+        private static readonly int CornerRadiusId = Shader.PropertyToID("_CornerRadius");
+        private static readonly int EdgeWidthId = Shader.PropertyToID("_EdgeWidth");
+        private static readonly int CenterFillId = Shader.PropertyToID("_CenterFill");
+        private static readonly int FillFalloffId = Shader.PropertyToID("_FillFalloff");
+        private static readonly int HatchStrengthId = Shader.PropertyToID("_HatchStrength");
+        private static readonly int CornerBracketId = Shader.PropertyToID("_CornerBracket");
+        private static readonly int CrossSizeId = Shader.PropertyToID("_CrossSize");
+        private static readonly int WallColorId = Shader.PropertyToID("_WallColor");
+        private static readonly int WallHeightId = Shader.PropertyToID("_WallHeight");
+        private static readonly int PathWidthId = Shader.PropertyToID("_PathWidth");
+        private static readonly int ArrowWidthId = Shader.PropertyToID("_ArrowWidth");
+        private static readonly int ArrowLengthId = Shader.PropertyToID("_ArrowLength");
+
+        private static readonly GridCell[] s_noCells = { };
 
         private readonly ArenaGrid m_grid;
         private readonly GameObject m_gameObject;
@@ -28,6 +41,7 @@ namespace Deckbuilder.Grid
         private readonly List<GridCell> m_cells = new();
         private readonly List<GridCell> m_pendingCells = new();
         private readonly HashSet<GridCell> m_pendingCellSet = new();
+        private readonly HashSet<GridCell> m_outlineOnlyCells = new();
 
         private CellHighlightStyle m_style;
         private bool m_isVisible = true;
@@ -67,6 +81,11 @@ namespace Deckbuilder.Grid
 
         public void Set(IEnumerable<GridCell> _cells)
         {
+            Set(_cells, s_noCells);
+        }
+
+        public void Set(IEnumerable<GridCell> _cells, IEnumerable<GridCell> _outlineOnlyCells)
+        {
             m_pendingCells.Clear();
             m_pendingCellSet.Clear();
 
@@ -76,11 +95,14 @@ namespace Deckbuilder.Grid
                     m_pendingCells.Add(_cell);
             }
 
-            if (IsSameAsCurrent(m_pendingCells))
+            if (IsSameAsCurrent(m_pendingCells) && m_outlineOnlyCells.SetEquals(_outlineOnlyCells))
                 return;
 
             m_cells.Clear();
             m_cells.AddRange(m_pendingCells);
+
+            m_outlineOnlyCells.Clear();
+            m_outlineOnlyCells.UnionWith(_outlineOnlyCells);
 
             IsDirty = true;
         }
@@ -152,22 +174,30 @@ namespace Deckbuilder.Grid
                 return;
             }
 
-            m_transform.localPosition = new Vector3(0f, m_style.HeightOffset, 0f);
+            m_transform.localPosition = new Vector3(0f, BaseHeight + m_style.Order * HeightPerOrder, 0f);
             m_meshRenderer.sortingOrder = m_style.Order;
 
-            m_material.SetFloat(ModeId, (float)m_style.Mode);
             m_material.SetColor(FillColorId, m_style.FillColor);
-            m_material.SetColor(CenterColorId, m_style.CenterColor);
-            m_material.SetColor(BorderColorId, m_style.BorderColor);
-            m_material.SetFloat(BorderWidthId, m_style.BorderWidth);
-            m_material.SetFloat(GradientPowerId, m_style.GradientPower);
-            m_material.SetFloat(GlyphThicknessId, m_style.GlyphThickness);
-            m_material.SetFloat(GlyphRadiusId, m_style.GlyphRadius);
-            m_material.SetFloat(HighlightCoefId, m_style.HighlightCoefficient);
-            m_material.SetFloat(SrcBlendId, (float)BlendMode.One);
-            m_material.SetFloat(DstBlendId, (float)(m_style.Blend == CellHighlightBlend.Additive ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
+            m_material.SetColor(EdgeColorId, m_style.EdgeColor);
+            m_material.SetColor(InkColorId, m_style.InkColor);
+            m_material.SetFloat(GlowId, m_style.Glow);
+            m_material.SetFloat(PulseId, m_style.Pulse);
+            m_material.SetFloat(InkWidthId, m_style.InkWidth);
+            m_material.SetFloat(InsetId, m_style.Inset);
+            m_material.SetFloat(CornerRadiusId, m_style.CornerRadius);
+            m_material.SetFloat(EdgeWidthId, m_style.EdgeWidth);
+            m_material.SetFloat(CenterFillId, m_style.CenterFill);
+            m_material.SetFloat(FillFalloffId, m_style.FillFalloff);
+            m_material.SetFloat(HatchStrengthId, m_style.HatchStrength);
+            m_material.SetFloat(CornerBracketId, m_style.CornerBracket);
+            m_material.SetFloat(CrossSizeId, m_style.CrossSize);
+            m_material.SetColor(WallColorId, m_style.WallColor);
+            m_material.SetFloat(WallHeightId, m_style.WallHeight);
+            m_material.SetFloat(PathWidthId, m_style.PathWidth);
+            m_material.SetFloat(ArrowWidthId, m_style.ArrowWidth);
+            m_material.SetFloat(ArrowLengthId, m_style.ArrowLength);
 
-            _meshBuilder.Build(m_cells, m_grid.CellSize, m_style, m_mesh);
+            _meshBuilder.Build(m_cells, m_outlineOnlyCells, m_grid.CellSize, m_style, m_mesh);
         }
     }
 }

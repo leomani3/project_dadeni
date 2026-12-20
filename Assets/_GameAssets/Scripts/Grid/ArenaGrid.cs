@@ -326,11 +326,6 @@ namespace Deckbuilder.Grid
             return GetCellsOfType(CellType.AllySpawn);
         }
 
-        public IReadOnlyList<GridCell> GetEnemySpawnCells()
-        {
-            return GetCellsOfType(CellType.EnemySpawn);
-        }
-
         public List<GridCell> GetFreeSpawnCells(CellType _spawnCellType, bool _randomOrder = false)
         {
             List<GridCell> _freeCells = new();

@@ -5,133 +5,208 @@ namespace Deckbuilder.Grid
 {
     public class CellHighlightMeshBuilder
     {
-        private const float TurnDotScale = 0.75f;
-        private const float ArrivalDotScale = 1.4f;
-        private const float DotClearanceRatio = 0.45f;
-        private const float DotGlyph = 1f;
-        private const float ChevronGlyph = 0f;
+        private const float ZoneSurface = 0f;
+        private const float WallSurface = 1f;
+        private const float PathSurface = 2f;
+        private const float PathStartRatio = 0.3f;
+        private const float PathTipRatio = 0.16f;
+        private const float PathTurnRatio = 0.42f;
+        private const int PathTurnSteps = 8;
+
+        private static readonly Vector2Int[] s_sides = { Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down };
 
         private readonly List<Vector3> m_vertices = new();
-        private readonly List<Vector2> m_uvs = new();
-        private readonly List<Vector2> m_glyphs = new();
+        private readonly List<Vector4> m_surfaces = new();
+        private readonly List<Vector4> m_openSides = new();
+        private readonly List<Vector4> m_openCorners = new();
         private readonly List<int> m_triangles = new();
+        private readonly HashSet<Vector2Int> m_coordinates = new();
+        private readonly List<Vector3> m_pathPoints = new();
 
-        public void Build(IReadOnlyList<GridCell> _cells, float _cellSize, CellHighlightStyle _style, Mesh _mesh)
+        public void Build(IReadOnlyList<GridCell> _cells, ICollection<GridCell> _outlineOnlyCells, float _cellSize, CellHighlightStyle _style, Mesh _mesh)
         {
             m_vertices.Clear();
-            m_uvs.Clear();
-            m_glyphs.Clear();
+            m_surfaces.Clear();
+            m_openSides.Clear();
+            m_openCorners.Clear();
             m_triangles.Clear();
 
             if (_style.Mode == CellHighlightMode.Path)
                 AppendPath(_cells, _cellSize, _style);
             else
-                AppendCellQuads(_cells, _cellSize, _cellSize * _style.CellScale);
+                AppendZone(_cells, _outlineOnlyCells, _cellSize, _style);
 
             _mesh.Clear();
             _mesh.SetVertices(m_vertices);
-            _mesh.SetUVs(0, m_uvs);
-            _mesh.SetUVs(1, m_glyphs);
+            _mesh.SetUVs(0, m_surfaces);
+            _mesh.SetUVs(1, m_openSides);
+            _mesh.SetUVs(2, m_openCorners);
             _mesh.SetTriangles(m_triangles, 0);
             _mesh.RecalculateBounds();
         }
 
-        private void AppendCellQuads(IReadOnlyList<GridCell> _cells, float _cellSize, float _quadSize)
+        private void AppendZone(IReadOnlyList<GridCell> _cells, ICollection<GridCell> _outlineOnlyCells, float _cellSize, CellHighlightStyle _style)
         {
+            m_coordinates.Clear();
+
             foreach (GridCell _cell in _cells)
-                AppendQuad(CoordinateToLocalPosition(_cell.Coordinate, _cellSize), Vector3.right, Vector3.forward, _quadSize, 0f);
+                m_coordinates.Add(_cell.Coordinate);
+
+            foreach (GridCell _cell in _cells)
+                AppendCell(_cell.Coordinate, _outlineOnlyCells.Contains(_cell) ? 0f : 1f, _cellSize);
+
+            if (_style.WallHeight <= 0f)
+                return;
+
+            foreach (GridCell _cell in _cells)
+            {
+                foreach (Vector2Int _side in s_sides)
+                {
+                    if (!m_coordinates.Contains(_cell.Coordinate + _side))
+                        AppendWall(_cell.Coordinate, _side, _cellSize, _style);
+                }
+            }
+        }
+
+        private void AppendCell(Vector2Int _coordinate, float _fill, float _cellSize)
+        {
+            Vector3 _center = CoordinateToLocalPosition(_coordinate, _cellSize);
+            float _half = _cellSize * 0.5f;
+
+            Vector4 _openSides = new Vector4(
+                GetOpenness(_coordinate, 1, 0),
+                GetOpenness(_coordinate, 0, 1),
+                GetOpenness(_coordinate, -1, 0),
+                GetOpenness(_coordinate, 0, -1));
+
+            Vector4 _openCorners = new Vector4(
+                GetOpenness(_coordinate, 1, 1),
+                GetOpenness(_coordinate, -1, 1),
+                GetOpenness(_coordinate, -1, -1),
+                GetOpenness(_coordinate, 1, -1));
+
+            AppendVertex(_center + new Vector3(-_half, 0f, -_half), new Vector4(0f, 0f, ZoneSurface, _fill), _openSides, _openCorners);
+            AppendVertex(_center + new Vector3(_half, 0f, -_half), new Vector4(1f, 0f, ZoneSurface, _fill), _openSides, _openCorners);
+            AppendVertex(_center + new Vector3(_half, 0f, _half), new Vector4(1f, 1f, ZoneSurface, _fill), _openSides, _openCorners);
+            AppendVertex(_center + new Vector3(-_half, 0f, _half), new Vector4(0f, 1f, ZoneSurface, _fill), _openSides, _openCorners);
+            AppendLastFourVerticesAsQuad();
+        }
+
+        private void AppendWall(Vector2Int _coordinate, Vector2Int _side, float _cellSize, CellHighlightStyle _style)
+        {
+            Vector2Int _along = new Vector2Int(Mathf.Abs(_side.y), Mathf.Abs(_side.x));
+            Vector3 _outward = new Vector3(_side.x, 0f, _side.y);
+            Vector3 _direction = new Vector3(_along.x, 0f, _along.y);
+            float _inset = (_style.Inset + _style.EdgeWidth * 0.5f) * _cellSize;
+            float _half = _cellSize * 0.5f;
+
+            Vector3 _base = CoordinateToLocalPosition(_coordinate, _cellSize) + _outward * (_half - _inset);
+            Vector3 _start = _base - _direction * (_half + GetWallExtension(_coordinate, _side, -_along, _inset));
+            Vector3 _end = _base + _direction * (_half + GetWallExtension(_coordinate, _side, _along, _inset));
+            Vector3 _height = Vector3.up * _style.WallHeight;
+
+            AppendVertex(_start, new Vector4(_start.x + _start.z, 0f, WallSurface, 0f), Vector4.zero, Vector4.zero);
+            AppendVertex(_end, new Vector4(_end.x + _end.z, 0f, WallSurface, 0f), Vector4.zero, Vector4.zero);
+            AppendVertex(_end + _height, new Vector4(_end.x + _end.z, 1f, WallSurface, 0f), Vector4.zero, Vector4.zero);
+            AppendVertex(_start + _height, new Vector4(_start.x + _start.z, 1f, WallSurface, 0f), Vector4.zero, Vector4.zero);
+            AppendLastFourVerticesAsQuad();
+        }
+
+        private float GetWallExtension(Vector2Int _coordinate, Vector2Int _side, Vector2Int _along, float _inset)
+        {
+            if (!m_coordinates.Contains(_coordinate + _along))
+                return -_inset;
+
+            return m_coordinates.Contains(_coordinate + _along + _side) ? _inset : 0f;
         }
 
         private void AppendPath(IReadOnlyList<GridCell> _cells, float _cellSize, CellHighlightStyle _style)
         {
-            int _stepCount = _cells.Count - 1;
-
-            if (_stepCount < 1)
+            if (_cells.Count < 2)
                 return;
 
-            float _size = _cellSize * _style.GlyphScale;
-            float _spacing = Mathf.Max(0.05f, _style.GlyphSpacing) * _cellSize;
-            float _length = _stepCount * _cellSize;
-            float _turnClearance = (_size * TurnDotScale + _size) * DotClearanceRatio;
-            float _arrivalClearance = (_size * ArrivalDotScale + _size) * DotClearanceRatio;
+            CollectPathPoints(_cells, _cellSize);
 
-            for (float _travelled = _spacing * 0.5f; _travelled < _length; _travelled += _spacing)
+            float _length = 0f;
+
+            for (int _i = 1; _i < m_pathPoints.Count; _i++)
+                _length += Vector3.Distance(m_pathPoints[_i - 1], m_pathPoints[_i]);
+
+            float _halfWidth = Mathf.Max(_style.PathWidth, _style.ArrowWidth) + _style.InkWidth;
+            float _remaining = _length;
+
+            for (int _i = 0; _i < m_pathPoints.Count; _i++)
             {
-                if (_length - _travelled < _arrivalClearance || IsNearATurn(_cells, _cellSize, _travelled, _turnClearance))
-                    continue;
+                if (_i > 0)
+                    _remaining -= Vector3.Distance(m_pathPoints[_i - 1], m_pathPoints[_i]);
 
-                int _step = Mathf.Min((int)(_travelled / _cellSize), _stepCount - 1);
-
-                Vector3 _from = CoordinateToLocalPosition(_cells[_step].Coordinate, _cellSize);
-                Vector3 _to = CoordinateToLocalPosition(_cells[_step + 1].Coordinate, _cellSize);
-
-                Vector3 _forward = (_to - _from).normalized;
+                Vector3 _forward = (m_pathPoints[Mathf.Min(_i + 1, m_pathPoints.Count - 1)] - m_pathPoints[Mathf.Max(_i - 1, 0)]).normalized;
                 Vector3 _right = new Vector3(_forward.z, 0f, -_forward.x);
 
-                AppendQuad(Vector3.Lerp(_from, _to, (_travelled - _step * _cellSize) / _cellSize), _right, _forward, _size, ChevronGlyph);
-            }
+                AppendVertex(m_pathPoints[_i] - _right * _halfWidth, new Vector4(-_halfWidth, _remaining, PathSurface, _length), Vector4.zero, Vector4.zero);
+                AppendVertex(m_pathPoints[_i] + _right * _halfWidth, new Vector4(_halfWidth, _remaining, PathSurface, _length), Vector4.zero, Vector4.zero);
 
-            for (int _step = 1; _step < _stepCount; _step++)
-            {
-                if (!IsTurn(_cells, _step))
+                if (_i == 0)
                     continue;
 
-                AppendQuad(CoordinateToLocalPosition(_cells[_step].Coordinate, _cellSize), Vector3.right, Vector3.forward, _size * TurnDotScale, DotGlyph);
+                int _next = m_vertices.Count - 2;
+                AppendTriangle(_next - 2, _next, _next + 1);
+                AppendTriangle(_next - 2, _next + 1, _next - 1);
             }
-
-            AppendQuad(CoordinateToLocalPosition(_cells[^1].Coordinate, _cellSize), Vector3.right, Vector3.forward, _size * ArrivalDotScale, DotGlyph);
         }
 
-        private static bool IsNearATurn(IReadOnlyList<GridCell> _cells, float _cellSize, float _travelled, float _clearance)
+        private void CollectPathPoints(IReadOnlyList<GridCell> _cells, float _cellSize)
         {
-            for (int _step = 1; _step < _cells.Count - 1; _step++)
+            m_pathPoints.Clear();
+
+            Vector3 _first = CoordinateToLocalPosition(_cells[0].Coordinate, _cellSize);
+            Vector3 _second = CoordinateToLocalPosition(_cells[1].Coordinate, _cellSize);
+            Vector3 _last = CoordinateToLocalPosition(_cells[^1].Coordinate, _cellSize);
+            Vector3 _beforeLast = CoordinateToLocalPosition(_cells[^2].Coordinate, _cellSize);
+
+            m_pathPoints.Add(Vector3.Lerp(_first, _second, PathStartRatio));
+
+            for (int _i = 1; _i < _cells.Count - 1; _i++)
             {
-                if (IsTurn(_cells, _step) && Mathf.Abs(_travelled - _step * _cellSize) < _clearance)
-                    return true;
+                Vector3 _corner = CoordinateToLocalPosition(_cells[_i].Coordinate, _cellSize);
+                Vector3 _entry = Vector3.Lerp(_corner, CoordinateToLocalPosition(_cells[_i - 1].Coordinate, _cellSize), PathTurnRatio);
+                Vector3 _exit = Vector3.Lerp(_corner, CoordinateToLocalPosition(_cells[_i + 1].Coordinate, _cellSize), PathTurnRatio);
+
+                for (int _step = 0; _step <= PathTurnSteps; _step++)
+                {
+                    float _progress = (float)_step / PathTurnSteps;
+                    m_pathPoints.Add(Vector3.Lerp(Vector3.Lerp(_entry, _corner, _progress), Vector3.Lerp(_corner, _exit, _progress), _progress));
+                }
             }
 
-            return false;
+            m_pathPoints.Add(_last + (_last - _beforeLast) * PathTipRatio);
         }
 
-        private static bool IsTurn(IReadOnlyList<GridCell> _cells, int _index)
+        private float GetOpenness(Vector2Int _coordinate, int _x, int _y)
         {
-            if (_index <= 0 || _index >= _cells.Count - 1)
-                return false;
-
-            return _cells[_index].Coordinate - _cells[_index - 1].Coordinate != _cells[_index + 1].Coordinate - _cells[_index].Coordinate;
+            return m_coordinates.Contains(_coordinate + new Vector2Int(_x, _y)) ? 0f : 1f;
         }
 
-        private void AppendQuad(Vector3 _center, Vector3 _right, Vector3 _forward, float _size, float _glyph)
+        private void AppendVertex(Vector3 _position, Vector4 _surface, Vector4 _openSides, Vector4 _openCorners)
         {
-            float _half = _size * 0.5f;
-            Vector3 _acrossOffset = _right * _half;
-            Vector3 _alongOffset = _forward * _half;
+            m_vertices.Add(_position);
+            m_surfaces.Add(_surface);
+            m_openSides.Add(_openSides);
+            m_openCorners.Add(_openCorners);
+        }
 
-            int _baseIndex = m_vertices.Count;
+        private void AppendLastFourVerticesAsQuad()
+        {
+            int _first = m_vertices.Count - 4;
+            AppendTriangle(_first, _first + 3, _first + 2);
+            AppendTriangle(_first, _first + 2, _first + 1);
+        }
 
-            m_vertices.Add(_center - _acrossOffset - _alongOffset);
-            m_vertices.Add(_center + _acrossOffset - _alongOffset);
-            m_vertices.Add(_center + _acrossOffset + _alongOffset);
-            m_vertices.Add(_center - _acrossOffset + _alongOffset);
-
-            m_uvs.Add(new Vector2(0f, 0f));
-            m_uvs.Add(new Vector2(1f, 0f));
-            m_uvs.Add(new Vector2(1f, 1f));
-            m_uvs.Add(new Vector2(0f, 1f));
-
-            Vector2 _glyphData = new Vector2(_glyph, 0f);
-            m_glyphs.Add(_glyphData);
-            m_glyphs.Add(_glyphData);
-            m_glyphs.Add(_glyphData);
-            m_glyphs.Add(_glyphData);
-
-            m_triangles.Add(_baseIndex);
-            m_triangles.Add(_baseIndex + 3);
-            m_triangles.Add(_baseIndex + 2);
-
-            m_triangles.Add(_baseIndex);
-            m_triangles.Add(_baseIndex + 2);
-            m_triangles.Add(_baseIndex + 1);
+        private void AppendTriangle(int _a, int _b, int _c)
+        {
+            m_triangles.Add(_a);
+            m_triangles.Add(_b);
+            m_triangles.Add(_c);
         }
 
         private static Vector3 CoordinateToLocalPosition(Vector2Int _coordinate, float _cellSize)

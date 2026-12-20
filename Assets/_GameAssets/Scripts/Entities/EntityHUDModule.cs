@@ -32,6 +32,8 @@ public class EntityHUDModule : EntityModule
     private readonly Queue<PendingFloatingText> _pendingFloatingTexts = new Queue<PendingFloatingText>();
     private readonly List<float> _floatingTextSlotReleaseTimes = new List<float>();
 
+    public bool IsHidden { get; set; }
+
     public override void OnAllModuleInitialized()
     {
         base.OnAllModuleInitialized();
@@ -58,6 +60,7 @@ public class EntityHUDModule : EntityModule
         _pendingFloatingTexts.Clear();
         _floatingTextSlotReleaseTimes.Clear();
         _isHovered = false;
+        IsHidden = false;
 
         if (_healthModule == null)
             return;
@@ -82,7 +85,7 @@ public class EntityHUDModule : EntityModule
             if (!_isOutcomePreviewShownThisFrame)
                 _hud.HideOutcomePreview();
 
-            _hud.SetVisible(true, false);
+            _hud.SetVisible(!IsHidden, false);
             _hud.SetDetailed(IsDetailed());
         }
 
@@ -102,9 +105,9 @@ public class EntityHUDModule : EntityModule
         _hud.ShowOutcomePreview(unit);
     }
 
-    public void ShowIntent(Sprite icon, string value, int order)
+    public void ShowIntent(Sprite icon, string value)
     {
-        _hud.ShowIntent(icon, value, order);
+        _hud.ShowIntent(icon, value);
     }
 
     public void SetHovered(bool isHovered)
@@ -136,7 +139,7 @@ public class EntityHUDModule : EntityModule
     {
         _runCanvas = UIManager.Instance.GetCanvas<RunCanvas>();
         _hud = _runCanvas.SpawnEntityHUD(_hudPrefab);
-        _hud.Setup(_hudAnchor, transform, _healthModule.MaxHealth, _healthModule.MaxHealth, _healthModule.Block);
+        _hud.Setup(_hudAnchor, _healthModule.MaxHealth, _healthModule.MaxHealth, _healthModule.Block);
         _lastBlock = _healthModule.Block;
     }
 

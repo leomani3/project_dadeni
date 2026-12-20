@@ -28,7 +28,6 @@ namespace Deckbuilder.Combat
         [SerializeField] private LayerMask m_cellLayerMask = ~0;
         [SerializeField, Required] private CellHighlightStyle m_placementCellStyle;
         [SerializeField, Required] private CellHighlightStyle m_placementHoverStyle;
-        [SerializeField, Required] private CellHighlightStyle m_enemySpawnCellStyle;
         [SerializeField, Required] private CellHighlightStyle m_hoveredCellStyle;
         [SerializeField, Required] private CellHighlightStyle m_enemyPathStyle;
         [SerializeField, Required] private CellHighlightStyle m_enemyThreatStyle;
@@ -67,7 +66,6 @@ namespace Deckbuilder.Combat
         private CombatCanvas m_combatCanvas;
         private CellHighlightSource m_placementCellsHighlight;
         private CellHighlightSource m_placementHoverHighlight;
-        private CellHighlightSource m_enemySpawnCellsHighlight;
         private CellHighlightSource m_hoveredCellHighlight;
         private EntityActionResourceModule m_playerResources;
         private EnemyDirector m_enemyDirector;
@@ -138,7 +136,7 @@ namespace Deckbuilder.Combat
             StopAllCoroutines();
             IsChoosingCards = false;
 
-            ReleasePlacementHighlights();
+            CleanUpPlacement();
             m_hoveredCellHighlight.Release();
             m_enemyDirector.Release();
             SetHoveredUnit(null, false);
@@ -252,9 +250,8 @@ namespace Deckbuilder.Combat
 
             m_placementCellsHighlight = m_grid.CreateHighlightSource(m_placementCellStyle);
             m_placementHoverHighlight = m_grid.CreateHighlightSource(m_placementHoverStyle);
-            m_enemySpawnCellsHighlight = m_grid.CreateHighlightSource(m_enemySpawnCellStyle);
             m_placementCellsHighlight.Set(m_placementCells);
-            m_enemySpawnCellsHighlight.Set(m_grid.GetEnemySpawnCells());
+            SetPlayerHUDHidden(true);
 
             SetPhase(CombatPhase.Placement);
             m_combatCanvas.SetPlacementModeActive(true);
@@ -306,6 +303,8 @@ namespace Deckbuilder.Combat
 
             m_hoveredCellHighlight.Set(m_hoveredCells);
         }
+
+        public bool IsInspectingEnemy => m_hoveredUnit != null && m_hoveredUnitShowsDetails && m_hoveredUnit.Owner != m_player;
 
         public bool IsHovered(Entity _entity)
         {
@@ -378,7 +377,7 @@ namespace Deckbuilder.Combat
             if (Phase != CombatPhase.Placement)
                 return;
 
-            ReleasePlacementHighlights();
+            CleanUpPlacement();
 
             m_combatCanvas.SetPlacementModeActive(false);
 
@@ -493,18 +492,24 @@ namespace Deckbuilder.Combat
             onActiveEntityChanged?.Invoke(_entity);
         }
 
-        private void ReleasePlacementHighlights()
+        private void CleanUpPlacement()
         {
             if (m_placementCellsHighlight == null)
                 return;
 
             m_placementCellsHighlight.Release();
             m_placementHoverHighlight.Release();
-            m_enemySpawnCellsHighlight.Release();
 
             m_placementCellsHighlight = null;
             m_placementHoverHighlight = null;
-            m_enemySpawnCellsHighlight = null;
+
+            SetPlayerHUDHidden(false);
+        }
+
+        private void SetPlayerHUDHidden(bool _isHidden)
+        {
+            m_player.TryGetModule(out EntityHUDModule _hud);
+            _hud.IsHidden = _isHidden;
         }
 
         private void BindPlayerResources()

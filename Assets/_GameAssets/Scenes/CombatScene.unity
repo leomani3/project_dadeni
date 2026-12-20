@@ -7392,7 +7392,7 @@ PrefabInstance:
     - target: {fileID: 6733381892473109271, guid: c480e6302649b9540aadebdeb71582f0, type: 3}
       propertyPath: m_enemyMovementRangeStyle
       value: 
-      objectReference: {fileID: 11400000, guid: e3aede3fe27742c4c9c7387eb61a6e2a, type: 2}
+      objectReference: {fileID: 11400000, guid: 04b251ab60532164bb4ee5e2286e8428, type: 2}
     - target: {fileID: 6794819141009247680, guid: c480e6302649b9540aadebdeb71582f0, type: 3}
       propertyPath: m_layout
       value: 
