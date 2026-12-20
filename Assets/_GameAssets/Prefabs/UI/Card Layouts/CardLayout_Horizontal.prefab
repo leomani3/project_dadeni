@@ -53,9 +53,9 @@ MonoBehaviour:
   m_area: {fileID: 3584802144187279389}
   m_content: {fileID: 4917103051828805563}
   m_cardSize: {x: 260, y: 370}
-  m_cardScale: 1
+  m_cardScale: 0.9
   m_spacing: {x: 35, y: 50}
-  m_hoverScale: 1.08
+  m_hoverScale: 1.2556
   m_emphasisScale: 1.08
   m_moveDuration: 0.12
   m_gizmoCardCount: 5

@@ -10,6 +10,8 @@ paths:
 
 `Show(cards)`, `Add`, `Remove` and `Clear` own the pooled `Card` views, hover scale and tooltips. The screen listens to `onCardClicked` / `onCardHoverChanged` and calls `SetEmphasized` on its selected cards. **`Clear` a layout before its screen is destroyed**, since it parents pooled clones. A view owned elsewhere (the picked cards of the hand) only borrows the positions, through `GetWorldPosition`.
 
+**A hovered card always ends at scale 1.13, in every layout and in the hand, the same as `TooltipCanvas.m_scale`, so its text matches its tooltips.** The prefabs rest at 0.9 with an `m_hoverScale` of 1.2556, which multiplies the card scale: overriding one on an instance means changing the other. Hover wins over emphasis, so a picked card still grows to be read. The picked cards of a hand choice stay at 1, because `CombatDeckView` does not enlarge them on hover.
+
 Unity's `LayoutGroup`s are not used on cards: they overwrite the anchors of pooled views and fight their tweens. The positions are `CardArrangement` in `Dadeni.Core`.
 
 | Where | Layout | Component |

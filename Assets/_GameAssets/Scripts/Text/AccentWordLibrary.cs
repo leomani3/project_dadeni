@@ -111,7 +111,7 @@ namespace Deckbuilder.Text
                 string _body = BuildTooltipBody(_word);
 
                 if (!string.IsNullOrEmpty(_body) && m_wordsWithTooltip.Add(_match.WordIndex))
-                    _tooltips.Add(new TooltipContent(_word.spellings[0], _body));
+                    _tooltips.Add(new TooltipContent(_word.spellings[0], _body, _word.effect != null && _word.effect.IsDebuff));
             }
         }
 

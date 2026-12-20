@@ -91,13 +91,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.UI.TooltipView
   m_rectTransform: {fileID: 4111696055669957896}
+  m_background: {fileID: 3555788530458983570}
+  m_defaultBackground: {fileID: 21300000, guid: 43fe0ffd8a8767c42b7e3e8734c66e14, type: 3}
+  m_negativeBackground: {fileID: 21300000, guid: e55d4ea91ac34011b785de728a1fb901, type: 3}
   m_titleLabel: {fileID: 5030637524278648722}
   m_titleText: {fileID: 387950559941565668}
   m_bodyLabel: {fileID: 8491992964988894863}
   m_bodyText: {fileID: 4876839241217526677}
   m_padding: {x: 26, y: 20}
   m_titleSpacing: 3
-  m_textWidth: 178
+  m_textWidth: 248
 --- !u!1 &4244768851428575204
 GameObject:
   m_ObjectHideFlags: 0
@@ -358,8 +361,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

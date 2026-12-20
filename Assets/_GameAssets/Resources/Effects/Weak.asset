@@ -25,10 +25,7 @@ MonoBehaviour:
   m_description: 'Attacks deal {1}% less damage.
 
     Turns left: {0}'
-  m_generalDescription: 'Attacks deal {0}% less damage.
-
-    Loses 1 stack at end
-    of turn.'
+  m_generalDescription: Attacks deal {0}% less damage.
   references:
     version: 2
     RefIds:

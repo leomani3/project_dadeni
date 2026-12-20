@@ -163,7 +163,7 @@ namespace Deckbuilder.Effects
         public void CollectTooltips(List<TooltipContent> _tooltips)
         {
             foreach (ShownEffect _shown in GetShownEffects().OrderBy(_shown => _shown.IsTitledByCard))
-                _tooltips.Add(new TooltipContent(_shown.BuildTitle(), CardText.BuildEffectBody(_shown, Owner)));
+                _tooltips.Add(new TooltipContent(_shown.BuildTitle(), CardText.BuildEffectBody(_shown, Owner), _shown.IsNegative));
         }
 
         private static float Modify(IReadOnlyDictionary<EffectConfig, int> _activeAmounts, ModifiedNumber _number, float _value, bool _isAttack)
@@ -322,6 +322,7 @@ namespace Deckbuilder.Effects
         public int Amount { get; }
         public int TurnsBeforeStart { get; }
         public bool HasStarted => TurnsBeforeStart == 0;
+        public bool IsNegative => Effect.IsDebuff || Amount < 0;
         public bool IsTitledByCard => !HasStarted || Effect.IsSpelledOut;
 
         public TriggerSchedule Schedule

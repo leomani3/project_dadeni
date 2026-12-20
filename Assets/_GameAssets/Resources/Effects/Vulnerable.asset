@@ -25,10 +25,7 @@ MonoBehaviour:
   m_description: 'Takes {1}% more damage from attacks.
 
     Turns left: {0}'
-  m_generalDescription: 'Takes {0}% more damage from attacks.
-
-    Loses 1 stack
-    at end of turn.'
+  m_generalDescription: Takes {0}% more damage from attacks.
   references:
     version: 2
     RefIds:

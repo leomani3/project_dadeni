@@ -177,10 +177,10 @@ namespace Deckbuilder.UI
 
         private float GetScale(Card _view)
         {
-            if (m_emphasizedCards.Contains(_view))
-                return m_cardScale * m_emphasisScale;
+            if (_view == m_hoveredCard)
+                return m_cardScale * m_hoverScale;
 
-            return _view == m_hoveredCard ? m_cardScale * m_hoverScale : m_cardScale;
+            return m_emphasizedCards.Contains(_view) ? m_cardScale * m_emphasisScale : m_cardScale;
         }
 
         private void HandleCardClicked(Card _view)

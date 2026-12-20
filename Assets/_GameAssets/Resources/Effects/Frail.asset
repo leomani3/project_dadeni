@@ -25,9 +25,7 @@ MonoBehaviour:
   m_description: 'Gains {1}% less Block.
 
     Turns left: {0}'
-  m_generalDescription: 'Gains {0}% less Block.
-
-    Loses 1 stack at end of turn.'
+  m_generalDescription: Gains {0}% less Block.
   references:
     version: 2
     RefIds:

@@ -2,12 +2,16 @@ using Deckbuilder.Text;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Deckbuilder.UI
 {
     public class TooltipView : MonoBehaviour
     {
         [SerializeField, Required] private RectTransform m_rectTransform;
+        [SerializeField, Required] private Image m_background;
+        [SerializeField, Required] private Sprite m_defaultBackground;
+        [SerializeField, Required] private Sprite m_negativeBackground;
         [SerializeField, Required] private TMP_Text m_titleLabel;
         [SerializeField, Required] private AccentText m_titleText;
         [SerializeField, Required] private TMP_Text m_bodyLabel;
@@ -28,6 +32,7 @@ namespace Deckbuilder.UI
             bool _hasTitle = !string.IsNullOrEmpty(_content.title);
             bool _hasBody = !string.IsNullOrEmpty(_content.body);
 
+            m_background.sprite = _content.isNegative ? m_negativeBackground : m_defaultBackground;
             m_titleLabel.gameObject.SetActive(_hasTitle);
             m_bodyLabel.gameObject.SetActive(_hasBody);
             m_titleText.SetText(_content.title, true);

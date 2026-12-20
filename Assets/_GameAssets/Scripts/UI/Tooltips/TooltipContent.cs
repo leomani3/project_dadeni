@@ -11,16 +11,18 @@ namespace Deckbuilder.UI
     {
         public string title;
         [TextArea] public string body;
+        [NonSerialized] public bool isNegative;
         [NonSerialized] public CardConfig card;
         [NonSerialized] public bool isCardUpgraded;
         [NonSerialized] public Entity cardCaster;
 
         public bool IsCard => card != null;
 
-        public TooltipContent(string _title, string _body)
+        public TooltipContent(string _title, string _body, bool _isNegative = false)
         {
             title = _title;
             body = _body;
+            isNegative = _isNegative;
             card = null;
             isCardUpgraded = false;
             cardCaster = null;
@@ -42,7 +44,7 @@ namespace Deckbuilder.UI
 
         public bool Equals(TooltipContent _other)
         {
-            return title == _other.title && body == _other.body && card == _other.card && isCardUpgraded == _other.isCardUpgraded && cardCaster == _other.cardCaster;
+            return title == _other.title && body == _other.body && isNegative == _other.isNegative && card == _other.card && isCardUpgraded == _other.isCardUpgraded && cardCaster == _other.cardCaster;
         }
 
         public override bool Equals(object _other)
@@ -52,7 +54,7 @@ namespace Deckbuilder.UI
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(title, body, card, isCardUpgraded);
+            return HashCode.Combine(title, body, isNegative, card, isCardUpgraded);
         }
     }
 }

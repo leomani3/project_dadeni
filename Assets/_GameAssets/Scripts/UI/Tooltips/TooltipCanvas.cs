@@ -11,7 +11,7 @@ namespace Deckbuilder.UI
         [SerializeField, Required] private RectTransform m_screen;
         [SerializeField, Required] private TooltipView m_tooltipPrefab;
         [SerializeField, Required] private Card m_cardPrefab;
-        [SerializeField, Min(0f)] private float m_cardScale = 1f;
+        [SerializeField, Min(0f)] private float m_scale = 1f;
         [SerializeField] private Vector2 m_cardSize = new Vector2(260f, 370f);
         [SerializeField, Min(0f)] private float m_tooltipSpacing = 8f;
         [SerializeField, Min(0f)] private float m_sourceDistance = 12f;
@@ -106,7 +106,11 @@ namespace Deckbuilder.UI
         private void FillTextView(int _index, TooltipContent _tooltip)
         {
             if (_index == m_views.Count)
-                m_views.Add(Instantiate(m_tooltipPrefab, m_screen));
+            {
+                TooltipView _newView = Instantiate(m_tooltipPrefab, m_screen);
+                _newView.transform.localScale = Vector3.one * m_scale;
+                m_views.Add(_newView);
+            }
 
             m_views[_index].gameObject.SetActive(true);
             m_views[_index].SetContent(_tooltip);
@@ -144,9 +148,9 @@ namespace Deckbuilder.UI
         private Vector2 GetSize(int _index)
         {
             if (!m_tooltips[_index].IsCard)
-                return m_views[m_viewIndices[_index]].Size;
+                return m_views[m_viewIndices[_index]].Size * m_scale;
 
-            return new Vector2(m_cardSize.x, m_cardSize.y + GetInfoHeight(_index)) * m_cardScale;
+            return new Vector2(m_cardSize.x, m_cardSize.y + GetInfoHeight(_index)) * m_scale;
         }
 
         private float GetInfoHeight(int _index)
@@ -162,9 +166,9 @@ namespace Deckbuilder.UI
                 return;
             }
 
-            Vector2 _halfSize = m_cardSize * (m_cardScale * 0.5f);
-            float _infoHeight = GetInfoHeight(_index) * m_cardScale;
-            m_cardViews[m_viewIndices[_index]].SnapTo(_topLeft + new Vector2(_halfSize.x, -_halfSize.y - _infoHeight), 0f, m_cardScale);
+            Vector2 _halfSize = m_cardSize * (m_scale * 0.5f);
+            float _infoHeight = GetInfoHeight(_index) * m_scale;
+            m_cardViews[m_viewIndices[_index]].SnapTo(_topLeft + new Vector2(_halfSize.x, -_halfSize.y - _infoHeight), 0f, m_scale);
         }
 
         private Rect ToCanvasRect(Rect _screenRect)

@@ -23,10 +23,7 @@ MonoBehaviour:
   - rid: 1638063449063293096
   - rid: 1638063449063293097
   m_description: Attacks deal double damage.
-  m_generalDescription: 'Attacks deal double damage.
-
-    Loses 1 stack at end of
-    turn.'
+  m_generalDescription: Attacks deal double damage.
   references:
     version: 2
     RefIds:

@@ -513,8 +513,8 @@ MonoBehaviour:
   _handScale: 0.68
   _restingHeight: 15
   _hoverBottom: -47
-  _hoverScale: 1
-  _hoverNeighbourPush: 62
+  _hoverScale: 1.13
+  _hoverNeighbourPush: 79
   _selectionScreenHeight: 0.2
   _clickMaxDistance: 20
   _draggedScale: 0.95
@@ -4616,6 +4616,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6164109683436240791, guid: dcda9ad4a58e581418c97aad721bad5f, type: 3}
+      propertyPath: m_cardScale
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4800,10 +4804,6 @@ PrefabInstance:
     - target: {fileID: 3584802144187279389, guid: dcda9ad4a58e581418c97aad721bad5f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6164109683436240791, guid: dcda9ad4a58e581418c97aad721bad5f, type: 3}
-      propertyPath: m_cardScale
-      value: 1.15
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
