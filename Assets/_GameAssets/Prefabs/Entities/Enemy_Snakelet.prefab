@@ -264,6 +264,10 @@ PrefabInstance:
       propertyPath: outlineTargets.Array.data[8].Bounds.m_Extent.z
       value: 0.5
       objectReference: {fileID: 0}
+    - target: {fileID: 1959236317963365998, guid: d8aca5690e49613b9b7d251c1382cb7f, type: 3}
+      propertyPath: _displayName
+      value: Snakelet
+      objectReference: {fileID: 0}
     - target: {fileID: 3000000000001111111, guid: d8aca5690e49613b9b7d251c1382cb7f, type: 3}
       propertyPath: m_Name
       value: Enemy_Snakelet

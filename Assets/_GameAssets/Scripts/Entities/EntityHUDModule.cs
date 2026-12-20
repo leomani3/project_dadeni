@@ -6,9 +6,11 @@ using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(EntityHealthModule))]
 [RequireComponent(typeof(EffectModule))]
+[DefaultExecutionOrder(1000)]
 public class EntityHUDModule : EntityModule
 {
     [SerializeField] private EntityHUD _hudPrefab;
+    [SerializeField] private string _displayName;
     [SerializeField] private Transform _hudAnchor;
     [SerializeField, Min(0f)] private float _floatingTextSpacing = 40f;
     [SerializeField, Min(0f)] private float _floatingTextInterval = 0.05f;
@@ -23,6 +25,7 @@ public class EntityHUDModule : EntityModule
 
     private EntityHealthModule _healthModule;
     private EffectModule _effectModule;
+    private EntityAnimationModule _animationModule;
     private EntityHUD _hud;
     private RunCanvas _runCanvas;
     private int _lastBlock;
@@ -47,6 +50,7 @@ public class EntityHUDModule : EntityModule
         _healthModule.OnDeathStart += HandleDeathStart;
 
         Owner.TryGetModule(out _effectModule);
+        Owner.TryGetModule(out _animationModule);
         _effectModule.OnEffectsChanged += HandleEffectsChanged;
         _effectModule.OnEffectApplied += HandleEffectApplied;
 
@@ -139,7 +143,7 @@ public class EntityHUDModule : EntityModule
     {
         _runCanvas = UIManager.Instance.GetCanvas<RunCanvas>();
         _hud = _runCanvas.SpawnEntityHUD(_hudPrefab);
-        _hud.Setup(_hudAnchor, _healthModule.MaxHealth, _healthModule.MaxHealth, _healthModule.Block);
+        _hud.Setup(_hudAnchor, _animationModule.HitPoint, _displayName, _healthModule.MaxHealth, _healthModule.MaxHealth, _healthModule.Block);
         _lastBlock = _healthModule.Block;
     }
 

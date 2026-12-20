@@ -132,6 +132,10 @@ PrefabInstance:
       propertyPath: outlineTargets.Array.data[1].Bounds.m_Extent.z
       value: 0.5
       objectReference: {fileID: 0}
+    - target: {fileID: 4119090826173035486, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
+      propertyPath: _displayName
+      value: Grim Reaper
+      objectReference: {fileID: 0}
     - target: {fileID: 8012945039852956862, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
       propertyPath: m_Height
       value: 2.5

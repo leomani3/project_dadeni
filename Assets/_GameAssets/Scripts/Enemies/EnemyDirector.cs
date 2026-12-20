@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Deckbuilder.Actions;
 using Deckbuilder.Cards;
 using Deckbuilder.Cards.Actions;
@@ -157,6 +158,9 @@ namespace Deckbuilder.Enemies
                 CardTargets _targets = new CardTargets(_enemy, _entitiesInZone, CollectLivingEntities(_board));
                 CardOutcomePreview _preview = new CardOutcomePreview(_card, _targets, m_combatManager.Deck, _carriedUnits);
 
+                if (_enemy == _hoveredEntityOrNull && _hitsPlayer)
+                    ShowHoveredEnemyOutcomeOnPlayer(_card, _targets, _player);
+
                 foreach (UnitOutcomePreview _unit in _preview.Units)
                 {
                     if (_unit.IsKilled)
@@ -164,11 +168,29 @@ namespace Deckbuilder.Enemies
                 }
             }
 
+            if (_hoveredEntityOrNull == _player && _carriedUnits.TryGetValue(_player, out UnitOutcomePreview _incomingTotal) && _incomingTotal.IsAffected)
+            {
+                _player.TryGetModule(out EntityHUDModule _playerHud);
+                _playerHud.ShowOutcomePreviewThisFrame(_incomingTotal);
+            }
+
             m_threatHighlight.Set(m_threatCells, m_movementRangeCells);
             m_movementRangeHighlight.Set(m_movementRangeCells);
             m_outOfSightHighlight.Set(m_outOfSightCells);
             RefreshDangerHighlight();
             ClearPathsNotShown();
+        }
+
+        private void ShowHoveredEnemyOutcomeOnPlayer(CardInstance _card, CardTargets _targets, Entity _player)
+        {
+            CardOutcomePreview _hoveredEnemyPreview = new CardOutcomePreview(_card, _targets, m_combatManager.Deck);
+            UnitOutcomePreview _playerOutcome = _hoveredEnemyPreview.Units.FirstOrDefault(_unit => _unit.Entity == _player);
+
+            if (_playerOutcome == null || !_playerOutcome.IsAffected)
+                return;
+
+            _player.TryGetModule(out EntityHUDModule _playerHud);
+            _playerHud.ShowOutcomePreviewThisFrame(_playerOutcome);
         }
 
         public void HideDetails()

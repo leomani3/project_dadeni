@@ -64,12 +64,13 @@ public class EntityHUD : MonoBehaviour
     [SerializeField] private HealthDisplay _detailedHealth = new HealthDisplay();
     [SerializeField] private IntentDisplay _compactIntent = new IntentDisplay();
     [SerializeField] private IntentDisplay _detailedIntent = new IntentDisplay();
+    [SerializeField, Required, Tooltip("The unit's name, at the top of the detailed panel.")] private TMP_Text _nameLabel;
     [SerializeField, Required] private RectTransform _statusEffectContainer;
     [SerializeField, Required] private StatusEffectDisplay _statusEffectDisplayPrefab;
     [SerializeField, Required] private StatusEffectDisplay _triggeredEffectDisplayPrefab;
-    [SerializeField, Required] private GameObject _damagePreview;
-    [SerializeField, Required] private TMP_Text _damagePreviewLabel;
     [SerializeField, Required] private GameObject _lethalIcon;
+    [SerializeField, Required, Tooltip("The previewed damage written over the unit's body, with its glow.")] private RectTransform _bodyDamage;
+    [SerializeField, Required] private TMP_Text _bodyDamageLabel;
     [SerializeField, Required] private AccentText _outcomePreviewText;
     [SerializeField] private Color _outcomeHealColor = new Color(0.36f, 0.9f, 0.36f);
     [SerializeField] private Color _valueColor = Color.white;
@@ -95,6 +96,8 @@ public class EntityHUD : MonoBehaviour
     private Vector2 _effectsRestPosition;
     private Vector2 _effectsPlacedPosition;
     private Vector2 _aboveRestPosition;
+    private Vector2 _nameRestPosition;
+    private Vector2 _namePlacedPosition;
     private Vector2 _abovePlacedPosition;
     private Vector2 _barStartPosition;
     private Vector2 _barStartSize;
@@ -105,6 +108,7 @@ public class EntityHUD : MonoBehaviour
     private Vector2 _morphFrameRestSize;
     private string _shownOutcomePreview = string.Empty;
     private Transform _target;
+    private Transform _body;
     private Tween _fadeTween;
     private Sequence _detailTween;
     private int _block;
@@ -134,6 +138,7 @@ public class EntityHUD : MonoBehaviour
         _morphFrame.enabled = false;
         _effectsRestPosition = _effectsPlacedPosition = _statusEffectContainer.anchoredPosition;
         _aboveRestPosition = _abovePlacedPosition = _detailedAbove.anchoredPosition;
+        _nameRestPosition = _namePlacedPosition = _nameLabel.rectTransform.anchoredPosition;
         _compactBarRestPosition = _compactBar.anchoredPosition;
         _compactBarRestSize = _compactBar.sizeDelta;
         _morphingPieces = new[]
@@ -145,8 +150,8 @@ public class EntityHUD : MonoBehaviour
         _compactHealth.blockFrame.color = GameConfig.Instance.uiSettings.shieldColor;
         _detailedHealth.blockFrame.color = GameConfig.Instance.uiSettings.shieldColor;
         _outcomePreviewText.SetText(string.Empty, true);
-        _damagePreview.SetActive(false);
         _lethalIcon.SetActive(false);
+        _bodyDamage.gameObject.SetActive(false);
         _statusEffectContainer.gameObject.SetActive(false);
         HideIntent();
     }
@@ -174,9 +179,12 @@ public class EntityHUD : MonoBehaviour
         DOTween.Kill(_detailedHealth.blockBadge);
     }
 
-    public void Setup(Transform target, float currentHealth, float maxHealth, int block)
+    public void Setup(Transform target, Transform body, string displayName, float currentHealth, float maxHealth, int block)
     {
         _target = target;
+        _body = body;
+        _nameLabel.text = displayName;
+        _nameLabel.gameObject.SetActive(displayName.Length > 0);
         ApplyBlock(block, animate: false);
         _compactHealth.gauge.Setup(currentHealth, maxHealth);
         _detailedHealth.gauge.Setup(currentHealth, maxHealth);
@@ -386,6 +394,7 @@ public class EntityHUD : MonoBehaviour
     {
         PlaceRider(_statusEffectContainer, ref _effectsRestPosition, ref _effectsPlacedPosition);
         PlaceRider(_detailedAbove, ref _aboveRestPosition, ref _abovePlacedPosition);
+        PlaceRider(_nameLabel.rectTransform, ref _nameRestPosition, ref _namePlacedPosition);
     }
 
     private void PlaceRider(RectTransform rider, ref Vector2 restPosition, ref Vector2 placedPosition)
@@ -438,7 +447,7 @@ public class EntityHUD : MonoBehaviour
         _isPreviewing = false;
         _detailedHealth.gauge.HidePreview();
         ShowBlock(_block);
-        _damagePreview.SetActive(false);
+        _bodyDamage.gameObject.SetActive(false);
         _lethalIcon.SetActive(false);
         RefreshEffectDisplays();
         SetOutcomePreviewText(string.Empty);
@@ -454,8 +463,9 @@ public class EntityHUD : MonoBehaviour
 
     private void ShowDamage(UnitOutcomePreview unit)
     {
-        _damagePreview.SetActive(unit.TakesDamage);
-        _damagePreviewLabel.text = FormatOutcomeAmount(-unit.HealthLost);
+        _bodyDamage.gameObject.SetActive(unit.TakesDamage);
+        _bodyDamageLabel.text = unit.HealthLost.ToString("0", CultureInfo.InvariantCulture);
+        PlaceBodyDamage();
     }
 
     private void ShowBlock(int shownBlock)
@@ -617,5 +627,12 @@ public class EntityHUD : MonoBehaviour
         Vector3 screenPosition = CameraManager.Instance.MainCam.WorldToScreenPoint(_target.position);
         transform.position = screenPosition;
         Depth = screenPosition.z;
+        PlaceBodyDamage();
+    }
+
+    private void PlaceBodyDamage()
+    {
+        if (_bodyDamage.gameObject.activeSelf)
+            _bodyDamage.position = (Vector2)CameraManager.Instance.MainCam.WorldToScreenPoint(_body.position);
     }
 }

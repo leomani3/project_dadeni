@@ -55,7 +55,7 @@ MonoBehaviour:
     lineSpacing: 0
   - category: 10
     font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
-    size: 15
+    size: 18
     lineSpacing: 0
   - category: 11
     font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}

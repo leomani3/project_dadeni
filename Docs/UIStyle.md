@@ -19,11 +19,11 @@ Every interface element belongs to one hand-inked kit of dark slate, torn cloth 
 | `UI_Secondary` | Any other button | End Combat, View board, Close, Complete room |
 | `UI_Banner` | Large announcement | Turn banner |
 | `UI_Header` | Title of a screen or section | Pile viewer, card choice prompt |
-| `UI_Tooltip`, `UI_TooltipNegative` | Tooltip slab, and its dark red version for negative effects | `Tooltip.prefab` |
+| `UI_Tooltip`, `UI_TooltipNegative` | Tooltip slab, and its dark red version for negative effects | `Tooltip.prefab`, detailed `EntityHUD` panel |
 | `UI_Panel` | Large window | not used yet |
 | `UI_Dialog`, `UI_Plate` | Dialogue box and the speaker's name | not used yet |
 | `UI_Row`, `UI_RowOn` | List row, normal and selected | not used yet |
-| `UI_Slot`, `UI_SlotOn` | Icon slot, normal and selected | not used yet |
+| `UI_Slot`, `UI_SlotOn` | Icon slot, normal and selected or triggered | Status effects on the unit HUD |
 | `UI_Portrait`, `UI_Counter`, `UI_Tag`, `UI_Divider`, `UI_Close` | Portrait frame, round counter, price tag, separator, close button | not used yet |
 
 The card frame is described in `CardIllustrationStyle.md`. The piles show `CardFrame_Pile`, a small card back.
@@ -60,7 +60,7 @@ Piazzolla is the only font of the game, for titles and text. It covers English, 
 | `CardDescription` | Medium 20, tight lines | Card text |
 | `NumberLarge` | Black outlined 28 | Costs, resources, pile counts, currencies |
 | `NumberMedium` | Black outlined 24 | Secondary numbers: maximums, prices, card range and area |
-| `NumberSmall` | Black outlined 15 | Numbers over units: health, block, intents, stacks |
+| `NumberSmall` | Black outlined 18 | Numbers over units: health, block, intents, stacks |
 | `FloatingCritical`, `FloatingNumber`, `FloatingMessage` | Black outlined 56, 40, 34 | Floating text, picked by `FloatingTextConfig` |
 
 - **Auto-size is forbidden**: two elements of the same kind always have the same text size. When a text does not fit, shorten it or enlarge its box.
