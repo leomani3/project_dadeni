@@ -93,6 +93,11 @@ Shader "Deckbuilder/CellHighlight"
             static const float2 HatchDirection = float2(0.94, 0.342);
             static const float EdgeWobble = 0.02;
             static const float BrushStrength = 0.25;
+            static const float CellsPerCrest = 2;
+            static const float CrestSpeed = 0.5;
+            static const float CrestHeight = 0.22;
+            static const float MotesPerCell = 2.5;
+            static const float MoteSize = 0.1;
 
             Varyings Vertex(Attributes _input)
             {
@@ -198,30 +203,38 @@ Shader "Deckbuilder/CellHighlight"
                 return _color;
             }
 
-            float FlameDistance(float _along, float _height, float _density, float _seed)
+            float SampleMotes(float _along, float _height, float _loopLength)
             {
-                float _sway = (Noise(float2(_along * 1.5, _Time.y * 2 + _seed)) - 0.5) * _height * 0.8;
-                float _position = _along * _density + _sway + _seed;
-                float _column = floor(_position);
-                float _reach = lerp(0.35, 1, Noise(float2(_column * 7.3 + _seed, _Time.y * 2.6)));
-                float _narrowing = 1 - abs(frac(_position) - 0.5) * 2;
+                float _count = max(1, round(_loopLength * MotesPerCell));
+                float _column = _along / _loopLength * _count;
+                float _index = floor(_column);
+                float _seed = Hash(float2(_index, 3.1));
+                float _rise = frac(_Time.y * lerp(0.35, 0.7, _seed) + Hash(float2(_index, 9.7)));
 
-                return _reach * sqrt(_narrowing) - _height;
+                float2 _offset = float2((frac(_column) - lerp(0.3, 0.7, _seed)) / MotesPerCell, (_height - _rise * 0.9) * 0.6);
+                float _size = MoteSize * sin(_rise * PI) * step(0.3, _seed);
+
+                return smoothstep(-0.012, 0.012, _size - abs(_offset.x) * 1.5 - abs(_offset.y));
             }
 
             half4 SampleWall(Varyings _input, float _pixel)
             {
                 float _along = _input.surface.x;
                 float _height = _input.surface.y;
-                float _aa = _pixel * 1.5 + 0.02;
+                float _loopLength = _input.surface.w;
+                float _aa = _pixel * 1.2 + 0.01;
 
-                float _outer = max(FlameDistance(_along, _height, 3.4, 0), FlameDistance(_along, _height * 1.25, 5.1, 3.7));
-                float _inner = FlameDistance(_along, _height * 1.9, 3.4, 0);
-                float _haze = pow(saturate(1 - _height), 3) * 0.45;
+                float _crestCount = max(1, round(_loopLength / CellsPerCrest));
+                float _toHead = frac(_along / _loopLength * _crestCount - _Time.y * CrestSpeed);
+                float _swell = _toHead * _toHead * smoothstep(1, 0.88, _toHead);
+                float _body = smoothstep(-_aa, _aa, 0.08 + CrestHeight * _swell - _height);
+                float _core = smoothstep(-_aa, _aa, CrestHeight * 0.55 * _swell - _height) * smoothstep(0.35, 0.8, _toHead);
+                float _motes = SampleMotes(_along, _height, _loopLength);
 
-                half4 _color = half4(_WallColor.rgb * _haze * _WallColor.a, 0);
-                _color = Over(_color, _WallColor.rgb * _Glow, _WallColor.a * smoothstep(0, _aa, _outer) * lerp(0.95, 0.5, _height));
-                _color = Over(_color, _EdgeColor.rgb * _Glow * 1.3, _WallColor.a * smoothstep(0, _aa, _inner));
+                half3 _hot = lerp(_EdgeColor.rgb, 1, 0.65) * _Glow;
+                half4 _color = half4(0, 0, 0, 0);
+                _color = Over(_color, _WallColor.rgb * _Glow, _WallColor.a * _body * lerp(0.85, 0.5, _height));
+                _color = Over(_color, _hot, _WallColor.a * max(_core, _motes));
 
                 return _color;
             }

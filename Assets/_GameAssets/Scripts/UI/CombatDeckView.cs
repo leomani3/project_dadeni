@@ -33,7 +33,6 @@ public class CombatDeckView : MonoBehaviour
     [SerializeField, Required] private RectTransform _cardContainer;
     [SerializeField, Required] private RectTransform _flightLayer;
     [SerializeField, Required] private CardTrail _trailPrefab;
-    [SerializeField, Required] private CardTargetingArrow _targetingArrow;
     [SerializeField] private bool _showHotkeyLabels;
 
     [SerializeField, Required] private RectTransform _drawPileAnchor;
@@ -99,10 +98,8 @@ public class CombatDeckView : MonoBehaviour
     private bool _isDragButtonHeld;
     private CardInstance _selectedCard;
     private bool _isInteractable;
-    private bool _isArrowOnValidTarget;
     private float _nextTransferStartTime;
     private Func<CardInstance, bool> _canAfford;
-    private Vector3? _arrowLockedWorldPoint;
 
     public CardInstance HoveredCard => _hoveredView != null ? _hoveredView.Instance : null;
     public CardInstance DraggedCard => _draggedView != null ? _draggedView.Instance : null;
@@ -164,7 +161,6 @@ public class CombatDeckView : MonoBehaviour
         StopListeningToHandChoice();
         _isChoosingCards = false;
         _isInputBlocked = false;
-        _targetingArrow.Hide();
     }
 
     public void SetInteractable(bool _interactable)
@@ -237,16 +233,6 @@ public class CombatDeckView : MonoBehaviour
         RefreshHandLayout();
     }
 
-    public void SetArrowOnValidTarget(bool _isOnValidTarget)
-    {
-        _isArrowOnValidTarget = _isOnValidTarget;
-    }
-
-    public void SetArrowLockedWorldPoint(Vector3? _worldPoint)
-    {
-        _arrowLockedWorldPoint = _worldPoint;
-    }
-
     public void SetSelectedCardTargetsThisFrame(CardTargets _targets)
     {
         _selectedCardTargets = _targets;
@@ -294,7 +280,7 @@ public class CombatDeckView : MonoBehaviour
         DespawnUnclaimedDetachedViews();
         _pendingSourcePiles.Clear();
         _revealedThisFrame = 0;
-        UpdateTargetingArrow();
+        AimSelectedCardTowardPointer();
         RefreshHandAmounts();
         UpdateCardTooltips();
     }
@@ -865,25 +851,13 @@ public class CombatDeckView : MonoBehaviour
         }
     }
 
-    private void UpdateTargetingArrow()
+    private void AimSelectedCardTowardPointer()
     {
         if (_selectedCard == null || !_handViews.TryGetValue(_selectedCard, out Card _selectedView))
-        {
-            _targetingArrow.Hide();
             return;
-        }
 
-        RectTransform _selectedRect = _selectedView.RectTransform;
-        float _topOffset = (_selectedRect.rect.height * 0.5f + _selectedView.IllustrationOverflow) * _selectedRect.localScale.y;
-        Vector2 _arrowStart = _selectedRect.anchoredPosition + Vector2.up * _topOffset;
-
-        Vector2 _pointerPosition = GetPointerLocalPosition();
-        Vector2 _pointerOffset = _pointerPosition - _selectedRect.anchoredPosition;
+        Vector2 _pointerOffset = GetPointerLocalPosition() - _selectedView.RectTransform.anchoredPosition;
         _selectedView.AimTowardThisFrame(_pointerOffset / _aimingParallaxDistance);
-
-        Vector2 _arrowEnd = _arrowLockedWorldPoint.HasValue ? GetWorldPointLocalPosition(_arrowLockedWorldPoint.Value) : _pointerPosition;
-        _targetingArrow.Show(_arrowStart, _arrowEnd, _isArrowOnValidTarget);
-        _targetingArrow.transform.SetAsLastSibling();
     }
 
     private void RefreshPileCounts()
@@ -896,13 +870,6 @@ public class CombatDeckView : MonoBehaviour
     private Vector2 GetPointerLocalPosition()
     {
         RectTransformUtility.ScreenPointToLocalPointInRectangle(_cardContainer, Mouse.current.position.ReadValue(), EventCamera, out Vector2 _localPosition);
-        return _localPosition;
-    }
-
-    private Vector2 GetWorldPointLocalPosition(Vector3 _worldPoint)
-    {
-        Vector2 _screenPoint = CameraManager.Instance.MainCam.WorldToScreenPoint(_worldPoint);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(_cardContainer, _screenPoint, EventCamera, out Vector2 _localPosition);
         return _localPosition;
     }
 

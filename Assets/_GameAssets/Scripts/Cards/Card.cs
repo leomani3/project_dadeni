@@ -135,8 +135,6 @@ namespace Deckbuilder.Cards
         public RectTransform RectTransform => _rectTransform;
         public bool IsFaceUp { get; private set; } = true;
 
-        public float IllustrationOverflow => Mathf.Max(0f, IllustrationCenter.y + Config.IllustrationHeight * IllustrationScale * 0.5f);
-
         private CardConfig Config => Instance.Config;
         private float IllustrationScale => Mathf.Lerp(1f, _aimingIllustrationScale, _windowShrink / _aimingWindowShrink);
         private Vector2 IllustrationCenter

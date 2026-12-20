@@ -283,6 +283,15 @@ namespace Deckbuilder.Combat
             m_movePreviewCell = _cell;
         }
 
+        public void ShowTargetingArrowThisFrame(Entity _attacker, GridCell _targetCell)
+        {
+            if (CardExecutor.GetEffectiveCell(_attacker) == _targetCell)
+                return;
+
+            _attacker.TryGetModule(out EntityAnimationModule _animationModule);
+            m_combatCanvas.ShowTargetingArrowThisFrame(_animationModule.HitPoint.position, _targetCell.transform.position);
+        }
+
         private void LateUpdate()
         {
             GridCell _movePreviewCell = m_movePreviewCell;
@@ -298,7 +307,7 @@ namespace Deckbuilder.Combat
         {
             m_hoveredCells.Clear();
 
-            if (_hoveredCell != null)
+            if (_hoveredCell != null && DeckView.SelectedCard == null)
                 m_hoveredCells.Add(_hoveredCell);
 
             m_hoveredCellHighlight.Set(m_hoveredCells);

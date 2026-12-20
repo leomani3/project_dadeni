@@ -134,6 +134,11 @@ namespace Deckbuilder.Enemies
 
                 bool _hitsPreviewedPlayer = _playerPreviewCellOrNull != null && _hitsPlayer;
 
+                bool _aimsAtAnotherCell = m_plan.CanAct && m_plan.TargetCell != m_plan.ActionCell;
+
+                if (_aimsAtAnotherCell && (_enemy == _hoveredEntityOrNull || _hitsPreviewedPlayer))
+                    m_combatManager.ShowTargetingArrowThisFrame(_enemy, Grid.GetCell(m_plan.TargetCell));
+
                 if (RevealsMovement && (_enemy == _hoveredEntityOrNull || _hitsPreviewedPlayer))
                     ShowPath(_enemy, m_plan);
 

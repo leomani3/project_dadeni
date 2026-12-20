@@ -19,6 +19,7 @@ public class CombatCanvas : CanvasHandler
     [SerializeField, Required] private CustomButton _lockPlacementButton;
     [SerializeField, Required] private TurnBanner _turnBanner;
     [SerializeField, Required] private CombatDeckView _deckView;
+    [SerializeField, Required] private TargetingArrow _targetingArrowTemplate;
     [SerializeField, Required] private CardChoiceView _cardChoiceView;
     [SerializeField, Required] private CardPileView _cardPileView;
     [SerializeField, Required] private CustomButton _drawPileButton;
@@ -30,6 +31,7 @@ public class CombatCanvas : CanvasHandler
     [SerializeField] private string _notEnoughResourceMessageFormat = "Not enough {0}";
 
     private readonly Dictionary<ActionResourceConfig, ActionResourceLabel> _resourceLabels = new Dictionary<ActionResourceConfig, ActionResourceLabel>();
+    private readonly List<TargetingArrow> _targetingArrows = new List<TargetingArrow>();
 
     public CombatDeckView DeckView => _deckView;
     public bool IsViewingPile => _cardPileView.IsOpen;
@@ -141,6 +143,26 @@ public class CombatCanvas : CanvasHandler
     private void HandlePileViewClosed()
     {
         _deckView.SetInputBlocked(false);
+    }
+
+    public void ShowTargetingArrowThisFrame(Vector3 fromWorldPosition, Vector3 toWorldPosition)
+    {
+        Canvas canvas = _targetingArrowTemplate.GetComponentInParent<Canvas>(true);
+        Camera canvasCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        GetFreeTargetingArrow().ShowThisFrame(fromWorldPosition, toWorldPosition, CameraManager.Instance.MainCam, canvasCamera);
+    }
+
+    private TargetingArrow GetFreeTargetingArrow()
+    {
+        foreach (TargetingArrow arrow in _targetingArrows)
+        {
+            if (!arrow.IsShownThisFrame)
+                return arrow;
+        }
+
+        TargetingArrow newArrow = Instantiate(_targetingArrowTemplate, _targetingArrowTemplate.transform.parent);
+        _targetingArrows.Add(newArrow);
+        return newArrow;
     }
 
     public void ShowTurnBanner(CombatPhase phase)

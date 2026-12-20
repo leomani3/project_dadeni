@@ -338,7 +338,6 @@ MonoBehaviour:
   m_targetZoneStyle: {fileID: 11400000, guid: 4d2a1e826e651484ba1fef4d6e22c95a, type: 2}
   m_targetZoneBlockedStyle: {fileID: 11400000, guid: f9470a51c179eb5419233cbe49481217, type: 2}
   m_effectZoneStyle: {fileID: 11400000, guid: 0c5a3addf09bbba41a1cdfad3d258dd3, type: 2}
-  m_targetCellStyle: {fileID: 11400000, guid: 17c742284af84e8b80a3243882fec4f8, type: 2}
 --- !u!114 &2000000000007777777
 MonoBehaviour:
   m_ObjectHideFlags: 0

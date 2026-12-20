@@ -20,7 +20,6 @@ namespace Deckbuilder.Player
         [SerializeField, Required] private CellHighlightStyle m_targetZoneStyle;
         [SerializeField, Required] private CellHighlightStyle m_targetZoneBlockedStyle;
         [SerializeField, Required] private CellHighlightStyle m_effectZoneStyle;
-        [SerializeField, Required] private CellHighlightStyle m_targetCellStyle;
 
         private GridCell m_hoveredCell;
         private bool m_isMoveModeActive;
@@ -32,7 +31,6 @@ namespace Deckbuilder.Player
         private CellHighlightSource m_targetZoneHighlight;
         private CellHighlightSource m_targetZoneBlockedHighlight;
         private CellHighlightSource m_effectZoneHighlight;
-        private CellHighlightSource m_targetCellHighlight;
 
         private readonly GridPathSteering m_pathSteering = new();
         private readonly List<GridCell> m_reachableCells = new();
@@ -40,7 +38,6 @@ namespace Deckbuilder.Player
         private readonly List<GridCell> m_zoneCells = new();
         private readonly List<GridCell> m_targetCells = new();
         private readonly List<GridCell> m_blockedTargetCells = new();
-        private readonly List<GridCell> m_hoveredCells = new();
         private readonly List<Entity> m_targetedEntities = new();
         private readonly List<RaycastResult> m_uiRaycastResults = new();
 
@@ -100,7 +97,6 @@ namespace Deckbuilder.Player
             m_targetZoneHighlight = m_grid.CreateHighlightSource(m_targetZoneStyle);
             m_targetZoneBlockedHighlight = m_grid.CreateHighlightSource(m_targetZoneBlockedStyle);
             m_effectZoneHighlight = m_grid.CreateHighlightSource(m_effectZoneStyle);
-            m_targetCellHighlight = m_grid.CreateHighlightSource(m_targetCellStyle);
         }
 
         private void ReleaseHighlightSources()
@@ -113,14 +109,12 @@ namespace Deckbuilder.Player
             m_targetZoneHighlight.Release();
             m_targetZoneBlockedHighlight.Release();
             m_effectZoneHighlight.Release();
-            m_targetCellHighlight.Release();
 
             m_movementRangeHighlight = null;
             m_movementPathHighlight = null;
             m_targetZoneHighlight = null;
             m_targetZoneBlockedHighlight = null;
             m_effectZoneHighlight = null;
-            m_targetCellHighlight = null;
         }
 
         private void Update()
@@ -251,7 +245,6 @@ namespace Deckbuilder.Player
             ClearMoveHighlights();
             ShowLaunchZone(_card, _entityCell);
             m_effectZoneHighlight.Clear();
-            m_targetCellHighlight.Clear();
         }
 
         private void UpdateCardTargeting(CombatDeckView _deckView, CardInstance _card, GridCell _entityCell)
@@ -265,8 +258,6 @@ namespace Deckbuilder.Player
             bool _canTargetCell = _targetCell != null
                 && CanAfford(_card)
                 && CardExecutor.CanTarget(m_combatManager, _card, Owner, _targetCell);
-            _deckView.SetArrowOnValidTarget(_canTargetCell);
-            _deckView.SetArrowLockedWorldPoint(_isLockedOnSelf ? GetSelfLockPoint() : null);
 
             if (_canTargetCell)
             {
@@ -279,14 +270,12 @@ namespace Deckbuilder.Player
                 _deckView.SetSelectedCardTargetsThisFrame(_targets);
                 ShowOutcomePreviews(_card, _targets);
 
-                m_hoveredCells.Clear();
-                m_hoveredCells.Add(_targetCell);
-                m_targetCellHighlight.Set(m_hoveredCells);
+                FaceAimedCell(_targetCell);
+                m_combatManager.ShowTargetingArrowThisFrame(Owner, _targetCell);
             }
             else
             {
                 m_effectZoneHighlight.Clear();
-                m_targetCellHighlight.Clear();
             }
 
             if (Mouse.current == null)
@@ -368,10 +357,15 @@ namespace Deckbuilder.Player
             return false;
         }
 
-        private Vector3 GetSelfLockPoint()
+        private void FaceAimedCell(GridCell _targetCell)
         {
-            Owner.TryGetModule(out EntityAnimationModule _animationModule);
-            return _animationModule.HitPoint.position;
+            Owner.TryGetModule(out EntityActionQueueModule _queue);
+
+            if (_queue.IsProcessing)
+                return;
+
+            Owner.TryGetModule(out EntityCombatMoverModule _combatMover);
+            _combatMover.FaceTowards(_targetCell.transform.position);
         }
 
         private void ShowLaunchZone(CardInstance _card, GridCell _entityCell)
@@ -439,7 +433,6 @@ namespace Deckbuilder.Player
             m_targetZoneHighlight.Clear();
             m_targetZoneBlockedHighlight.Clear();
             m_effectZoneHighlight.Clear();
-            m_targetCellHighlight.Clear();
         }
     }
 }

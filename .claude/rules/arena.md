@@ -38,12 +38,13 @@ Editing the Width/Depth fields is a `DelayedFloatField`, so it applies on Enter 
 | Where a unit can walk, player or enemy alike | Green outline around the whole zone, light tint | `MovementRange` (one asset for both), `PlacementCell` |
 | Where a card can be aimed | Blue outline, light tint | `TargetZone` |
 | In range without line of sight | Darkened cell with an X, outside the outline | `TargetZoneBlocked`, `EnemyOutOfSight` |
-| What the card will hit | Gold cells behind a wall of flames | `EffectZone` |
+| What the card will hit | Gold cells, with crests of light circling the edge and motes rising off it | `EffectZone` |
 | What an enemy will hit | Red striped cells. **Stripes mean certain danger and nothing else** | `EnemyTelegraph` |
 | What a hovered enemy could reach | Red outline, light tint | `EnemyThreat` |
-| Cell under the cursor, aimed cell | Bone corner brackets | `HoveredCell`, `TargetCell` |
+| Cell under the cursor | Bone corner brackets, never while a card is being aimed | `HoveredCell` |
+| Which unit attacks which cell, player or enemy alike | Red arrow from the unit to the target cell | `TargetingArrow` (UI, not a highlight) |
 
-- Zones are outlined as one shape: `CellHighlightMeshBuilder` tells `CellHighlight.shader` which of a cell's eight neighbours are outside the zone, and the shader draws the edge from that. The same mesh carries the flame wall (`m_wallHeight` above 0) and the path arrow (`Path` mode).
+- Zones are outlined as one shape: `CellHighlightMeshBuilder` tells `CellHighlight.shader` which of a cell's eight neighbours are outside the zone, and the shader draws the edge from that. The same mesh carries the effect zone's animated wall (`m_wallHeight` above 0): each edge of the zone is traced as one closed loop, so the crests run around it without a seam. **It must read as moving energy, neither fire nor a still gradient** (both were rejected), and every colour is on the style asset, so it can later follow the type of action. It also carries the path arrow (`Path` mode).
 - **Two tints never stack**: `CellHighlightSource.Set(cells, outlineOnlyCells)` keeps cells in the outline without filling them. `EnemyDirector` uses it so the movement zone sits inside the red reach outline untinted by it.
 - The player's own movement zone is hidden while an enemy is inspected (`CombatManager.IsInspectingEnemy`), since both are the same green.
 - Marked attacks and the attacks forecast to hit the player on the hovered move cell share one source (`EnemyDirector.RefreshDangerHighlight`).

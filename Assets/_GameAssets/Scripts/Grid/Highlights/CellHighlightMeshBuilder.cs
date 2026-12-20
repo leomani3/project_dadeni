@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,6 +23,8 @@ namespace Deckbuilder.Grid
         private readonly List<int> m_triangles = new();
         private readonly HashSet<Vector2Int> m_coordinates = new();
         private readonly List<Vector3> m_pathPoints = new();
+        private readonly List<WallEdge> m_wallLoop = new();
+        private readonly HashSet<WallEdge> m_tracedWallEdges = new();
 
         public void Build(IReadOnlyList<GridCell> _cells, ICollection<GridCell> _outlineOnlyCells, float _cellSize, CellHighlightStyle _style, Mesh _mesh)
         {
@@ -58,14 +61,45 @@ namespace Deckbuilder.Grid
             if (_style.WallHeight <= 0f)
                 return;
 
+            m_tracedWallEdges.Clear();
+
             foreach (GridCell _cell in _cells)
             {
-                foreach (Vector2Int _side in s_sides)
+                for (int _sideIndex = 0; _sideIndex < s_sides.Length; _sideIndex++)
                 {
-                    if (!m_coordinates.Contains(_cell.Coordinate + _side))
-                        AppendWall(_cell.Coordinate, _side, _cellSize, _style);
+                    WallEdge _edge = new WallEdge(_cell.Coordinate, _sideIndex);
+
+                    if (!m_coordinates.Contains(_cell.Coordinate + s_sides[_sideIndex]) && !m_tracedWallEdges.Contains(_edge))
+                        AppendWallLoop(_edge, _cellSize, _style);
                 }
             }
+        }
+
+        private void AppendWallLoop(WallEdge _firstEdge, float _cellSize, CellHighlightStyle _style)
+        {
+            m_wallLoop.Clear();
+
+            for (WallEdge _edge = _firstEdge; m_tracedWallEdges.Add(_edge); _edge = GetNextWallEdge(_edge))
+                m_wallLoop.Add(_edge);
+
+            for (int _i = 0; _i < m_wallLoop.Count; _i++)
+                AppendWall(m_wallLoop[_i], _i, _cellSize, _style);
+        }
+
+        private WallEdge GetNextWallEdge(WallEdge _edge)
+        {
+            int _nextSideIndex = (_edge.SideIndex + 1) % s_sides.Length;
+            Vector2Int _ahead = _edge.Coordinate + s_sides[_nextSideIndex];
+
+            if (!m_coordinates.Contains(_ahead))
+                return new WallEdge(_edge.Coordinate, _nextSideIndex);
+
+            Vector2Int _aheadOutside = _ahead + s_sides[_edge.SideIndex];
+
+            if (!m_coordinates.Contains(_aheadOutside))
+                return new WallEdge(_ahead, _edge.SideIndex);
+
+            return new WallEdge(_aheadOutside, (_edge.SideIndex + s_sides.Length - 1) % s_sides.Length);
         }
 
         private void AppendCell(Vector2Int _coordinate, float _fill, float _cellSize)
@@ -92,9 +126,12 @@ namespace Deckbuilder.Grid
             AppendLastFourVerticesAsQuad();
         }
 
-        private void AppendWall(Vector2Int _coordinate, Vector2Int _side, float _cellSize, CellHighlightStyle _style)
+        private void AppendWall(WallEdge _edge, int _indexInLoop, float _cellSize, CellHighlightStyle _style)
         {
-            Vector2Int _along = new Vector2Int(Mathf.Abs(_side.y), Mathf.Abs(_side.x));
+            Vector2Int _coordinate = _edge.Coordinate;
+            Vector2Int _side = s_sides[_edge.SideIndex];
+            Vector2Int _along = s_sides[(_edge.SideIndex + 1) % s_sides.Length];
+            float _loopLength = m_wallLoop.Count;
             Vector3 _outward = new Vector3(_side.x, 0f, _side.y);
             Vector3 _direction = new Vector3(_along.x, 0f, _along.y);
             float _inset = (_style.Inset + _style.EdgeWidth * 0.5f) * _cellSize;
@@ -105,10 +142,10 @@ namespace Deckbuilder.Grid
             Vector3 _end = _base + _direction * (_half + GetWallExtension(_coordinate, _side, _along, _inset));
             Vector3 _height = Vector3.up * _style.WallHeight;
 
-            AppendVertex(_start, new Vector4(_start.x + _start.z, 0f, WallSurface, 0f), Vector4.zero, Vector4.zero);
-            AppendVertex(_end, new Vector4(_end.x + _end.z, 0f, WallSurface, 0f), Vector4.zero, Vector4.zero);
-            AppendVertex(_end + _height, new Vector4(_end.x + _end.z, 1f, WallSurface, 0f), Vector4.zero, Vector4.zero);
-            AppendVertex(_start + _height, new Vector4(_start.x + _start.z, 1f, WallSurface, 0f), Vector4.zero, Vector4.zero);
+            AppendVertex(_start, new Vector4(_indexInLoop, 0f, WallSurface, _loopLength), Vector4.zero, Vector4.zero);
+            AppendVertex(_end, new Vector4(_indexInLoop + 1f, 0f, WallSurface, _loopLength), Vector4.zero, Vector4.zero);
+            AppendVertex(_end + _height, new Vector4(_indexInLoop + 1f, 1f, WallSurface, _loopLength), Vector4.zero, Vector4.zero);
+            AppendVertex(_start + _height, new Vector4(_indexInLoop, 1f, WallSurface, _loopLength), Vector4.zero, Vector4.zero);
             AppendLastFourVerticesAsQuad();
         }
 
@@ -212,6 +249,33 @@ namespace Deckbuilder.Grid
         private static Vector3 CoordinateToLocalPosition(Vector2Int _coordinate, float _cellSize)
         {
             return new Vector3(_coordinate.x * _cellSize, 0f, _coordinate.y * _cellSize);
+        }
+
+        private readonly struct WallEdge : IEquatable<WallEdge>
+        {
+            public readonly Vector2Int Coordinate;
+            public readonly int SideIndex;
+
+            public WallEdge(Vector2Int _coordinate, int _sideIndex)
+            {
+                Coordinate = _coordinate;
+                SideIndex = _sideIndex;
+            }
+
+            public bool Equals(WallEdge _other)
+            {
+                return Coordinate == _other.Coordinate && SideIndex == _other.SideIndex;
+            }
+
+            public override bool Equals(object _other)
+            {
+                return _other is WallEdge _edge && Equals(_edge);
+            }
+
+            public override int GetHashCode()
+            {
+                return HashCode.Combine(Coordinate, SideIndex);
+            }
         }
     }
 }
