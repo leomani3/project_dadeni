@@ -3,6 +3,7 @@ using System.Linq;
 using Deckbuilder.ActionResources;
 using Deckbuilder.Cards.Conditions;
 using Deckbuilder.Effects;
+using Deckbuilder.Grid;
 using UnityEngine;
 
 namespace Deckbuilder.Cards
@@ -11,16 +12,24 @@ namespace Deckbuilder.Cards
     {
         private readonly List<UnitOutcomePreview> m_units = new();
         private readonly CardConditionResults m_conditions;
+        private readonly ArenaGrid m_grid;
         private CardStep m_currentStep;
+        private GridOccupancyOverlay m_board;
 
         public UnitOutcomePreview Caster { get; }
         public IReadOnlyList<UnitOutcomePreview> Units => m_units;
         public CardTargets Targets { get; }
         public bool IsStepActive => m_conditions.AreMet(m_currentStep);
+        public GridCell TargetCell { get; }
+        public ArenaGrid Grid => m_grid;
+        public GridOccupancyOverlay Board => m_board ??= new GridOccupancyOverlay(m_grid);
 
-        public CardOutcomePreview(CardInstance _card, CardTargets _targets, CombatDeck _deck, Dictionary<Entity, UnitOutcomePreview> _carriedUnits = null)
+        public CardOutcomePreview(CardInstance _card, CardTargets _targets, GridCell _targetCell, CombatDeck _deck, Dictionary<Entity, UnitOutcomePreview> _carriedUnits = null)
         {
             Targets = _targets;
+            TargetCell = _targetCell;
+            _targets.Caster.TryGetModule(out EntityCombatMoverModule _casterMover);
+            m_grid = _casterMover.Grid;
             m_conditions = new CardConditionResults(_targets, _deck, _card, GetLivingUnitOrNull);
             Caster = new UnitOutcomePreview(_targets.Caster, _card.Type == CardType.Attack);
             Caster.PayCost(_card.CostResource, _card.Cost);
@@ -77,6 +86,7 @@ namespace Deckbuilder.Cards
         private readonly bool m_isAttacking;
         private float m_health;
         private int m_block;
+        private Vector2Int m_coordinate;
         private ActionResourceConfig m_costResource;
         private int m_cost;
 
@@ -88,6 +98,9 @@ namespace Deckbuilder.Cards
         public int BlockGained { get; private set; }
         public bool IsKilled { get; private set; }
         public bool IsAffected { get; private set; }
+        public bool HasCell { get; }
+        public Vector2Int Coordinate => m_coordinate;
+        public bool IsDisplaced { get; private set; }
         public float Health => m_health;
         public float MaxHealth => m_maxHealth;
         public int Block => m_block;
@@ -106,6 +119,23 @@ namespace Deckbuilder.Cards
             m_maxHealth = _healthModule.MaxHealth;
             m_block = _healthModule.Block;
             m_effects = _effectModule.CopyActiveAmounts();
+
+            GridCell _cell = CardExecutor.GetEffectiveCell(_entity);
+            HasCell = _cell != null;
+
+            if (HasCell)
+                m_coordinate = _cell.Coordinate;
+        }
+
+        public void Displace(Vector2Int _destination)
+        {
+            IsAffected = true;
+
+            if (_destination == m_coordinate)
+                return;
+
+            m_coordinate = _destination;
+            IsDisplaced = true;
         }
 
         public void PayCost(ActionResourceConfig _resource, int _cost)

@@ -67,3 +67,45 @@ MonoBehaviour:
     actionResource: {fileID: 0}
     icon: {fileID: 0}
     tooltip: Retained cards stay in your hand at the end of your turn.
+  - spellings:
+    - Push
+    - Pushes
+    - Pushed
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 0}
+    tooltip: 'Moves the unit in a straight or diagonal line away from you, or away
+      from the targeted cell if it stands elsewhere. For each cell it is stopped
+      short of, it takes 3 damage. All the way: until something stops it, with no
+      damage.'
+  - spellings:
+    - Pull
+    - Pulls
+    - Pulled
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 0}
+    tooltip: 'Moves the unit in a straight or diagonal line toward you, or toward
+      the targeted cell if it stands elsewhere. All the way: until something stops
+      it.'
+  - spellings:
+    - Recoil
+    - Recoils
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 0}
+    tooltip: 'You move in a straight or diagonal line away from the targeted cell.
+      For each cell you are stopped short of, you take 3 damage. All the way: until
+      something stops you, with no damage.'
+  - spellings:
+    - Dash
+    - Dashes
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 0}
+    tooltip: 'You move in a straight or diagonal line toward the targeted cell, stopping
+      before anything in the way. All the way: until something stops you.'

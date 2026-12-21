@@ -352,6 +352,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EntityCombatMoverModule
   m_moveSpeed: 10
   m_movementResource: {fileID: 11400000, guid: 66b504c4c963d224b8eaf9e90877dd56, type: 2}
+  m_displaceSecondsPerCell: 0.09
+  m_collisionBumpDistance: 0.3
+  m_collisionBumpDuration: 0.16
 --- !u!114 &910185953793110241
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -378,9 +381,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _hudPrefab: {fileID: 8502659694915440801, guid: 57eac4823492486389bc04096a15115e, type: 3}
+  _displayName: 
   _hudAnchor: {fileID: 8566380485586454612}
   _floatingTextSpacing: 40
   _floatingTextInterval: 0.05
+  _displacementGhostMaterial: {fileID: 2100000, guid: 2ab8e92d4863a5d4ca0074a8472fb466, type: 2}
 --- !u!114 &6184720395817263940
 MonoBehaviour:
   m_ObjectHideFlags: 0

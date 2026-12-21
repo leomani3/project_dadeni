@@ -39,16 +39,19 @@ public class CombatSandbox : ScriptableObject
     [SerializeField] private string _seed = string.Empty;
     [SerializeField, Required] private List<EnemyFamily> _enemyFamilies = new List<EnemyFamily>();
     [SerializeField] private List<EnemyEntry> _forcedEnemies = new List<EnemyEntry>();
+    [SerializeField] private List<CharacterConfig.StartingDeckEntry> _testDeck = new List<CharacterConfig.StartingDeckEntry>();
 
     public bool BootStraightIntoCombat => _bootStraightIntoCombat;
     public CharacterConfig Character => _character;
     public string Seed => _seed;
 
+    private IReadOnlyList<CharacterConfig.StartingDeckEntry> DeckEntries => _testDeck.Count > 0 ? _testDeck : _character.StartingDeck;
+
     public List<CardInstance> BuildDeck()
     {
         List<CardInstance> _cards = new List<CardInstance>();
 
-        foreach (CharacterConfig.StartingDeckEntry _entry in _character.StartingDeck)
+        foreach (CharacterConfig.StartingDeckEntry _entry in DeckEntries)
         {
             for (int _copy = 0; _copy < _entry.copies; _copy++)
                 _cards.Add(new CardInstance(_entry.card, _entry.upgraded));
@@ -77,7 +80,7 @@ public class CombatSandbox : ScriptableObject
     {
         List<string> _deckParts = new List<string>();
 
-        foreach (CharacterConfig.StartingDeckEntry _entry in _character.StartingDeck)
+        foreach (CharacterConfig.StartingDeckEntry _entry in DeckEntries)
             _deckParts.Add($"{_entry.card.Title}{(_entry.upgraded ? "+" : string.Empty)} x{_entry.copies}");
 
         List<string> _enemyParts = new List<string>();

@@ -116,8 +116,8 @@ public class EntityHUD : MonoBehaviour
     private bool _isPreviewing;
     private bool _isVisible;
     private Vector2 _anchorScreenPosition;
-    private float _lift;
-    private float _targetLift;
+    private Vector2 _offset;
+    private Vector2 _targetOffset;
 
     public bool IsHovered { get; set; }
     public bool IsDetailed { get; private set; }
@@ -217,9 +217,9 @@ public class EntityHUD : MonoBehaviour
         return bounds;
     }
 
-    public void SetTargetLift(float lift)
+    public void SetTargetOffset(Vector2 offset)
     {
-        _targetLift = lift;
+        _targetOffset = offset;
     }
 
     private void Encapsulate(RectTransform rect, ref Rect bounds, ref bool hasBounds)
@@ -672,8 +672,8 @@ public class EntityHUD : MonoBehaviour
     {
         Vector3 screenPosition = CameraManager.Instance.MainCam.WorldToScreenPoint(_target.position);
         _anchorScreenPosition = screenPosition;
-        _lift = _isVisible ? Mathf.Lerp(_lift, _targetLift, 1f - Mathf.Exp(-_liftSharpness * Time.unscaledDeltaTime)) : _targetLift;
-        transform.position = new Vector3(screenPosition.x, screenPosition.y + _lift, screenPosition.z);
+        _offset = _isVisible ? Vector2.Lerp(_offset, _targetOffset, 1f - Mathf.Exp(-_liftSharpness * Time.unscaledDeltaTime)) : _targetOffset;
+        transform.position = new Vector3(screenPosition.x + _offset.x, screenPosition.y + _offset.y, screenPosition.z);
         Depth = screenPosition.z;
         PlaceBodyDamage();
     }

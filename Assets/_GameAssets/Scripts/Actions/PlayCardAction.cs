@@ -64,8 +64,22 @@ namespace Deckbuilder.Actions
             while (m_combatManager.IsCombatRunning && m_runningEffects > 0)
                 yield return null;
 
+            while (m_combatManager.IsCombatRunning && m_isResolved && IsAnyUnitBeingDisplaced())
+                yield return null;
+
             if (m_isFromDeck)
                 m_combatManager.Deck.FinishPlaying(m_card);
+        }
+
+        private bool IsAnyUnitBeingDisplaced()
+        {
+            foreach (Entity _unit in m_context.Targets.Units)
+            {
+                if (_unit != null && _unit.TryGetModule(out EntityCombatMoverModule _mover) && _mover.IsBeingDisplaced)
+                    return true;
+            }
+
+            return false;
         }
 
         private bool TryResolve()

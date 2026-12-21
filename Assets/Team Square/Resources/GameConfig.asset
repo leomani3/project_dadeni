@@ -28,6 +28,7 @@ MonoBehaviour:
     resetCurrenciesNeeded: []
     delayBeforeCanValidateOnClick: 0.2
     retainBlockBetweenTurns: 0
+    pushCollisionDamagePerCell: 3
   uiSettings:
     shieldColor: {r: 0.101960786, g: 0.4745098, b: 0.9882353, a: 1}
     tooltipValueColor: {r: 0.53, g: 0.81, b: 0.92, a: 1}

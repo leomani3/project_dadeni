@@ -19,3 +19,31 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2271e647db71afd4393852d344e2fd48, type: 2}
   - {fileID: 11400000, guid: 05c870dcbfc88ef4cbcfbdaf47174380, type: 2}
   _forcedEnemies: []
+  _testDeck:
+  - card: {fileID: 11400000, guid: a1511020b13e33f6f288e6585a008032, type: 2}
+    upgraded: 0
+    copies: 2
+  - card: {fileID: 11400000, guid: 72871ada8c1e41ccb3cf2acaa459745f, type: 2}
+    upgraded: 0
+    copies: 2
+  - card: {fileID: 11400000, guid: 96d2e088369c4084cb3a2a8acd96f1df, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: 1055c3047dc78ad46b95b223d1fb8b32, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: 1381a031aab8e1942b348923be917e11, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: deed7cdc23b8ac748b93e5a702f5ab09, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: 9c11851e92239b645b38dd1d9ae3ccd1, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: 9e1a82377237c5e48bf1b493b211c613, type: 2}
+    upgraded: 0
+    copies: 1
+  - card: {fileID: 11400000, guid: 6acd3346fedd15c4d84d0df6849b31cb, type: 2}
+    upgraded: 0
+    copies: 1

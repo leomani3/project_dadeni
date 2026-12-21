@@ -7,6 +7,7 @@ public class RunCanvas : CanvasHandler
     [SerializeField, Required] private CustomButton _completeRoomButton;
     [SerializeField, Required] private RectTransform _entityHUDLayer;
     [SerializeField, Tooltip("Vertical gap kept between two unit HUDs that would otherwise overlap.")] private float _entityHUDSpacing = 4f;
+    [SerializeField, Tooltip("Gap kept between a unit HUD and the edge of the screen.")] private float _entityHUDScreenMargin = 8f;
 
     private readonly List<EntityHUD> _entityHUDs = new List<EntityHUD>();
     private readonly List<EntityHUD> _liftOrder = new List<EntityHUD>();
@@ -69,7 +70,7 @@ public class RunCanvas : CanvasHandler
             if (hud.IsVisible)
                 _liftOrder.Add(hud);
             else
-                hud.SetTargetLift(0f);
+                hud.SetTargetOffset(Vector2.zero);
         }
 
         _liftOrder.Sort(CompareLiftOrder);
@@ -98,9 +99,29 @@ public class RunCanvas : CanvasHandler
                 }
             }
 
-            hud.SetTargetLift(lift);
-            _placedHUDBounds.Add(new Rect(bounds.x, bounds.y + lift, bounds.width, bounds.height));
+            Vector2 offset = ClampInsideScreen(new Rect(bounds.x, bounds.y + lift, bounds.width, bounds.height), lift);
+            hud.SetTargetOffset(offset);
+            _placedHUDBounds.Add(new Rect(bounds.x + offset.x, bounds.y + offset.y, bounds.width, bounds.height));
         }
+    }
+
+    private Vector2 ClampInsideScreen(Rect liftedBounds, float lift)
+    {
+        float margin = _entityHUDScreenMargin * _entityHUDLayer.lossyScale.y;
+        float shiftX = 0f;
+        float shiftY = 0f;
+
+        if (liftedBounds.xMin < margin)
+            shiftX = margin - liftedBounds.xMin;
+        else if (liftedBounds.xMax > Screen.width - margin)
+            shiftX = Screen.width - margin - liftedBounds.xMax;
+
+        if (liftedBounds.yMax > Screen.height - margin)
+            shiftY = Screen.height - margin - liftedBounds.yMax;
+        else if (liftedBounds.yMin < margin)
+            shiftY = margin - liftedBounds.yMin;
+
+        return new Vector2(shiftX, lift + shiftY);
     }
 
     private static int CompareLiftOrder(EntityHUD _a, EntityHUD _b)

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using Deckbuilder.Cards;
 using Deckbuilder.Effects;
+using Sirenix.OdinInspector;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(EntityHealthModule))]
@@ -14,6 +16,7 @@ public class EntityHUDModule : EntityModule
     [SerializeField] private Transform _hudAnchor;
     [SerializeField, Min(0f)] private float _floatingTextSpacing = 40f;
     [SerializeField, Min(0f)] private float _floatingTextInterval = 0.05f;
+    [SerializeField, Required] private Material _displacementGhostMaterial;
 
     private struct PendingFloatingText
     {
@@ -30,6 +33,8 @@ public class EntityHUDModule : EntityModule
     private RunCanvas _runCanvas;
     private int _lastBlock;
     private bool _isOutcomePreviewShownThisFrame;
+    private bool _isGhostShownThisFrame;
+    private GameObject _displacementGhost;
     private bool _isHovered;
     private float _nextFloatingTextTime;
     private readonly Queue<PendingFloatingText> _pendingFloatingTexts = new Queue<PendingFloatingText>();
@@ -63,6 +68,7 @@ public class EntityHUDModule : EntityModule
 
         _pendingFloatingTexts.Clear();
         _floatingTextSlotReleaseTimes.Clear();
+        DestroyDisplacementGhost();
         _isHovered = false;
         IsHidden = false;
 
@@ -93,7 +99,11 @@ public class EntityHUDModule : EntityModule
             _hud.SetDetailed(IsDetailed());
         }
 
+        if (!_isGhostShownThisFrame)
+            DestroyDisplacementGhost();
+
         _isOutcomePreviewShownThisFrame = false;
+        _isGhostShownThisFrame = false;
     }
 
     private bool IsDetailed()
@@ -107,6 +117,80 @@ public class EntityHUDModule : EntityModule
     {
         _isOutcomePreviewShownThisFrame = true;
         _hud.ShowOutcomePreview(unit);
+
+        if (unit.IsDisplaced)
+            ShowDisplacementGhostThisFrame(unit.Coordinate);
+    }
+
+    private void ShowDisplacementGhostThisFrame(Vector2Int destination)
+    {
+        _isGhostShownThisFrame = true;
+
+        if (_displacementGhost == null)
+            BuildDisplacementGhost();
+
+        Owner.TryGetModule(out EntityCombatMoverModule combatMover);
+        _displacementGhost.transform.SetPositionAndRotation(combatMover.Grid.GetCell(destination).transform.position, Owner.transform.rotation);
+    }
+
+    private void BuildDisplacementGhost()
+    {
+        Transform ownerTransform = Owner.transform;
+        Transform model = _animationModule.Animator.transform;
+
+        _displacementGhost = new GameObject($"{Owner.name} Displacement Ghost");
+        _displacementGhost.SetActive(false);
+        _displacementGhost.transform.SetPositionAndRotation(ownerTransform.position, ownerTransform.rotation);
+
+        GameObject clone = Instantiate(model.gameObject, model.position, model.rotation, _displacementGhost.transform);
+        clone.transform.localScale = Vector3.one;
+        clone.transform.localScale = DivideScale(model.lossyScale, clone.transform.lossyScale);
+
+        StripToRenderers(clone);
+
+        foreach (Renderer ghostRenderer in clone.GetComponentsInChildren<Renderer>(true))
+        {
+            Material[] materials = new Material[ghostRenderer.sharedMaterials.Length];
+
+            for (int index = 0; index < materials.Length; index++)
+                materials[index] = _displacementGhostMaterial;
+
+            ghostRenderer.sharedMaterials = materials;
+            ghostRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            ghostRenderer.receiveShadows = false;
+        }
+
+        _displacementGhost.SetActive(true);
+    }
+
+    private static Vector3 DivideScale(Vector3 wanted, Vector3 current)
+    {
+        return new Vector3(wanted.x / current.x, wanted.y / current.y, wanted.z / current.z);
+    }
+
+    private static void StripToRenderers(GameObject clone)
+    {
+        foreach (ParticleSystemRenderer particles in clone.GetComponentsInChildren<ParticleSystemRenderer>(true))
+            DestroyImmediate(particles);
+
+        foreach (MonoBehaviour behaviour in clone.GetComponentsInChildren<MonoBehaviour>(true))
+            DestroyImmediate(behaviour);
+
+        foreach (Component component in clone.GetComponentsInChildren<Component>(true))
+        {
+            bool isKept = component is Transform || component is SkinnedMeshRenderer || component is MeshRenderer || component is MeshFilter;
+
+            if (!isKept)
+                DestroyImmediate(component);
+        }
+    }
+
+    private void DestroyDisplacementGhost()
+    {
+        if (_displacementGhost != null)
+            Destroy(_displacementGhost);
+
+        _displacementGhost = null;
     }
 
     public void ShowIntent(Sprite icon, string value)
@@ -136,6 +220,7 @@ public class EntityHUDModule : EntityModule
 
     private void OnDestroy()
     {
+        DestroyDisplacementGhost();
         DespawnHUD();
     }
 

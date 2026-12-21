@@ -156,10 +156,10 @@ namespace Deckbuilder.Enemies
                     continue;
 
                 CardTargets _targets = new CardTargets(_enemy, _entitiesInZone, CollectLivingEntities(_board));
-                CardOutcomePreview _preview = new CardOutcomePreview(_card, _targets, m_combatManager.Deck, _carriedUnits);
+                CardOutcomePreview _preview = new CardOutcomePreview(_card, _targets, Grid.GetCell(m_plan.TargetCell), m_combatManager.Deck, _carriedUnits);
 
                 if (_enemy == _hoveredEntityOrNull && _hitsPlayer)
-                    ShowHoveredEnemyOutcomeOnPlayer(_card, _targets, _player);
+                    ShowHoveredEnemyOutcomeOnPlayer(_card, _targets, Grid.GetCell(m_plan.TargetCell), _player);
 
                 foreach (UnitOutcomePreview _unit in _preview.Units)
                 {
@@ -181,9 +181,9 @@ namespace Deckbuilder.Enemies
             ClearPathsNotShown();
         }
 
-        private void ShowHoveredEnemyOutcomeOnPlayer(CardInstance _card, CardTargets _targets, Entity _player)
+        private void ShowHoveredEnemyOutcomeOnPlayer(CardInstance _card, CardTargets _targets, GridCell _targetCell, Entity _player)
         {
-            CardOutcomePreview _hoveredEnemyPreview = new CardOutcomePreview(_card, _targets, m_combatManager.Deck);
+            CardOutcomePreview _hoveredEnemyPreview = new CardOutcomePreview(_card, _targets, _targetCell, m_combatManager.Deck);
             UnitOutcomePreview _playerOutcome = _hoveredEnemyPreview.Units.FirstOrDefault(_unit => _unit.Entity == _player);
 
             if (_playerOutcome == null || !_playerOutcome.IsAffected)

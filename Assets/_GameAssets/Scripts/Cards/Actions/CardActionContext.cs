@@ -8,6 +8,7 @@ namespace Deckbuilder.Cards.Actions
     public class CardResolution
     {
         public int LastSelectedCardCount { get; set; }
+        public Dictionary<CardAction, Dictionary<Entity, DisplacementResult>> Displacements { get; } = new();
 
         public CardResolution Copy()
         {

@@ -269,7 +269,7 @@ namespace Deckbuilder.Player
                 CollectTargetedEntities(_entityCell);
                 CardTargets _targets = CardExecutor.CreateTargets(m_combatManager, Owner, m_targetedEntities);
                 _deckView.SetSelectedCardTargetsThisFrame(_targets);
-                ShowOutcomePreviews(_card, _targets);
+                ShowOutcomePreviews(_card, _targets, _targetCell);
 
                 FaceAimedCell(_targetCell);
                 m_combatManager.ShowTargetingArrowThisFrame(Owner, _targetCell, GetArrowType(_targetCell == _entityCell));
@@ -313,9 +313,9 @@ namespace Deckbuilder.Player
             return _hitsEnemy ? TargetingArrowType.PlayerHitsEnemy : TargetingArrowType.PlayerMissesEnemies;
         }
 
-        private void ShowOutcomePreviews(CardInstance _card, CardTargets _targets)
+        private void ShowOutcomePreviews(CardInstance _card, CardTargets _targets, GridCell _targetCell)
         {
-            CardOutcomePreview _preview = new CardOutcomePreview(_card, _targets, m_combatManager.Deck);
+            CardOutcomePreview _preview = new CardOutcomePreview(_card, _targets, _targetCell, m_combatManager.Deck);
 
             foreach (UnitOutcomePreview _unit in _preview.Units)
             {

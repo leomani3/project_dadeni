@@ -78,7 +78,7 @@ namespace Deckbuilder.Cards.Actions
 
         protected abstract void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster);
 
-        public sealed override void Preview(CardOutcomePreview _preview)
+        public override void Preview(CardOutcomePreview _preview)
         {
             if (TargetsCaster)
             {

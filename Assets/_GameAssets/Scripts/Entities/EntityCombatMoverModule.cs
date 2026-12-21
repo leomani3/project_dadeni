@@ -11,12 +11,16 @@ public class EntityCombatMoverModule : EntityModule
 {
     [SerializeField] private float m_moveSpeed = 5f;
     [SerializeField, Required] private ActionResourceConfig m_movementResource;
+    [SerializeField, Min(0.01f)] private float m_displaceSecondsPerCell = 0.09f;
+    [SerializeField, Range(0f, 1f)] private float m_collisionBumpDistance = 0.3f;
+    [SerializeField, Min(0.01f)] private float m_collisionBumpDuration = 0.16f;
 
     public CombatManager CombatManager { get; private set; }
     public ArenaGrid Grid => CombatManager != null ? CombatManager.Grid : null;
     public GridCell CurrentCell { get; private set; }
     public GridCell DestinationCell { get; private set; }
     public bool IsMoving { get; private set; }
+    public bool IsBeingDisplaced { get; private set; }
     public ActionResourceConfig MovementResource => m_movementResource;
     public int RemainingMovementPoints => m_resourceModule.GetRemaining(m_movementResource);
 
@@ -26,6 +30,7 @@ public class EntityCombatMoverModule : EntityModule
     private EntityAnimationModule m_animationModule;
     private EntityActionResourceModule m_resourceModule;
     private Coroutine m_moveRoutine;
+    private Coroutine m_displaceRoutine;
     private bool m_cancelMoveRequested;
 
     public override void OnAllModuleInitialized()
@@ -102,6 +107,60 @@ public class EntityCombatMoverModule : EntityModule
         return true;
     }
 
+    public void Displace(DisplacementResult _result)
+    {
+        if (_result.Moves)
+            Grid.MoveEntity(Owner, Grid.GetCell(_result.End));
+
+        if (!_result.Moves && !_result.IsBlocked)
+            return;
+
+        if (m_displaceRoutine != null)
+            StopCoroutine(m_displaceRoutine);
+
+        m_displaceRoutine = StartCoroutine(SlideAfterDisplacement(_result));
+    }
+
+    private IEnumerator SlideAfterDisplacement(DisplacementResult _result)
+    {
+        IsBeingDisplaced = true;
+
+        Vector3 _startPosition = transform.position;
+        Vector3 _endPosition = Grid.GetCell(_result.End).transform.position;
+        float _duration = m_displaceSecondsPerCell * _result.CellsMoved;
+        float _elapsed = 0f;
+
+        while (_elapsed < _duration)
+        {
+            _elapsed += Time.deltaTime;
+            float _t = Mathf.Clamp01(_elapsed / _duration);
+            float _easedOut = 1f - (1f - _t) * (1f - _t);
+            transform.position = Vector3.Lerp(_startPosition, _endPosition, _easedOut);
+            yield return null;
+        }
+
+        transform.position = _endPosition;
+
+        if (_result.IsBlocked)
+        {
+            Vector3 _towardBlocker = (Grid.CoordinateToPosition(_result.End + _result.Step) - Grid.CoordinateToPosition(_result.End)) * m_collisionBumpDistance;
+            _elapsed = 0f;
+
+            while (_elapsed < m_collisionBumpDuration)
+            {
+                _elapsed += Time.deltaTime;
+                float _t = Mathf.Clamp01(_elapsed / m_collisionBumpDuration);
+                transform.position = _endPosition + _towardBlocker * Mathf.Sin(_t * Mathf.PI);
+                yield return null;
+            }
+
+            transform.position = _endPosition;
+        }
+
+        IsBeingDisplaced = false;
+        m_displaceRoutine = null;
+    }
+
     public void CancelMove()
     {
         if (IsMoving)
@@ -126,6 +185,13 @@ public class EntityCombatMoverModule : EntityModule
             m_moveRoutine = null;
         }
 
+        if (m_displaceRoutine != null)
+        {
+            StopCoroutine(m_displaceRoutine);
+            m_displaceRoutine = null;
+        }
+
+        IsBeingDisplaced = false;
         CombatManager = null;
         CurrentCell = null;
         DestinationCell = null;

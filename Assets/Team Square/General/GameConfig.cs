@@ -90,6 +90,7 @@ public class GameConfig : ScriptableObject
 
         [Space, Header("Combat")]
         public bool retainBlockBetweenTurns = false;
+        [Min(0f)] public float pushCollisionDamagePerCell = 3f;
 
 
         public double GetResetCurrencyNeeded(int index)
