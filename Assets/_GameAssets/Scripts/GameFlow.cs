@@ -83,13 +83,7 @@ public class GameFlow : Singleton<GameFlow>
         RunRandom.Initialize(_sandbox.Seed);
         SelectCharacter(_sandbox.Character);
 
-        SpawnPlayer();
-        ApplySandboxLoadoutToPlayer(_sandbox);
-        SetCombatEnemies(_sandbox.BuildEnemyPrefabs());
-
-        this.Log($"Starting sandbox combat on seed {RunRandom.SeedString} - {_sandbox.ToDebugString()}");
-
-        SceneManager.LoadSceneAsync(CombatSceneName);
+        EnterSandboxCombat(_sandbox.BuildDeck());
     }
 
     public void RestartSandboxCombat()
@@ -102,15 +96,66 @@ public class GameFlow : Singleton<GameFlow>
         });
     }
 
+    private void ContinueSandboxCombat()
+    {
+        FadeManager.Instance.FadeIn(() =>
+        {
+            UIManager.Instance.GetCanvas<CombatCanvas>().HideRewards();
+
+            Player.TryGetModule(out PlayerDeckModule _deckModule);
+            List<CardInstance> _deck = new List<CardInstance>(_deckModule.Cards);
+
+            LeanPool.DespawnAll();
+            DespawnPlayer();
+            EnterSandboxCombat(_deck);
+        });
+    }
+
+    private void EnterSandboxCombat(List<CardInstance> _deck)
+    {
+        CombatSandbox _sandbox = CombatSandbox.Instance;
+
+        SpawnPlayer();
+        LoadDeckAndRefillPlayer(_deck);
+        SetCombatEnemies(_sandbox.BuildEnemyPrefabs());
+
+        this.Log($"Starting sandbox combat on seed {RunRandom.SeedString} with {_deck.Count} cards - {_sandbox.ToDebugString()}");
+
+        SceneManager.LoadSceneAsync(CombatSceneName);
+    }
+
+    private void OfferSandboxRewards()
+    {
+        List<CardReward> _cardRewards = new List<CardReward> { CardReward.Roll(SelectedCharacter, GameConfig.Instance.gameSettings.cardRewardChoiceCount) };
+
+        UIManager.Instance.GetCanvas<CombatCanvas>().ShowRewards(_cardRewards, AddCardToPlayerDeck, ContinueSandboxCombat);
+    }
+
+    private void AddCardToPlayerDeck(CardInstance _card)
+    {
+        Player.TryGetModule(out PlayerDeckModule _deckModule);
+        _deckModule.AddCard(_card);
+
+        this.Log($"{_card.Title} added to the deck ({_deckModule.Cards.Count} cards).");
+    }
+
     public void SetCombatEnemies(IReadOnlyList<Entity> _enemyPrefabs)
     {
         _combatEnemyPrefabs.Clear();
         _combatEnemyPrefabs.AddRange(_enemyPrefabs);
     }
 
-    public void EndCombat()
+    public void EndCombat(bool _playerWon)
     {
         _combatEnemyPrefabs.Clear();
+
+        if (IsInSandboxCombat && _playerWon)
+        {
+            OfferSandboxRewards();
+            return;
+        }
+
+        UIManager.Instance.GetCanvas<CombatCanvas>().Close();
 
         if (IsInSandboxCombat)
         {
@@ -184,10 +229,10 @@ public class GameFlow : Singleton<GameFlow>
         Player = null;
     }
 
-    private void ApplySandboxLoadoutToPlayer(CombatSandbox _sandbox)
+    private void LoadDeckAndRefillPlayer(List<CardInstance> _deck)
     {
         Player.TryGetModule(out PlayerDeckModule _deckModule);
-        _deckModule.Load(_sandbox.BuildDeck());
+        _deckModule.Load(_deck);
 
         Player.TryGetModule(out EntityHealthModule _healthModule);
         _healthModule.RefillToMaxHealth();

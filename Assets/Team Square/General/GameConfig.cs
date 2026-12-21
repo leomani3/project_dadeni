@@ -92,6 +92,9 @@ public class GameConfig : ScriptableObject
         public bool retainBlockBetweenTurns = false;
         [Min(0f)] public float pushCollisionDamagePerCell = 3f;
 
+        [Space, Header("Rewards")]
+        [Min(1)] public int cardRewardChoiceCount = 3;
+
 
         public double GetResetCurrencyNeeded(int index)
         {

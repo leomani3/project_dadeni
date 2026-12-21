@@ -12,14 +12,17 @@ public class CombatCanvas : CanvasHandler
     public Action onEndTurnClicked;
     public Action onLockPlacementClicked;
     public Action<CardPileType> onPileClicked;
+    public Action onWinCombatClicked;
 
     [SerializeField] private CustomButton _endTurnButton;
     [SerializeField, Required] private CustomButton _lockPlacementButton;
+    [SerializeField, Required] private CustomButton _winCombatButton;
     [SerializeField, Required] private TurnBanner _turnBanner;
     [SerializeField, Required] private CombatDeckView _deckView;
     [SerializeField, Required] private TargetingArrow _targetingArrowTemplate;
     [SerializeField, Required] private CardChoiceView _cardChoiceView;
     [SerializeField, Required] private CardPileView _cardPileView;
+    [SerializeField, Required] private CombatRewardView _rewardView;
     [SerializeField, Required] private CustomButton _drawPileButton;
     [SerializeField, Required] private CustomButton _discardPileButton;
     [SerializeField, Required] private CustomButton _exhaustPileButton;
@@ -39,6 +42,7 @@ public class CombatCanvas : CanvasHandler
         base.Init();
         _endTurnButton.onClick += HandleEndTurnButtonClicked;
         _lockPlacementButton.onClick += HandleLockPlacementButtonClicked;
+        _winCombatButton.onClick += _ => onWinCombatClicked?.Invoke();
         _deckView.onUnaffordableCardRejected += HandleUnaffordableCardRejected;
         _drawPileButton.onClick += _ => onPileClicked?.Invoke(CardPileType.DrawPile);
         _discardPileButton.onClick += _ => onPileClicked?.Invoke(CardPileType.DiscardPile);
@@ -48,7 +52,7 @@ public class CombatCanvas : CanvasHandler
 
     private void Update()
     {
-        if (!IsOpen || IsViewingPile || Keyboard.current == null || !Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (!IsOpen || IsViewingPile || _rewardView.IsOpen || Keyboard.current == null || !Keyboard.current.spaceKey.wasPressedThisFrame)
             return;
 
         CustomButton _spaceButton = _lockPlacementButton.gameObject.activeInHierarchy ? _lockPlacementButton : _endTurnButton;
@@ -124,6 +128,23 @@ public class CombatCanvas : CanvasHandler
     {
         _cardChoiceView.Close();
         _endTurnButton.SetActive(true);
+    }
+
+    public void ShowRewards(IReadOnlyList<CardReward> cardRewards, Action<CardInstance> onCardPicked, Action onFinished)
+    {
+        _cardPileView.Close();
+        _endTurnButton.SetActive(false);
+        _winCombatButton.SetActive(false);
+        _deckView.SetInputBlocked(true);
+        _rewardView.Open(cardRewards, onCardPicked, onFinished);
+    }
+
+    public void HideRewards()
+    {
+        _rewardView.Close();
+        _deckView.SetInputBlocked(false);
+        _winCombatButton.SetActive(true);
+        Close();
     }
 
     public void ShowPile(CombatDeck deck, CardPileType pile, Entity caster)

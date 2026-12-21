@@ -20,6 +20,7 @@ Unity's `LayoutGroup`s are not used on cards: they overwrite the anchors of pool
 | Pile choice, cards fitting in one row | `CardLayout_Horizontal` | `CardChoiceView._pileRow` |
 | Pile choice, more cards | `CardLayout_Grid` | `CardChoiceView._pileGrid` |
 | Pile viewer | `CardLayout_Grid` | `CardPileView._grid` |
+| Card reward choice | `CardLayout_Horizontal` | `CombatRewardView._cardChoiceRow` |
 
 Minimal use: `_layout.onCardClicked += HandleCardClicked; _layout.Show(cards);` and later `_layout.Clear();`. Keep the table up to date when a screen starts using one.
 

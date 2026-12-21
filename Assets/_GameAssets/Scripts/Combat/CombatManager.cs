@@ -113,6 +113,7 @@ namespace Deckbuilder.Combat
             m_combatCanvas.onEndTurnClicked += EndPlayerTurn;
             m_combatCanvas.onLockPlacementClicked += LockPlacement;
             m_combatCanvas.onPileClicked += ShowPile;
+            m_combatCanvas.onWinCombatClicked += WinCombat;
             m_combatCanvas.Open();
 
             m_player = _player;
@@ -123,6 +124,16 @@ namespace Deckbuilder.Combat
         }
 
         public void EndCombat()
+        {
+            FinishCombat(false);
+        }
+
+        public void WinCombat()
+        {
+            FinishCombat(true);
+        }
+
+        private void FinishCombat(bool _playerWon)
         {
             if (!IsCombatRunning)
                 return;
@@ -139,23 +150,23 @@ namespace Deckbuilder.Combat
             m_hoveredCellHighlight.Release();
             m_enemyDirector.Release();
             SetHoveredUnit(null, false);
-            UnbindPersistentListeners();
+            UnbindPersistentListeners(false);
 
             m_deck.EndCombat();
             TriggeredEffects.Clear();
 
             onCombatEnded?.Invoke();
 
-            GameFlow.Instance.EndCombat();
+            GameFlow.Instance.EndCombat(_playerWon);
         }
 
         private void OnDestroy()
         {
             IsCombatRunning = false;
-            UnbindPersistentListeners();
+            UnbindPersistentListeners(true);
         }
 
-        private void UnbindPersistentListeners()
+        private void UnbindPersistentListeners(bool _closesCanvas)
         {
             if (EntityManager.Instance != null)
                 EntityManager.Instance.onEntityUnregistered -= Forget;
@@ -168,12 +179,15 @@ namespace Deckbuilder.Combat
             m_combatCanvas.onEndTurnClicked -= EndPlayerTurn;
             m_combatCanvas.onLockPlacementClicked -= LockPlacement;
             m_combatCanvas.onPileClicked -= ShowPile;
+            m_combatCanvas.onWinCombatClicked -= WinCombat;
             m_combatCanvas.HidePile();
             m_combatCanvas.HideCardChoice();
             m_combatCanvas.DeckView.Unbind();
             m_combatCanvas.ClearResources();
             m_combatCanvas.SetPlacementModeActive(false);
-            m_combatCanvas.Close();
+
+            if (_closesCanvas)
+                m_combatCanvas.Close();
 
             m_combatCanvas = null;
         }
@@ -267,6 +281,12 @@ namespace Deckbuilder.Combat
 
             TriggeredEffects.ResolvePendingActivations();
 
+            if (IsVictoryReached())
+            {
+                FinishCombat(true);
+                return;
+            }
+
             GridCell _hoveredCell = m_grid.GetCellUnderCursor(m_cellLayerMask);
 
             ShowHoveredCell(_hoveredCell);
@@ -274,6 +294,18 @@ namespace Deckbuilder.Combat
 
             if (Phase == CombatPhase.Placement && !IsViewingPile)
                 UpdatePlacement(_hoveredCell);
+        }
+
+        private bool IsVictoryReached()
+        {
+            if (Phase != CombatPhase.PlayerTurn && Phase != CombatPhase.EnemyTurn)
+                return false;
+
+            if (m_player == null || m_enemies.Count > 0 || TriggeredEffects.IsResolving || IsChoosingCards)
+                return false;
+
+            m_player.TryGetModule(out EntityActionQueueModule _playerActionQueue);
+            return !_playerActionQueue.IsProcessing;
         }
 
         public void SetMovePreviewCell(GridCell _cell)

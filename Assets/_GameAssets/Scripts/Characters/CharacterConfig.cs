@@ -23,6 +23,7 @@ public class CharacterConfig : ScriptableObject
     [SerializeField, Required] private Entity _prefab;
     [SerializeField, Min(0)] private int _startingGold = 99;
     [SerializeField] private List<StartingDeckEntry> _startingDeck = new List<StartingDeckEntry>();
+    [SerializeField] private List<CardConfig> _cardPool = new List<CardConfig>();
     [SerializeField] private bool _unlockedByDefault = true;
 
     public string Id => _id;
@@ -33,5 +34,6 @@ public class CharacterConfig : ScriptableObject
     public Entity Prefab => _prefab;
     public int StartingGold => _startingGold;
     public IReadOnlyList<StartingDeckEntry> StartingDeck => _startingDeck;
+    public IReadOnlyList<CardConfig> CardPool => _cardPool;
     public bool UnlockedByDefault => _unlockedByDefault;
 }

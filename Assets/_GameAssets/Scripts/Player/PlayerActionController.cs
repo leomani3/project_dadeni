@@ -126,6 +126,15 @@ namespace Deckbuilder.Player
                 return;
             }
 
+            if (!m_combatManager.IsCombatRunning)
+            {
+                m_hoveredCell = null;
+                SetMoveModeActive(false);
+                ClearMoveHighlights();
+                ClearCardHighlights();
+                return;
+            }
+
             m_hoveredCell = m_grid.GetCellUnderCursor(m_cellLayerMask);
 
             CombatDeckView _deckView = m_combatManager.DeckView;

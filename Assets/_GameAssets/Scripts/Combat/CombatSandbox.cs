@@ -38,6 +38,7 @@ public class CombatSandbox : ScriptableObject
     [SerializeField, Required] private CharacterConfig _character;
     [SerializeField] private string _seed = string.Empty;
     [SerializeField, Required] private List<EnemyFamily> _enemyFamilies = new List<EnemyFamily>();
+    [SerializeField, Min(0)] private int _maxEnemiesPerCombat = 1;
     [SerializeField] private List<EnemyEntry> _forcedEnemies = new List<EnemyEntry>();
     [SerializeField] private List<CharacterConfig.StartingDeckEntry> _testDeck = new List<CharacterConfig.StartingDeckEntry>();
 
@@ -63,7 +64,7 @@ public class CombatSandbox : ScriptableObject
     public List<Entity> BuildEnemyPrefabs()
     {
         if (_forcedEnemies.Count == 0)
-            return new List<Entity>(EnemyFamily.PickRandom(_enemyFamilies).EnemyPrefabs);
+            return PickFamilyEnemies();
 
         List<Entity> _prefabs = new List<Entity>();
 
@@ -74,6 +75,17 @@ public class CombatSandbox : ScriptableObject
         }
 
         return _prefabs;
+    }
+
+    private List<Entity> PickFamilyEnemies()
+    {
+        List<Entity> _prefabs = new List<Entity>(EnemyFamily.PickRandom(_enemyFamilies).EnemyPrefabs);
+
+        if (_maxEnemiesPerCombat == 0 || _prefabs.Count <= _maxEnemiesPerCombat)
+            return _prefabs;
+
+        RunRandom.GetStream(RandomChannel.Encounter).Shuffle(_prefabs);
+        return _prefabs.GetRange(0, _maxEnemiesPerCombat);
     }
 
     public string ToDebugString()
@@ -90,7 +102,7 @@ public class CombatSandbox : ScriptableObject
 
         List<string> _familyNames = _enemyFamilies.ConvertAll(_family => _family.name);
 
-        return $"character={_character.Id} seed={_seed} deck=[{string.Join(", ", _deckParts)}] families=[{string.Join(", ", _familyNames)}] forcedEnemies=[{string.Join(", ", _enemyParts)}]";
+        return $"character={_character.Id} seed={_seed} deck=[{string.Join(", ", _deckParts)}] families=[{string.Join(", ", _familyNames)}] maxEnemies={_maxEnemiesPerCombat} forcedEnemies=[{string.Join(", ", _enemyParts)}]";
     }
 
     [Button]
