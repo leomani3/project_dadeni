@@ -220,7 +220,9 @@ public class EntityHealthModule : EntityModule
     private IEnumerator PlayDeathVanish()
     {
         Transform model = _animationModule.Animator.transform;
-        Vector3 bodyPosition = _animationModule.Animator.GetBoneTransform(HumanBodyBones.Hips).position;
+        Vector3 bodyPosition = _animationModule.Animator.isHuman
+            ? _animationModule.Animator.GetBoneTransform(HumanBodyBones.Hips).position
+            : model.position;
         Vector3 bodyGroundPoint = new Vector3(bodyPosition.x, Owner.transform.position.y, bodyPosition.z);
         Vector3 modelStartPosition = model.position;
         Vector3 modelStartScale = model.localScale;
