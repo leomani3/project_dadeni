@@ -12,10 +12,10 @@ namespace Stats
 
         [SerializeField] private List<EntityStatDefinition> m_entityStatDefinitions;
 
-        [SerializeField] private SerializableDictionary<EntityType, Dictionary<StatType, Stat>> _definitionStatsByEntityType;
-        [SerializeField] private SerializableDictionary<ScriptableObject, Dictionary<StatType, Stat[,]>> _definitionStatsBySource;
-        [SerializeField] private SerializableDictionary<GameObject, Dictionary<StatType, Stat>> _instanceStatsByOwner;
-        [SerializeField] private SerializableDictionary<GameObject, Dictionary<ScriptableObject, Dictionary<StatType, Stat[,]>>> _instanceSourceStatsByOwner;
+        private SerializableDictionary<EntityType, Dictionary<StatType, Stat>> _definitionStatsByEntityType;
+        private SerializableDictionary<ScriptableObject, Dictionary<StatType, Stat[,]>> _definitionStatsBySource;
+        private SerializableDictionary<GameObject, Dictionary<StatType, Stat>> _instanceStatsByOwner;
+        private SerializableDictionary<GameObject, Dictionary<ScriptableObject, Dictionary<StatType, Stat[,]>>> _instanceSourceStatsByOwner;
 
         private SerializableDictionary<GameObject, EntityType> _entityTypeByOwner;
 

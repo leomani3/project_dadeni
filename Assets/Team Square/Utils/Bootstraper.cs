@@ -1,5 +1,4 @@
-﻿using System.Threading.Tasks;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class Bootstraper : MonoBehaviour
@@ -8,7 +7,7 @@ public class Bootstraper : MonoBehaviour
     private const string MENU_SCENE = "MenuScene";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static async Task Init()
+    private static async void Init()
     {
         if (GameConfig.Instance.cheatSettings.disableBootStrapper) return;
 
@@ -20,6 +19,10 @@ public class Bootstraper : MonoBehaviour
                 obj.SetActive(false);
 
             await SceneManager.LoadSceneAsync(INIT_SCENE);
+        }
+        else
+        {
+            await Awaitable.NextFrameAsync();
         }
 
         LoadSceneAfterInit();
