@@ -29,6 +29,8 @@ STONE = (112, 128, 164)
 STONE_SHADE = (88, 101, 136)
 STONE_PALE = (132, 149, 186)
 STONE_LIGHT = (196, 211, 238)
+BANNER_WHITE_POINT = 225
+RING_WHITE_POINT = 170
 
 
 def remove_green(path):
@@ -279,6 +281,19 @@ def frame_with_window(plain, hole):
     return result
 
 
+def tintable(image, white_point):
+    lightness = image.convert("L").point(lambda v: min(255, round(v * 255 / white_point)))
+    result = Image.merge("RGBA", (lightness, lightness, lightness, image.getchannel("A")))
+    return result
+
+
+def window_ring(framed, hole):
+    ring = ImageChops.subtract(grown(hole, 34), hole)
+    result = framed.copy()
+    result.putalpha(ImageChops.multiply(framed.getchannel("A"), ring))
+    return tintable(result, RING_WHITE_POINT)
+
+
 def band(size, scale, points, width, closed):
     count = len(points)
     sides = []
@@ -363,8 +378,9 @@ def frame():
         "CardFrame_LowerBody": half,
         "CardFrame_Silhouette": silhouette,
         "CardFrame_Pile": pile_back(body, knot),
-        "CardFrame_Banner": banner_cloth(neutral).crop((46, 859, 980, 1066)),
     }
+    banner = banner_cloth(neutral).crop((46, 859, 980, 1066))
+    textures["CardFrame_Banner"] = tintable(banner, BANNER_WHITE_POINT)
 
     star = window_hole(source)
     star.paste(255, (400, 860, 624, 910))
@@ -380,7 +396,11 @@ def frame():
         mask.putalpha(grown(hole, 4))
         textures[f"CardFrame_{name}_Top"] = framed.crop(top_box)
         textures[f"CardFrame_{name}_Window"] = mask.crop(top_box)
-        textures[f"CardFrame_{name}_LowerFront"] = masked(framed, rectangle_mask(size, (97, 520, 928 + EXTRA_WIDTH, 950))).crop(top_box)
+        lower_half = rectangle_mask(size, (97, 520, 928 + EXTRA_WIDTH, 950))
+        textures[f"CardFrame_{name}_LowerFront"] = masked(framed, lower_half).crop(top_box)
+        ring = window_ring(framed, hole)
+        textures[f"CardFrame_{name}_Ring"] = ring.crop(top_box)
+        textures[f"CardFrame_{name}_LowerRing"] = masked(ring, lower_half).crop(top_box)
     for name, image in textures.items():
         shrink(image, .5).save(FRAME_TEXTURES / f"{name}.png")
         print(name, image.size)

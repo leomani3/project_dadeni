@@ -56,7 +56,7 @@ Piazzolla is the only font of the game, for titles and text. It covers English, 
 | `H3` | Black outlined 20 | Title of a small element: tooltip, tag |
 | `Body` | Medium 20 | Any text to read: tooltips, tutorial. Same size as `CardDescription`, so a hovered card and its tooltips match (both are shown at 1.13) |
 | `Button` | Black 28 | Every button |
-| `CardTitle` | Black 20 | Card name |
+| `CardTitle` | Black outlined 20 | Card name, cream, so it reads on every rarity's banner |
 | `CardDescription` | Medium 20, tight lines | Card text |
 | `NumberLarge` | Black outlined 28 | Costs, resources, pile counts, currencies |
 | `NumberMedium` | Black outlined 24 | Secondary numbers: maximums, prices, card range and area |

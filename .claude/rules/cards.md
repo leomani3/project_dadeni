@@ -10,9 +10,14 @@ paths:
 ---
 
 ### Cards and piles (`_GameAssets/Scripts/Cards/`)
-`CardConfig` (SO) is the design data: `CardType` (Attack/Skill/Power), and a base and an upgraded block each holding cost, exhaust flag, target/effect `ZoneDefinition`, line of sight and a `[SerializeReference] List<CardAction>`, read through `GetX(bool upgraded)`. The asset splits cleanly into **rules** (cost/exhaust/zones/LOS/actions) and **presentation** (`m_illustration...`, `m_castStyle`); keep that split, because the rules half is meant to be machine-readable.
+`CardConfig` (SO) is the design data: `CardType` (Attack/Skill/Power), `CardRarity` (Starter/Common/Uncommon/Rare, in `Dadeni.Core`), and a base and an upgraded block each holding cost, exhaust flag, target/effect `ZoneDefinition`, line of sight and a `[SerializeReference] List<CardAction>`, read through `GetX(bool upgraded)`. The asset splits cleanly into **rules** (cost/exhaust/zones/LOS/actions) and **presentation** (`m_illustration...`, `m_castStyle`); keep that split, because the rules half is meant to be machine-readable.
 
 `CardInstance` is one physical card (config + upgraded state); everything at runtime — piles, execution, views — holds instances, so two copies of Attack stay distinguishable. The run's deck lives on the player as `PlayerDeckModule` (starting entries serialized on `Player.prefab`, rebuilt on `OnInitialize`). `CardPile` is an ordered list, index 0 = top, with add/take at top, bottom, any index or the first match of a predicate, plus `onCardAdded`/`onCardRemoved`/`onOrderChanged`. `CombatDeck` (serialized on `CombatManager`) owns the four combat piles: `StartCombat` shuffles the deck into Draw on `RandomChannel.Combat`, `TryDraw` reshuffles Discard into Draw when Draw is empty and sends overflow past the max hand size to Discard, `Play` moves a hand card to Exhaust or Discard. `CardPile` events carry the pile that fired them.
+
+### Rarity
+`CardConfig.m_rarity` is authored in the Card Editor's Rarity row. **Starter** marks the cards a character starts with; the other three are meant as reward tiers. Nothing reads rarity yet except the card view: reward pools do not filter or weight by it. Starter and Common share one look, as in Slay the Spire. It is not written to `Cards.txt`.
+
+The rarity colours the window ring and the title banner of `Card.prefab` (`Card._rarityLooks`: one ring colour and one banner colour per rarity, tinting greyscale sprites). The aiming form's window edge takes the ring colour, darkened by `_aimingWindowEdgeShade`. A new rarity needs an entry there, or `Card` throws.
 
 ### Card categories, powers and events
 `CardConfig.m_type` is authored, not derived: **Attack** = the card deals damage (even if it also does something else), **Skill** = it does not, **Power** = it applies effects for the whole combat. **A power always exhausts, always targets its caster's own cell and never needs line of sight**: `CardConfig`'s getters force this and the inspector hides those fields. Otherwise it is played like any card.

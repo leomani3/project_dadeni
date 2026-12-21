@@ -11,6 +11,7 @@ namespace Deckbuilder.Cards
         [SerializeField] private string m_id;
         [SerializeField] private string m_title;
         [SerializeField] private CardType m_type;
+        [SerializeField] private CardRarity m_rarity;
         [SerializeField] private Sprite m_illustration;
         [SerializeField] private Texture2D m_illustrationOutline;
         [SerializeField] private Vector2 m_illustrationPosition = new Vector2(0f, -105f);
@@ -38,6 +39,7 @@ namespace Deckbuilder.Cards
         public override string Title => m_title;
         public override CardType Type => m_type;
         public override bool IsPower => m_type == CardType.Power;
+        public CardRarity Rarity => m_rarity;
         public Sprite Illustration => m_illustration;
         public Texture2D IllustrationOutline => m_illustrationOutline;
         public Vector2 IllustrationPosition => m_illustrationPosition;

@@ -38,7 +38,7 @@ MonoBehaviour:
     size: 28
     lineSpacing: 0
   - category: 6
-    font: {fileID: 11400000, guid: 2c578405a6d399b478168fd1d3119754, type: 2}
+    font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
     size: 20
     lineSpacing: 0
   - category: 7

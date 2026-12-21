@@ -486,6 +486,16 @@ namespace Deckbuilder.EditorTools
                 m_refreshers.Add(() => _button.EnableInClassList("selected", m_card.Type == _type));
             }
 
+            VisualElement _rarityRow = AddRow(_fields, "line");
+            AddLabel(_rarityRow, "Rarity", "line-label");
+            VisualElement _raritySegments = AddRow(_rarityRow, "segments");
+
+            foreach (CardRarity _rarity in Enum.GetValues(typeof(CardRarity)))
+            {
+                Button _button = AddButton(_raritySegments, _rarity.ToString(), () => Edit(() => m_serialized.FindProperty("m_rarity").intValue = (int)_rarity));
+                m_refreshers.Add(() => _button.EnableInClassList("selected", m_card.Rarity == _rarity));
+            }
+
             VisualElement _castRow = AddRow(_fields, "line");
             AddLabel(_castRow, "Animation", "line-label");
             PropertyField _cast = new PropertyField(m_serialized.FindProperty("m_castStyle"), string.Empty);

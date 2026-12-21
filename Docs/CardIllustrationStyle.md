@@ -100,7 +100,9 @@ python Tools/ArtStyle/card_art.py frame
 | `CardFrame_<Type>_Top` | Top of the frame with the hole of that card type. |
 | `CardFrame_<Type>_LowerFront` | Lower half of the window's edge, redrawn over the subject when `Over frame` is off. |
 | `CardFrame_<Type>_Window` | Mask for the scenery. |
-| `CardFrame_Banner` | Title banner. |
+| `CardFrame_<Type>_Ring` | The window's stone edge alone, in grey, drawn over the top and tinted by rarity. |
+| `CardFrame_<Type>_LowerRing` | Its lower half, drawn over the subject with `CardFrame_<Type>_LowerFront`. |
+| `CardFrame_Banner` | Title banner, in grey, tinted by rarity (linen for Starter and Common). |
 | `CardFrame_BadgePlate` | Sliced plate behind the value badges of a card in hand. Badges sit just above the card and cover whatever pokes out of its top there. |
 | `CardFrame_Silhouette` | Unselectable shade. |
 | `CardFrame_Pile` | Small card back used by the draw, discard and exhaust piles. |
@@ -108,6 +110,7 @@ python Tools/ArtStyle/card_art.py frame
 - **The frame is chipped slate with a near-black inside and a torn linen title**, the brightest parts of the interface (`UIStyle.md`). The ornament stays **in the corners only**, with no coloured line around the card.
 - **The corner ornament is what tells the characters' cards apart**: each `CharacterConfig` has its own `Card Ornament` sprite, always in the stone colour of the frame (`#7080A4`). The Ranger has a bow. A new one is a white square sprite for the bottom-left corner, readable at 30 card units. It sits in three corners only, because the cost covers the top-left one, and it stays small so a five-line text clears it.
 - The old knotwork is pure green in the source, which is how the script removes it.
+- **Rarity colours the window ring and the banner only**, Slay the Spire style: stone and linen for Starter and Common, blue for Uncommon, gold for Rare. The grey sprites are normalised so the stone reaches `RING_WHITE_POINT` and the cloth `BANNER_WHITE_POINT` (`card_art.py`); the colours themselves are `Card._rarityLooks` on the prefab. The title is cream outlined text so it reads on every banner.
 - The source holds the Attack star. The script draws the Skill and Power windows in the same stone (`WINDOWS`, `frame_with_window`).
 - The boxes at the top of `card_art.py` (`CARD_BOX`, `KNOT_BOXES`, `PATCHED_EDGES`) are measured on the source once fitted to the card. A new source needs them measured again.
 - Prefab sizes come from the fitted source: the source is 230 card units wide for 971 pixels, and `widened` stretches the middle of the top part to 260 units (`CARD_WIDTH`) without touching its sides, and the card starts at pixel (26, 42).

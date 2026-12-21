@@ -15,9 +15,9 @@ MonoBehaviour:
   m_id: card.skewer
   m_title: Skewer
   m_type: 0
+  m_rarity: 1
   m_illustration: {fileID: 21300000, guid: 9912302b87bfee546b393957ae2c9d93, type: 3}
   m_illustrationOutline: {fileID: 2800000, guid: 5fb4cb6e868ddf84ca2b67a87c5c12f2, type: 3}
-  m_illustrationBackground: {fileID: 21300000, guid: a94968977b2e9e74daf9ab3dd4ba4d43, type: 3}
   m_illustrationPosition: {x: 0.8, y: -119.6}
   m_illustrationHeight: 162.6
   m_illustrationCoversLowerFrame: 1

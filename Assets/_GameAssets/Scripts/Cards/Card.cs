@@ -41,6 +41,16 @@ namespace Deckbuilder.Cards
             public Sprite window;
             public Sprite frame;
             public Sprite lowerFrameFront;
+            public Sprite windowRing;
+            public Sprite lowerWindowRing;
+        }
+
+        [Serializable]
+        private struct RarityLook
+        {
+            public CardRarity rarity;
+            public Color windowRingColor;
+            public Color bannerColor;
         }
 
         private const string UPGRADED_TITLE_SUFFIX = "+";
@@ -80,7 +90,13 @@ namespace Deckbuilder.Cards
         [SerializeField, Required] private Image _windowImage;
         [SerializeField, Required] private Image _frameImage;
         [SerializeField, Required] private Image _lowerFrameFrontImage;
+        [SerializeField, Required] private Image _windowRingImage;
+        [SerializeField, Required] private Image _lowerWindowRingImage;
+        [SerializeField, Required] private Image _aimingWindowEdge;
+        [SerializeField, Range(0f, 1f)] private float _aimingWindowEdgeShade = 0.6f;
+        [SerializeField, Required] private Image _titleBanner;
         [SerializeField] private TypeLook[] _typeLooks;
+        [SerializeField] private RarityLook[] _rarityLooks;
         [SerializeField] private Image[] _cornerOrnaments;
 
         [SerializeField] private Vector2 _illustrationParallax = new Vector2(5f, 4f);
@@ -199,6 +215,7 @@ namespace Deckbuilder.Cards
             _descriptionText.SetText(BuildDescription(), true);
             DisplayIllustration();
             DisplayTypeLook(GetTypeLook(Config.Type));
+            DisplayRarityLook(GetRarityLook(Config.Rarity));
             RefreshBadges();
             _targetingLine.Show(_displayedCard, _highlightUpgradeDifferences);
         }
@@ -214,8 +231,18 @@ namespace Deckbuilder.Cards
             _windowImage.sprite = _look.window;
             _frameImage.sprite = _look.frame;
             _lowerFrameFrontImage.sprite = _look.lowerFrameFront;
+            _windowRingImage.sprite = _look.windowRing;
+            _lowerWindowRingImage.sprite = _look.lowerWindowRing;
             _illustrationBackground.sprite = _look.scenery;
             _aimingBackground.sprite = _look.scenery;
+        }
+
+        private void DisplayRarityLook(RarityLook _look)
+        {
+            _windowRingImage.color = _look.windowRingColor;
+            _lowerWindowRingImage.color = _look.windowRingColor;
+            _aimingWindowEdge.color = Color.Lerp(Color.black, _look.windowRingColor, _aimingWindowEdgeShade);
+            _titleBanner.color = _look.bannerColor;
         }
 
         private void DisplayIllustration()
@@ -298,6 +325,16 @@ namespace Deckbuilder.Cards
                 throw new ArgumentOutOfRangeException(nameof(_type), _type, "This card type has no look.");
 
             return _typeLooks[_index];
+        }
+
+        private RarityLook GetRarityLook(CardRarity _rarity)
+        {
+            int _index = Array.FindIndex(_rarityLooks, _look => _look.rarity == _rarity);
+
+            if (_index < 0)
+                throw new ArgumentOutOfRangeException(nameof(_rarity), _rarity, "This card rarity has no look.");
+
+            return _rarityLooks[_index];
         }
 
         public float GetHeight(CardForm _cardForm)

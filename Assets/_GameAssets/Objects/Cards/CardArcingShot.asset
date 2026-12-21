@@ -15,9 +15,9 @@ MonoBehaviour:
   m_id: card.arcing_shot
   m_title: Arcing Shot
   m_type: 0
+  m_rarity: 1
   m_illustration: {fileID: 21300000, guid: 5f66acf45ae02bd428aa81d1b21b60f6, type: 3}
   m_illustrationOutline: {fileID: 2800000, guid: 51fdcc96b90b7f945b034d65bdd0f61b, type: 3}
-  m_illustrationBackground: {fileID: 21300000, guid: a94968977b2e9e74daf9ab3dd4ba4d43, type: 3}
   m_illustrationPosition: {x: 2, y: -104}
   m_illustrationHeight: 212
   m_illustrationCoversLowerFrame: 1
