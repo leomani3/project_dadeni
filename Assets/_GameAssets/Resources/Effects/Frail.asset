@@ -22,9 +22,7 @@ MonoBehaviour:
   m_behaviours:
   - rid: 1638063449063293101
   - rid: 1638063449063293102
-  m_description: 'Gains {1}% less Block.
-
-    Turns left: {0}'
+  m_description: Gains {1}% less Block.
   m_generalDescription: Gains {0}% less Block.
   references:
     version: 2

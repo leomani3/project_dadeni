@@ -5637,6 +5637,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: Cost_Text
       objectReference: {fileID: 0}
+    - target: {fileID: 4700989746171519349, guid: 5a4aa69610e5f4301dd3512ec872b7af, type: 3}
+      propertyPath: _category
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247081715306705687, guid: 5a4aa69610e5f4301dd3512ec872b7af, type: 3}
+      propertyPath: m_fontSize
+      value: 38
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247081715306705687, guid: 5a4aa69610e5f4301dd3512ec872b7af, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 38
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247081715306705687, guid: 5a4aa69610e5f4301dd3512ec872b7af, type: 3}
+      propertyPath: m_TextWrappingMode
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

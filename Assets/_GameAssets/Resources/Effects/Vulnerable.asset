@@ -22,9 +22,7 @@ MonoBehaviour:
   m_behaviours:
   - rid: 1638063449063293098
   - rid: 1638063449063293099
-  m_description: 'Takes {1}% more damage from attacks.
-
-    Turns left: {0}'
+  m_description: Takes {1}% more damage from attacks.
   m_generalDescription: Takes {0}% more damage from attacks.
   references:
     version: 2

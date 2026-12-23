@@ -17,14 +17,14 @@ MonoBehaviour:
   m_shortName: Arrows
   m_description: 'Spent to play some cards.
 
-    Gain {0} at the end of your turn.'
+    Only gained by playing cards.'
   m_color: {r: 1, g: 0.627451, b: 0.18039216, a: 1}
   m_badgeFace: {fileID: 21300000, guid: c5a89591e7a2ee247838b14ca6258791, type: 3}
   m_badgeBack: {fileID: 21300000, guid: e12c75772db55fb4c80fba3b10605d9a, type: 3}
   m_badgeNumberOffset: {x: 0, y: -0.06}
   m_badgeAmountAndMaxOffset: {x: 0, y: -0.06}
   m_maxStat: 17
-  m_startsCombatFull: 1
+  m_startsCombatFull: 0
   m_refillsOnTurnStart: 0
-  m_gainOnTurnEnd: 1
+  m_gainOnTurnEnd: 0
   m_canExceedMax: 0

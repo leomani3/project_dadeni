@@ -22,9 +22,7 @@ MonoBehaviour:
   m_behaviours:
   - rid: 1638063449063293094
   - rid: 1638063449063293095
-  m_description: 'Attacks deal {1}% less damage.
-
-    Turns left: {0}'
+  m_description: Attacks deal {1}% less damage.
   m_generalDescription: Attacks deal {0}% less damage.
   references:
     version: 2

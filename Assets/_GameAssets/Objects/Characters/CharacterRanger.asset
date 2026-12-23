@@ -20,25 +20,16 @@ MonoBehaviour:
   _prefab: {fileID: 4393746303590305835, guid: f8e509c3ceca4744990e726e4c894f8a, type: 3}
   _startingGold: 99
   _startingDeck:
-  - card: {fileID: 11400000, guid: 5b404758b2b44accb72c07e07045a8e6, type: 2}
+  - card: {fileID: 11400000, guid: a1511020b13e33f6f288e6585a008032, type: 2}
     upgraded: 0
-    copies: 2
-  - card: {fileID: 11400000, guid: 83b4c7eab72c48d1812edb860317061a, type: 2}
+    copies: 6
+  - card: {fileID: 11400000, guid: 72871ada8c1e41ccb3cf2acaa459745f, type: 2}
     upgraded: 0
-    copies: 1
-  - card: {fileID: 11400000, guid: b328e6b2d63a8a84c822994933ea5a77, type: 2}
-    upgraded: 0
-    copies: 1
-  - card: {fileID: 11400000, guid: 96d2e088369c4084cb3a2a8acd96f1df, type: 2}
-    upgraded: 0
-    copies: 2
-  - card: {fileID: 11400000, guid: 1055c3047dc78ad46b95b223d1fb8b32, type: 2}
+    copies: 3
+  - card: {fileID: 11400000, guid: e3577f89480e35446aa80dbc5fbfbf39, type: 2}
     upgraded: 0
     copies: 1
-  - card: {fileID: 11400000, guid: 9c11851e92239b645b38dd1d9ae3ccd1, type: 2}
-    upgraded: 0
-    copies: 2
-  - card: {fileID: 11400000, guid: 9e1a82377237c5e48bf1b493b211c613, type: 2}
+  - card: {fileID: 11400000, guid: e1b0a2334943f6c44ac392ae80518b2d, type: 2}
     upgraded: 0
     copies: 1
   _cardPool:

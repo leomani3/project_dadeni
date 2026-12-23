@@ -87,15 +87,15 @@ PrefabInstance:
     - target: {fileID: 2558087789422265109, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
       propertyPath: 'm_pattern.Array.data[0]'
       value: 
-      objectReference: {fileID: 11400000, guid: 605eca32753f4384f8328dfaffcbccd3, type: 2}
+      objectReference: {fileID: 11400000, guid: 82ae1999eefc4c7ea07f7ace5b92b4a6, type: 2}
     - target: {fileID: 2558087789422265109, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
       propertyPath: 'm_pattern.Array.data[1]'
       value: 
-      objectReference: {fileID: 11400000, guid: 605eca32753f4384f8328dfaffcbccd3, type: 2}
+      objectReference: {fileID: 11400000, guid: 5d75bfa9cf6644bdb3b971d562f42ecd, type: 2}
     - target: {fileID: 2558087789422265109, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
       propertyPath: 'm_pattern.Array.data[2]'
       value: 
-      objectReference: {fileID: 11400000, guid: 67f539e779b3af24994c3fe2c8a2a22b, type: 2}
+      objectReference: {fileID: 11400000, guid: 5d75bfa9cf6644bdb3b971d562f42ecd, type: 2}
     - target: {fileID: 3900633588784579453, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
       propertyPath: outlineTargets.Array.size
       value: 2

@@ -12,6 +12,7 @@ public class RunCanvas : CanvasHandler
     private readonly List<EntityHUD> _entityHUDs = new List<EntityHUD>();
     private readonly List<EntityHUD> _liftOrder = new List<EntityHUD>();
     private readonly List<Rect> _placedHUDBounds = new List<Rect>();
+    private readonly List<Rect> _bodyDamageBounds = new List<Rect>();
 
     public override void Init()
     {
@@ -64,9 +65,13 @@ public class RunCanvas : CanvasHandler
     {
         _liftOrder.Clear();
         _placedHUDBounds.Clear();
+        _bodyDamageBounds.Clear();
 
         foreach (EntityHUD hud in _entityHUDs)
         {
+            if (hud.TryGetBodyDamageBounds(out Rect bodyDamageBounds))
+                _bodyDamageBounds.Add(bodyDamageBounds);
+
             if (hud.IsVisible)
                 _liftOrder.Add(hud);
             else
@@ -80,29 +85,57 @@ public class RunCanvas : CanvasHandler
         {
             Rect bounds = hud.GetContentBoundsAroundAnchor();
             bounds.position += hud.AnchorScreenPosition;
+            float shift = GetShiftOffBodyDamage(bounds, spacing);
+            bounds.x += shift;
             float lift = 0f;
             bool moved = true;
 
-            for (int pass = 0; moved && pass <= _placedHUDBounds.Count; pass++)
+            for (int pass = 0; moved && pass <= _placedHUDBounds.Count + _bodyDamageBounds.Count; pass++)
             {
                 moved = false;
 
                 foreach (Rect placed in _placedHUDBounds)
-                {
-                    Rect lifted = new Rect(bounds.x, bounds.y + lift, bounds.width, bounds.height);
+                    moved |= TryLiftAbove(placed, bounds, spacing, ref lift);
 
-                    if (lifted.xMin >= placed.xMax || lifted.xMax <= placed.xMin || lifted.yMin >= placed.yMax + spacing || lifted.yMax <= placed.yMin)
-                        continue;
-
-                    lift = placed.yMax + spacing - bounds.yMin;
-                    moved = true;
-                }
+                foreach (Rect bodyDamage in _bodyDamageBounds)
+                    moved |= TryLiftAbove(bodyDamage, bounds, spacing, ref lift);
             }
 
             Vector2 offset = ClampInsideScreen(new Rect(bounds.x, bounds.y + lift, bounds.width, bounds.height), lift);
-            hud.SetTargetOffset(offset);
+            hud.SetTargetOffset(offset + Vector2.right * shift);
             _placedHUDBounds.Add(new Rect(bounds.x + offset.x, bounds.y + offset.y, bounds.width, bounds.height));
         }
+    }
+
+    private static bool TryLiftAbove(Rect obstacle, Rect bounds, float spacing, ref float lift)
+    {
+        Rect lifted = new Rect(bounds.x, bounds.y + lift, bounds.width, bounds.height);
+
+        if (lifted.xMin >= obstacle.xMax || lifted.xMax <= obstacle.xMin || lifted.yMin >= obstacle.yMax + spacing || lifted.yMax <= obstacle.yMin)
+            return false;
+
+        lift = obstacle.yMax + spacing - bounds.yMin;
+        return true;
+    }
+
+    private float GetShiftOffBodyDamage(Rect bounds, float spacing)
+    {
+        foreach (Rect bodyDamage in _bodyDamageBounds)
+        {
+            if (!bounds.Overlaps(bodyDamage))
+                continue;
+
+            float right = bodyDamage.xMax + spacing - bounds.xMin;
+            float left = bounds.xMax - bodyDamage.xMin + spacing;
+            float up = bodyDamage.yMax + spacing - bounds.yMin;
+
+            if (up <= Mathf.Min(left, right))
+                continue;
+
+            return right <= left ? right : -left;
+        }
+
+        return 0f;
     }
 
     private Vector2 ClampInsideScreen(Rect liftedBounds, float lift)

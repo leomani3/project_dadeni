@@ -21,7 +21,8 @@ namespace Deckbuilder.Text
         NumberSmall = 10,
         FloatingCritical = 11,
         FloatingNumber = 12,
-        FloatingMessage = 13
+        FloatingMessage = 13,
+        CardCost = 14
     }
 
     [CreateAssetMenu(menuName = "Config/TextStyleLibrary")]

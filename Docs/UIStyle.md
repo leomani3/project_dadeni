@@ -58,7 +58,8 @@ Piazzolla is the only font of the game, for titles and text. It covers English, 
 | `Button` | Black 28 | Every button |
 | `CardTitle` | Black outlined 20 | Card name, cream, so it reads on every rarity's banner |
 | `CardDescription` | Medium 20, tight lines | Card text |
-| `NumberLarge` | Black outlined 28 | Costs, resources, pile counts, currencies |
+| `CardCost` | Black outlined 38 | The cost in a card's corner badge |
+| `NumberLarge` | Black outlined 28 | Resources, pile counts, currencies |
 | `NumberMedium` | Black outlined 24 | Secondary numbers: maximums, prices, card range and area |
 | `NumberSmall` | Black outlined 18 | Numbers over units: health, block, intents, stacks |
 | `FloatingCritical`, `FloatingNumber`, `FloatingMessage` | Black outlined 56, 40, 34 | Floating text, picked by `FloatingTextConfig` |

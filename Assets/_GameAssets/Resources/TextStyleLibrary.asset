@@ -69,3 +69,7 @@ MonoBehaviour:
     font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
     size: 34
     lineSpacing: 0
+  - category: 14
+    font: {fileID: 11400000, guid: a7aa3755e004cef46a56c81288952c29, type: 2}
+    size: 38
+    lineSpacing: 0
