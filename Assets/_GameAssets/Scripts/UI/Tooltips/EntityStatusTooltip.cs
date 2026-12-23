@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Deckbuilder.Effects;
 using Deckbuilder.Enemies;
-using Deckbuilder.Text;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -17,8 +16,6 @@ namespace Deckbuilder.UI
         [SerializeField, Tooltip("On: the tooltips go to the docked corner of the screen instead of beside the unit, so they never cover the board.")] private bool m_isDocked = true;
 
         public override bool IsDocked => m_isDocked;
-
-        private readonly List<TooltipContent> m_wordTooltips = new List<TooltipContent>();
 
         private void Reset()
         {
@@ -38,21 +35,7 @@ namespace Deckbuilder.UI
             if (m_entity.TryGetModule(out EnemyIntentModule _intent))
                 _intent.CollectTooltips(_tooltips);
 
-            CollectMentionedWords(_tooltips);
-        }
-
-        private void CollectMentionedWords(List<TooltipContent> _tooltips)
-        {
-            m_wordTooltips.Clear();
-
-            foreach (TooltipContent _tooltip in _tooltips)
-                AccentWordLibrary.Instance.CollectTooltips(_tooltip.body, m_wordTooltips);
-
-            foreach (TooltipContent _word in m_wordTooltips)
-            {
-                if (!_tooltips.Exists(_tooltip => _tooltip.title == _word.title))
-                    _tooltips.Add(_word);
-            }
+            AddMentionedWords(_tooltips);
         }
 
         public override Rect GetScreenRect()

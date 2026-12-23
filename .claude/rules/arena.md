@@ -41,6 +41,7 @@ Editing the Width/Depth fields is a `DelayedFloatField`, so it applies on Enter 
 | What the card will hit | Gold cells, with crests of light circling the edge and motes rising off it | `EffectZone` |
 | What an enemy will hit | Red striped cells. **Stripes mean certain danger and nothing else** | `EnemyTelegraph` |
 | What a hovered enemy could reach | Red outline, light tint | `EnemyThreat` |
+| Which cells trigger a trap | Violet outline around the trap's cells, very light tint, drawn below everything else | `TrapZone` |
 | Cell under the cursor | Bone corner brackets, never while a card is being aimed | `HoveredCell` |
 | Which unit attacks which cell, player or enemy alike | Painted chevron arrow from the unit to the target cell: white when the player hits no enemy, red when the player hits one or an enemy attacks. Blue chevrons flow in toward the player when they target themselves | `TargetingArrow` (UI, not a highlight) |
 

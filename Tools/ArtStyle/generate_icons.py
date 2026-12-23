@@ -41,6 +41,12 @@ SHEETS = {
     "weak": [
         (STATUS + "Weak.png", "WEAK, one broken sword pointing to the upper right in light lavender grey: a big chunky hilt and a very broad, very short blade stump that ends in a jagged break, with no separate broken piece"),
     ],
+    "push": [
+        (UI + "Icon_Push.png", "PUSH, four short very fat golden yellow arrows forming an X, all pointing outward away from the centre toward the four corners, with a clear gap between their tails at the centre"),
+    ],
+    "pull": [
+        (UI + "Icon_Pull.png", "PULL, four short very fat turquoise arrows forming an X, all pointing inward from the four corners toward the centre, their heads close together around a small gap at the centre"),
+    ],
 }
 
 INTRO = ("Use the built-in image_gen tool exactly once, then report the saved file path. Do not edit any project file and do not run anything else. "

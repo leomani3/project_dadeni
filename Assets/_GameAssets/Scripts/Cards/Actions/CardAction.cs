@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Deckbuilder.Combat;
+using Deckbuilder.Grid;
 
 namespace Deckbuilder.Cards.Actions
 {
@@ -36,6 +38,11 @@ namespace Deckbuilder.Cards.Actions
         {
             _card = null;
             return false;
+        }
+
+        public virtual bool CanTargetCell(CombatManager _combatManager, Entity _caster, GridCell _targetCell)
+        {
+            return true;
         }
 
         public CardAction CreateMultiplied(int _multiplier)

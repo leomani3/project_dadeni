@@ -29,6 +29,7 @@ public class EntityCombatMoverModule : EntityModule
     private readonly List<GridCell> m_path = new();
     private EntityAnimationModule m_animationModule;
     private EntityActionResourceModule m_resourceModule;
+    private EntityHealthModule m_healthModule;
     private Coroutine m_moveRoutine;
     private Coroutine m_displaceRoutine;
     private bool m_cancelMoveRequested;
@@ -39,6 +40,7 @@ public class EntityCombatMoverModule : EntityModule
 
         Owner.TryGetModule(out m_animationModule);
         Owner.TryGetModule(out m_resourceModule);
+        Owner.TryGetModule(out m_healthModule);
     }
 
     public override void OnCombatExit()
@@ -110,7 +112,11 @@ public class EntityCombatMoverModule : EntityModule
     public void Displace(DisplacementResult _result)
     {
         if (_result.Moves)
+        {
             Grid.MoveEntity(Owner, Grid.GetCell(_result.End));
+
+            CombatManager.Traps.TryTrigger(Owner, CurrentCell);
+        }
 
         if (!_result.Moves && !_result.IsBlocked)
             return;
@@ -210,7 +216,19 @@ public class EntityCombatMoverModule : EntityModule
             yield return MoveToCell(_targetCell);
             Grid.MoveEntity(Owner, _targetCell);
 
-            if (m_cancelMoveRequested)
+            if (CombatManager.Traps.TryTrigger(Owner, _targetCell))
+            {
+                DestinationCell = null;
+                yield return WaitForTrap();
+                DestinationCell = m_path[^1];
+            }
+
+            if (m_healthModule.IsDead)
+                break;
+
+            bool _isPathBroken = CurrentCell != _targetCell || (_i + 1 < m_path.Count && !m_path[_i + 1].IsWalkable);
+
+            if (m_cancelMoveRequested || _isPathBroken)
             {
                 m_resourceModule.Gain(m_movementResource, m_path.Count - 1 - _i);
                 break;
@@ -223,6 +241,17 @@ public class EntityCombatMoverModule : EntityModule
         DestinationCell = null;
         m_cancelMoveRequested = false;
         m_moveRoutine = null;
+    }
+
+    private IEnumerator WaitForTrap()
+    {
+        m_animationModule.SetGroundSpeed(0f);
+
+        while (CombatManager.TriggeredEffects.IsResolving || IsBeingDisplaced)
+            yield return null;
+
+        if (!m_healthModule.IsDead)
+            m_animationModule.SetGroundSpeed(m_moveSpeed);
     }
 
     private IEnumerator MoveToCell(GridCell _targetCell)

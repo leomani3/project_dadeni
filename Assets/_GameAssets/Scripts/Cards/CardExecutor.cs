@@ -31,9 +31,17 @@ namespace Deckbuilder.Cards
             return false;
         }
 
+        public static bool AcceptsTargetCell(CombatManager _combatManager, CardInstance _card, Entity _caster, GridCell _targetCell)
+        {
+            return _card.Actions.All(_action => _action.CanTargetCell(_combatManager, _caster, _targetCell));
+        }
+
         public static bool CanTarget(CombatManager _combatManager, CardInstance _card, Entity _caster, GridCell _targetCell)
         {
             if (!IsWithinTargetZone(_combatManager, _card, _caster, _targetCell))
+                return false;
+
+            if (!AcceptsTargetCell(_combatManager, _card, _caster, _targetCell))
                 return false;
 
             if (_card.RequiresLineOfSight && !_combatManager.Grid.HasLineOfSight(GetEffectiveCell(_caster), _targetCell, out GridCell _blockingCell, _caster))
@@ -57,13 +65,18 @@ namespace Deckbuilder.Cards
         private static CardActionContext CreateContext(CombatManager _combatManager, CardInstance _card, Entity _caster, GridCell _targetCell)
         {
             CardTargets _targets = CreateTargets(_combatManager, _caster, GetEntitiesInZone(_combatManager, _card.EffectZone, _targetCell));
-            return new CardActionContext(_combatManager, _card, _card.Actions, _card.EffectZone, _targetCell, _targets, new CardResolution(), _card.Type == CardType.Attack);
+            return new CardActionContext(_combatManager, _card, _card.Actions, _card.EffectZone, _targetCell, _targets, new CardResolution(), _card.Type == CardType.Attack, false);
         }
 
-        public static CardActionContext CreateTriggeredContext(CombatManager _combatManager, CardInstance _card, IReadOnlyList<CardAction> _actions, ZoneDefinition _effectZone, Entity _owner, GridCell _targetCell, CardResolution _resolution)
+        public static CardActionContext CreateTriggeredContext(CombatManager _combatManager, CardInstance _card, IReadOnlyList<CardAction> _actions, ZoneDefinition _effectZone, Entity _owner, GridCell _targetCell, CardResolution _resolution, bool _isTrap = false, Entity _triggeringUnitOrNull = null)
         {
-            CardTargets _targets = CreateTargets(_combatManager, _owner, GetEntitiesInZone(_combatManager, _effectZone, _targetCell));
-            return new CardActionContext(_combatManager, _card, _actions, _effectZone, _targetCell, _targets, _resolution, false);
+            List<Entity> _entitiesInEffectZone = GetEntitiesInZone(_combatManager, _effectZone, _targetCell);
+
+            if (_triggeringUnitOrNull != null && !_entitiesInEffectZone.Contains(_triggeringUnitOrNull))
+                _entitiesInEffectZone.Add(_triggeringUnitOrNull);
+
+            CardTargets _targets = CreateTargets(_combatManager, _owner, _entitiesInEffectZone);
+            return new CardActionContext(_combatManager, _card, _actions, _effectZone, _targetCell, _targets, _resolution, false, _isTrap);
         }
 
         private static List<Entity> GetEntitiesInZone(CombatManager _combatManager, ZoneDefinition _zone, GridCell _centerCell)

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Deckbuilder.Cards.Conditions;
+using Deckbuilder.Combat;
+using Deckbuilder.Grid;
 using UnityEngine;
 
 namespace Deckbuilder.Cards.Actions
@@ -26,6 +28,11 @@ namespace Deckbuilder.Cards.Actions
         protected override void MultiplyAmount(int _multiplier)
         {
             m_actions = m_actions.Select(_action => _action.CreateMultiplied(_multiplier)).ToList();
+        }
+
+        public override bool CanTargetCell(CombatManager _combatManager, Entity _caster, GridCell _targetCell)
+        {
+            return m_actions.TrueForAll(_action => _action.CanTargetCell(_combatManager, _caster, _targetCell));
         }
 
         public override bool Affects(Entity _entity, CardTargets _targets)

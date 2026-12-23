@@ -58,18 +58,18 @@ namespace Deckbuilder.Cards
             }
 
             if (!_effect.HasDescription && _effect.OnlyReaction != null)
-                return BuildReactionBody(_schedule, _effect.OnlyReaction.GetActions(_shown.Amount), _owner);
+                return BuildTriggeredBody(TriggerWording.GetPrefix(_schedule), _effect.OnlyReaction.GetActions(_shown.Amount), _owner);
 
             string _description = _effect.BuildDescription(_shown.Amount);
             string _remaining = TriggerWording.GetRemainingLine(_schedule);
             return _remaining.Length == 0 ? _description : $"{_description}\n{_remaining}";
         }
 
-        private static string BuildReactionBody(TriggerSchedule _schedule, IReadOnlyList<CardAction> _actions, Entity _owner)
+        public static string BuildTriggeredBody(string _opening, IReadOnlyList<CardAction> _actions, Entity _owner)
         {
             CardTargets _noTargets = CardTargets.None(_owner);
             List<string> _clauses = BuildLines(_actions, _actions, true, (_action, _comparedAction, _isClause) => BuildTooltipLine(_action, _noTargets, _isClause), (_prefix, _comparedPrefix) => _prefix);
-            return TriggerWording.GetPrefix(_schedule) + JoinAsSentence(_clauses) + ".";
+            return UpperFirst(_opening + JoinAsSentence(_clauses) + ".");
         }
 
         public static string JoinAsSentence(List<string> _parts)
@@ -125,6 +125,11 @@ namespace Deckbuilder.Cards
         private static string TintValue(object _value)
         {
             return TooltipContent.FormatBody("{0}", _value);
+        }
+
+        private static string UpperFirst(string _text)
+        {
+            return char.ToUpperInvariant(_text[0]) + _text.Substring(1);
         }
 
         private static string LowerFirst(string _text)

@@ -76,6 +76,7 @@ Each system is documented in its own file, loaded automatically when a file matc
 | `enemy-ai` | Intents, `EnemyPlanner`, `EnemyDirector`, enemy archetypes |
 | `cards` | `CardConfig`, `CardInstance`, piles, categories, powers and events, conditions, card manipulation |
 | `card-authoring` | Card Editor window, `Content/Cards.txt` import and export |
+| `traps` | Trap cards, `CombatTraps`, `TrapMap`, triggering on walk and push, trap model and badges |
 | `effects` | `EffectConfig`, `EffectModule`, triggers, amounts and durations |
 | `action-resources` | AP, MP, Arrows and any other card cost |
 | `combat-hand` | `CombatDeckView`: hand, card flights, selection, end of turn, real values on cards |

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Deckbuilder.Actions;
 using Deckbuilder.Cards;
 using Deckbuilder.Cards.Actions;
@@ -281,7 +282,7 @@ namespace Deckbuilder.Player
                 ShowOutcomePreviews(_card, _targets, _targetCell);
 
                 FaceAimedCell(_targetCell);
-                m_combatManager.ShowTargetingArrowThisFrame(Owner, _targetCell, GetArrowType(_targetCell == _entityCell));
+                m_combatManager.ShowTargetingArrowThisFrame(Owner, _targetCell, GetArrowType(_card, _targets, _targetCell == _entityCell));
             }
             else
             {
@@ -313,12 +314,12 @@ namespace Deckbuilder.Player
             }
         }
 
-        private TargetingArrowType GetArrowType(bool _targetsOwnCell)
+        private TargetingArrowType GetArrowType(CardInstance _card, CardTargets _targets, bool _targetsOwnCell)
         {
             if (_targetsOwnCell)
                 return TargetingArrowType.PlayerTargetsSelf;
 
-            bool _hitsEnemy = m_targetedEntities.Exists(_entity => EntityCardAction.AreOpponents(Owner, _entity));
+            bool _hitsEnemy = m_targetedEntities.Exists(_entity => EntityCardAction.AreOpponents(Owner, _entity) && _card.Actions.Any(_action => _action.Affects(_entity, _targets)));
             return _hitsEnemy ? TargetingArrowType.PlayerHitsEnemy : TargetingArrowType.PlayerMissesEnemies;
         }
 
@@ -397,6 +398,9 @@ namespace Deckbuilder.Player
 
             foreach (GridCell _cell in m_zoneCells)
             {
+                if (!CardExecutor.AcceptsTargetCell(m_combatManager, _card, Owner, _cell))
+                    continue;
+
                 bool _hasLineOfSight = !_card.RequiresLineOfSight
                     || m_grid.HasLineOfSight(_entityCell, _cell, out GridCell _blockingCell, Owner);
 

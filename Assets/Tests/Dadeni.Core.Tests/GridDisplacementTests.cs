@@ -20,6 +20,30 @@ namespace Dadeni.Core.Tests
         }
 
         [Test]
+        public void PushStoppedByATrapEndsOnItWithoutBlockedCells()
+        {
+            GridTopology _grid = GridTopology.Rectangle(9, 1);
+            Vector2Int _trap = new Vector2Int(2, 0);
+
+            DisplacementResult _result = GridDisplacement.Resolve(_grid, DisplacementKind.Push, new Vector2Int(0, 0), new Vector2Int(1, 0), 4, false, _cell => _cell == _trap);
+
+            Assert.AreEqual(_trap, _result.End);
+            Assert.AreEqual(1, _result.CellsMoved);
+            Assert.AreEqual(0, _result.CellsBlocked);
+        }
+
+        [Test]
+        public void AUnitStandingOnTheOriginIsNotMoved()
+        {
+            GridTopology _grid = GridTopology.Rectangle(9, 1);
+
+            DisplacementResult _result = GridDisplacement.Resolve(_grid, DisplacementKind.Push, new Vector2Int(4, 0), new Vector2Int(4, 0), 2, false);
+
+            Assert.IsFalse(_result.Moves);
+            Assert.IsFalse(_result.IsBlocked);
+        }
+
+        [Test]
         public void PushStoppedByAnObstacleCountsTheCellsLeft()
         {
             GridTopology _grid = GridTopology.Parse("..#....");

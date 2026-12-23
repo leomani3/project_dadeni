@@ -1849,8 +1849,11 @@ MonoBehaviour:
     label: {fileID: 5093748403868996873}
   _unselectableBadgeAlpha: 0.35
   _targetingLine: {fileID: 2120125648497323763}
-  _damageIcon: {fileID: 21300000, guid: d45dcee4a58bc9a4da87af3eb680b562, type: 3}
-  _blockIcon: {fileID: 21300000, guid: e13766df0c809a345b869f35489397bf, type: 3}
+  _badgeIcons:
+    m_damage: {fileID: 21300000, guid: d45dcee4a58bc9a4da87af3eb680b562, type: 3}
+    m_block: {fileID: 21300000, guid: e13766df0c809a345b869f35489397bf, type: 3}
+    m_push: {fileID: 21300000, guid: 2741d27dca0044bb8e973756d83d0af1, type: 3}
+    m_pull: {fileID: 21300000, guid: 4ed836b00c52479ebe366c52a979e905, type: 3}
   _fullHeight: 370
   _compactHeight: 229
   _lowerSection: {fileID: 5656708204652718923}

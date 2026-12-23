@@ -859,7 +859,7 @@ namespace Deckbuilder.EditorTools
             for (int i = 0; i < GetList(_listPath).arraySize; i++)
                 BuildActionBlock(_nested, _listPath, i, i < _comparedCount ? ElementPath(_comparedListPathOrNull, i) : null, _comparedListPathOrNull != null && i >= _comparedCount);
 
-            AddAddButton(_nested, _listPath, "+ Add action to this condition");
+            AddAddButton(_nested, _listPath, GetAction(_listPath.Substring(0, _listPath.LastIndexOf('.'))) is PlaceTrapCardAction ? "+ Add action to this trap" : "+ Add action to this condition");
         }
 
         private VisualElement BuildField(SerializedProperty _property)
@@ -1278,8 +1278,8 @@ namespace Deckbuilder.EditorTools
                 {
                     if (_action is EntityCardAction _entityAction && _entityAction.UsesTargetTeams && _entityAction.TargetTeams == 0)
                         _problems.Add($"{_name}: {GetNicifiedName(_action.GetType())} targets no team.");
-                    else if (_action is ConditionalCardAction _conditional)
-                        CheckTeams(_conditional.NestedActions, _name);
+                    else if (_action != null)
+                        CheckTeams(_action.NestedActions, _name);
                 }
             }
         }
@@ -1328,7 +1328,7 @@ namespace Deckbuilder.EditorTools
                 if (!_isMissingAsset && !_isMissingObject && !_isEmptyList)
                     continue;
 
-                _text = _isEmptyList ? "Add an action to the condition." : $"Choose: {_property.displayName}.";
+                _text = _isEmptyList ? "Add an action to it." : $"Choose: {_property.displayName}.";
                 return true;
             }
 

@@ -9,7 +9,15 @@ namespace Deckbuilder.Actions
         private readonly Queue<IEntityAction> m_queue = new();
         private Coroutine m_processRoutine;
 
+        private EntityHealthModule m_healthModule;
+
         public bool IsProcessing => m_processRoutine != null;
+
+        public override void OnAllModuleInitialized()
+        {
+            base.OnAllModuleInitialized();
+            Owner.TryGetModule(out m_healthModule);
+        }
 
         public void Enqueue(IEntityAction _action)
         {
@@ -21,12 +29,13 @@ namespace Deckbuilder.Actions
 
         private IEnumerator ProcessQueue()
         {
-            while (m_queue.Count > 0)
+            while (m_queue.Count > 0 && !m_healthModule.IsDead)
             {
                 IEntityAction _action = m_queue.Dequeue();
                 yield return _action.Execute();
             }
 
+            m_queue.Clear();
             m_processRoutine = null;
         }
 

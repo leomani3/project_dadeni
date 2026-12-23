@@ -68,8 +68,9 @@ New scenery: `generate_card_art.py <name> "<scene, with no object in front>" --b
 | Power | `power_subject.png` | One huge clenched iron gauntlet raised upright, knuckles glowing, bold curling flames. | off |
 | Nock | `nock_subject.png` | One gloved hand pulling a red-feathered arrow back on a whole bow, the forearm ending in a ragged red cuff. | on |
 | Piercing Shot | `piercing_shot_subject.png` | One arrow punching through an empty iron breastplate, the head bursting out in a star of metal shards. | on |
-| Push (Shove, Concussive Shot, Kick Off, Gust) | `push_subject.png` | One huge iron-shod boot kicking to the right, sole first, three white wind streaks, ragged red cuff. Shared by every push card. | on |
-| Pull (Tether Arrow, Undertow, Lunge) | `pull_subject.png` | One huge three-pronged grappling hook yanked to the left, its rope coiling behind, red cloth at the rope's end. Shared by every pull card. | on |
+| Push (Shove, Concussive Shot, Kick Off, Gust, Spring Trap) | `push_subject.png` | One huge iron-shod boot kicking to the right, sole first, three white wind streaks, ragged red cuff. Shared by every push card. | on |
+| Pull (Tether Arrow, Undertow, Lunge, Grapnel Trap) | `pull_subject.png` | One huge three-pronged grappling hook yanked to the left, its rope coiling behind, red cloth at the rope's end. Shared by every pull card. | on |
+| Bear Trap | `bear_trap_subject.png` | One huge open iron bear trap, its pressure plate glowing orange, chained to a stake, red cloth on a tooth. | off |
 | Ambush Plan | `ambush_plan_subject.png` | One hooded archer crouched behind thorn branches, two narrow glowing eyes, the whole bow visible. | off |
 
 The `*_1024x683.png` files in the same folder are the previous flat illustrations. No card uses them any more.

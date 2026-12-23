@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -65,7 +66,7 @@ namespace Deckbuilder.Grid
             return _kind == DisplacementKind.Push ? -_distance : _distance;
         }
 
-        public static DisplacementResult Resolve(IGridTopology _grid, DisplacementKind _kind, Vector2Int _origin, Vector2Int _unit, int _distance, bool _untilBlocked)
+        public static DisplacementResult Resolve(IGridTopology _grid, DisplacementKind _kind, Vector2Int _origin, Vector2Int _unit, int _distance, bool _untilBlocked, Func<Vector2Int, bool> _stopsUnitAt = null)
         {
             Vector2Int _awayFromOrigin = GetDominantDirection(_origin, _unit);
             Vector2Int _step = _kind == DisplacementKind.Push ? _awayFromOrigin : -_awayFromOrigin;
@@ -89,14 +90,16 @@ namespace Deckbuilder.Grid
 
             Vector2Int _current = _unit;
             int _moved = 0;
+            bool _isStopped = false;
 
-            while (_moved < _limit && CanStep(_grid, _current, _step))
+            while (!_isStopped && _moved < _limit && CanStep(_grid, _current, _step))
             {
                 _current += _step;
                 _moved++;
+                _isStopped = _stopsUnitAt != null && _stopsUnitAt(_current);
             }
 
-            bool _countsBlockedCells = _kind == DisplacementKind.Push && !_untilBlocked && !_isCappedByOrigin;
+            bool _countsBlockedCells = _kind == DisplacementKind.Push && !_untilBlocked && !_isCappedByOrigin && !_isStopped;
             int _blocked = _countsBlockedCells ? _distance - _moved : 0;
             return new DisplacementResult(_unit, _current, _step, _moved, _blocked);
         }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Deckbuilder.Text;
 using UnityEngine;
 
 namespace Deckbuilder.UI
@@ -23,6 +24,20 @@ namespace Deckbuilder.UI
                 m_tooltipCanvas.Hide(this);
 
             m_tooltipCanvas = null;
+        }
+
+        protected static void AddMentionedWords(List<TooltipContent> _tooltips)
+        {
+            List<TooltipContent> _words = new List<TooltipContent>();
+
+            foreach (TooltipContent _tooltip in _tooltips)
+                AccentWordLibrary.Instance.CollectTooltips(_tooltip.body, _words);
+
+            foreach (TooltipContent _word in _words)
+            {
+                if (!_tooltips.Exists(_tooltip => _tooltip.title == _word.title))
+                    _tooltips.Add(_word);
+            }
         }
 
         protected virtual void OnDisable()

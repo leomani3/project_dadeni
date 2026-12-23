@@ -111,8 +111,7 @@ namespace Deckbuilder.Cards
         [SerializeField] private ValueBadge[] _badges;
         [SerializeField, Range(0f, 1f)] private float _unselectableBadgeAlpha = 0.35f;
         [SerializeField, Required] private CardTargetingLine _targetingLine;
-        [SerializeField, Required] private Sprite _damageIcon;
-        [SerializeField, Required] private Sprite _blockIcon;
+        [SerializeField] private CardBadgeIcons _badgeIcons;
         [SerializeField, Min(0f)] private float _fullHeight = 370f;
         [SerializeField, Min(0f)] private float _compactHeight = 196f;
 
@@ -384,7 +383,7 @@ namespace Deckbuilder.Cards
         {
             int _shownCount = 0;
 
-            foreach (CardAction _action in _displayedCard.Actions)
+            foreach (CardAction _action in CardBadgeIcons.GetShownActions(_displayedCard.Actions))
             {
                 if (!_showBadges || _shownCount == _badges.Length)
                     break;
@@ -405,34 +404,15 @@ namespace Deckbuilder.Cards
 
         private bool TryGetBadge(CardAction _action, out Sprite _icon, out string _value)
         {
-            _icon = null;
             _value = string.Empty;
 
-            switch (_action)
-            {
-                case DealDamageCardAction _damage when !_damage.TargetsCaster:
-                    _icon = _damageIcon;
-                    _value = BuildBadgeAmount(_action);
-                    return true;
+            if (!_badgeIcons.TryGet(_action, out _icon, out string _amountFormat))
+                return false;
 
-                case GainBlockCardAction:
-                    _icon = _blockIcon;
-                    _value = BuildBadgeAmount(_action);
-                    return true;
+            if (_amountFormat.Length > 0)
+                _value = string.Format(_amountFormat, BuildBadgeAmount(_action));
 
-                case ApplyEffectCardAction _effect:
-                    _icon = _effect.Effect.Icon;
-                    _value = _effect.UsesAmount ? BuildBadgeAmount(_action) : string.Empty;
-                    return true;
-
-                case GainActionResourceCardAction _resource:
-                    _icon = _resource.Resource.BadgeFace;
-                    _value = "+" + BuildBadgeAmount(_action);
-                    return true;
-
-                default:
-                    return false;
-            }
+            return true;
         }
 
         private string BuildBadgeAmount(CardAction _action)

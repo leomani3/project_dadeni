@@ -6,6 +6,7 @@ using Deckbuilder.Actions;
 using Deckbuilder.Cards;
 using Deckbuilder.Enemies;
 using Deckbuilder.Grid;
+using Deckbuilder.Traps;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -34,6 +35,8 @@ namespace Deckbuilder.Combat
         [SerializeField, Required] private CellHighlightStyle m_enemyTelegraphStyle;
         [SerializeField, Required] private CellHighlightStyle m_enemyMovementRangeStyle;
         [SerializeField, Required] private CellHighlightStyle m_enemyOutOfSightStyle;
+        [SerializeField, Required] private Trap m_trapPrefab;
+        [SerializeField, Required] private CellHighlightStyle m_trapZoneStyle;
         [SerializeField, Tooltip("Shows where each enemy will walk. Off by default, for a relic to turn on.")] private bool m_revealsEnemyMovement;
         [SerializeField, Min(0f)] private float m_combatStartDelay = 0.75f;
         [SerializeField, Min(0f)] private float m_turnTransitionDelay = 0.35f;
@@ -43,6 +46,7 @@ namespace Deckbuilder.Combat
         public ArenaGrid Grid => m_grid;
         public CombatDeck Deck => m_deck;
         public TriggeredEffects TriggeredEffects { get; private set; }
+        public CombatTraps Traps { get; private set; }
         public CombatDeckView DeckView => m_combatCanvas.DeckView;
         public IReadOnlyList<Entity> Enemies => m_enemies;
         public Entity Player => m_player;
@@ -102,6 +106,7 @@ namespace Deckbuilder.Combat
             EntityManager.Instance.onEntityUnregistered += Forget;
 
             m_grid.BuildIfNeeded();
+            Traps = new CombatTraps(this, m_trapPrefab, m_trapZoneStyle);
             m_hoveredCellHighlight = m_grid.CreateHighlightSource(m_hoveredCellStyle);
             m_enemyDirector = new EnemyDirector(this, m_enemyPathStyle, m_enemyThreatStyle, m_enemyTelegraphStyle, m_enemyMovementRangeStyle, m_enemyOutOfSightStyle, m_revealsEnemyMovement);
             m_turnCursor = Instantiate(m_turnCursorPrefab);
@@ -154,6 +159,7 @@ namespace Deckbuilder.Combat
 
             m_deck.EndCombat();
             TriggeredEffects.Clear();
+            Traps.Clear();
 
             onCombatEnded?.Invoke();
 
@@ -291,6 +297,7 @@ namespace Deckbuilder.Combat
 
             ShowHoveredCell(_hoveredCell);
             SetHoveredUnit(IsViewingPile ? null : GetHoveredUnit(_hoveredCell), DeckView.FocusedCard == null);
+            Traps.ShowTooltipOf(m_hoveredUnit == null && !IsViewingPile && DeckView.FocusedCard == null ? _hoveredCell : null);
 
             if (Phase == CombatPhase.Placement && !IsViewingPile)
                 UpdatePlacement(_hoveredCell);
@@ -655,6 +662,7 @@ namespace Deckbuilder.Combat
                 m_player = null;
 
             TriggeredEffects.RemoveAllOwnedBy(_entity);
+            Traps.RemoveAllOwnedBy(_entity);
 
             if (_entity.TryGetModule(out EntityHealthModule _health) && _health.IsDead)
                 TriggeredEffects.QueueUnitDeath();

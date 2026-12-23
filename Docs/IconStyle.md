@@ -15,6 +15,8 @@
 | Damage, every attack intent | `Sprites/UI/Icon_Damage` | Short broad red sword. |
 | Buff intent | `Sprites/UI/Intent_Buff` | Teal green up arrow with a chevron. |
 | Debuff intent | `Sprites/UI/Intent_Debuff` | Violet down arrow with a chevron. |
+| Push | `Sprites/UI/Icon_Push` | Four golden yellow arrows pointing outward. |
+| Pull | `Sprites/UI/Icon_Pull` | Four turquoise arrows pointing inward. |
 | Strength | `StatusEffects/Strength` | Orange raised fist. |
 | Weak | `StatusEffects/Weak` | Lavender grey broken sword. |
 | Dexterity | `StatusEffects/Dexterity` | Cyan shield with a white up arrow. |

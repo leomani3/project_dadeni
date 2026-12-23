@@ -93,9 +93,17 @@ MonoBehaviour:
   m_placementCellStyle: {fileID: 11400000, guid: dc0129db17134b52baaed9dbbb960c7c, type: 2}
   m_placementHoverStyle: {fileID: 11400000, guid: 76bac998e77f477d9a200f1e03a09d02, type: 2}
   m_hoveredCellStyle: {fileID: 11400000, guid: 7b738b12b1ce458f88732148504f75d0, type: 2}
+  m_enemyPathStyle: {fileID: 0}
+  m_enemyThreatStyle: {fileID: 0}
+  m_enemyTelegraphStyle: {fileID: 0}
+  m_enemyMovementRangeStyle: {fileID: 0}
+  m_enemyOutOfSightStyle: {fileID: 0}
+  m_trapPrefab: {fileID: 3589405729443345310, guid: 2e311401867150d42ba5984606ae17b2, type: 3}
+  m_trapZoneStyle: {fileID: 11400000, guid: 5cc7c15e3e2c9ab48a1cef094e22535a, type: 2}
+  m_revealsEnemyMovement: 0
   m_combatStartDelay: 0.75
   m_turnTransitionDelay: 0.35
-  m_enemyTurnDuration: 0.5
+  m_delayBetweenEnemies: 0.25
   m_deck:
     m_cardsDrawnPerTurn: 5
     m_maxHandSize: 10

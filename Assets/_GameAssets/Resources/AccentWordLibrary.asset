@@ -75,10 +75,8 @@ MonoBehaviour:
     customColor: {r: 1, g: 1, b: 1, a: 1}
     actionResource: {fileID: 0}
     icon: {fileID: 0}
-    tooltip: 'Moves the unit in a straight or diagonal line away from you, or away
-      from the targeted cell if it stands elsewhere. For each cell it is stopped
-      short of, it takes 3 damage. All the way: until something stops it, with no
-      damage.'
+    tooltip: If something stops the unit early, it takes 3 damage for each cell it
+      had left to move. Pushing all the way never deals this damage.
   - spellings:
     - Pull
     - Pulls
@@ -87,9 +85,7 @@ MonoBehaviour:
     customColor: {r: 1, g: 1, b: 1, a: 1}
     actionResource: {fileID: 0}
     icon: {fileID: 0}
-    tooltip: 'Moves the unit in a straight or diagonal line toward you, or toward
-      the targeted cell if it stands elsewhere. All the way: until something stops
-      it.'
+    tooltip: 
   - spellings:
     - Recoil
     - Recoils
@@ -109,3 +105,12 @@ MonoBehaviour:
     icon: {fileID: 0}
     tooltip: 'You move in a straight or diagonal line toward the targeted cell, stopping
       before anything in the way. All the way: until something stops you.'
+  - spellings:
+    - Trap
+    - Traps
+    colorSource: 0
+    customColor: {r: 1, g: 1, b: 1, a: 1}
+    actionResource: {fileID: 0}
+    icon: {fileID: 0}
+    tooltip: Waits on the targeted cells. The first unit to step on any of them,
+      you included, triggers it once.

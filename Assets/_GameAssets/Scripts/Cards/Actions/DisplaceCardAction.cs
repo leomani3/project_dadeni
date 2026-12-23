@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Deckbuilder.Grid;
+using Deckbuilder.Traps;
 using UnityEngine;
 
 namespace Deckbuilder.Cards.Actions
@@ -56,13 +58,26 @@ namespace Deckbuilder.Cards.Actions
 
             _units.RemoveAll(_unit => _unit.IsKilled || !_unit.HasCell);
 
-            ResolveInOrder(_preview.Board, _preview.Caster.Coordinate, _preview.TargetCell.Coordinate, _units, _unit => _unit.Coordinate, (_unit, _result) =>
+            List<UnitOutcomePreview> _movedUnits = new List<UnitOutcomePreview>();
+
+            ResolveInOrder(_preview.Board, _preview.Caster.Coordinate, _preview.TargetCell.Coordinate, _preview.IsTrap, _preview.GetArmedTraps, _units, _unit => _unit.Coordinate, (_unit, _result) =>
             {
                 _unit.Displace(_result.End);
+
+                if (_result.Moves)
+                    _movedUnits.Add(_unit);
 
                 if (_result.IsBlocked)
                     _unit.TakeDamage(_result.CellsBlocked * CollisionDamagePerCell);
             });
+
+            foreach (Entity _entity in _preview.Targets.Units)
+            {
+                UnitOutcomePreview _movedUnit = _movedUnits.Find(_unit => _unit.Entity == _entity);
+
+                if (_movedUnit != null)
+                    _preview.TriggerTrapsUnder(_movedUnit);
+            }
         }
 
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
@@ -111,25 +126,38 @@ namespace Deckbuilder.Cards.Actions
             GridOccupancyOverlay _board = new GridOccupancyOverlay(_context.CombatManager.Grid);
             Vector2Int _casterCoordinate = CardExecutor.GetEffectiveCell(_context.Caster).Coordinate;
 
-            ResolveInOrder(_board, _casterCoordinate, _context.TargetCell.Coordinate, _units, _unit => CardExecutor.GetEffectiveCell(_unit).Coordinate, (_unit, _result) => _plan[_unit] = _result);
+            ResolveInOrder(_board, _casterCoordinate, _context.TargetCell.Coordinate, _context.IsTrap, _context.CombatManager.Traps.GetAt, _units, _unit => CardExecutor.GetEffectiveCell(_unit).Coordinate, (_unit, _result) => _plan[_unit] = _result);
             return _plan;
         }
 
-        private void ResolveInOrder<T>(GridOccupancyOverlay _board, Vector2Int _caster, Vector2Int _targetCell, List<T> _units, Func<T, Vector2Int> _getCoordinate, Action<T, DisplacementResult> _onResolved)
+        private void ResolveInOrder<T>(GridOccupancyOverlay _board, Vector2Int _caster, Vector2Int _targetCell, bool _isTrap, Func<Vector2Int, IReadOnlyList<Trap>> _getTraps, List<T> _units, Func<T, Vector2Int> _getCoordinate, Action<T, DisplacementResult> _onResolved)
         {
             List<(T Unit, Vector2Int Coordinate, Vector2Int Origin)> _ordered = new List<(T, Vector2Int, Vector2Int)>();
 
             foreach (T _unit in _units)
             {
                 Vector2Int _coordinate = _getCoordinate(_unit);
-                _ordered.Add((_unit, _coordinate, GridDisplacement.GetOrigin(_caster, _targetCell, _coordinate)));
+                _ordered.Add((_unit, _coordinate, _isTrap ? _targetCell : GridDisplacement.GetOrigin(_caster, _targetCell, _coordinate)));
             }
 
-            _ordered.Sort((_a, _b) => GridDisplacement.GetResolutionOrderKey(m_kind, _a.Origin, _a.Coordinate).CompareTo(GridDisplacement.GetResolutionOrderKey(m_kind, _b.Origin, _b.Coordinate)));
+            _ordered = _ordered
+                .OrderBy(_entry => GridDisplacement.GetResolutionOrderKey(m_kind, _entry.Origin, _entry.Coordinate))
+                .ThenBy(_entry => _entry.Coordinate.x)
+                .ThenBy(_entry => _entry.Coordinate.y)
+                .ToList();
+
+            HashSet<Trap> _reachedTraps = new HashSet<Trap>();
 
             foreach ((T _unit, Vector2Int _coordinate, Vector2Int _origin) in _ordered)
             {
-                DisplacementResult _result = GridDisplacement.Resolve(_board, m_kind, _origin, _coordinate, m_distance, m_untilBlocked);
+                DisplacementResult _result = GridDisplacement.Resolve(_board, m_kind, _origin, _coordinate, m_distance, m_untilBlocked, _cell =>
+                {
+                    IReadOnlyList<Trap> _traps = _getTraps(_cell);
+                    bool _isStopped = _traps.Any(_trap => !_reachedTraps.Contains(_trap));
+                    _reachedTraps.UnionWith(_traps);
+                    return _isStopped;
+                });
+
                 _board.Move(_coordinate, _result.End);
                 _onResolved(_unit, _result);
             }
