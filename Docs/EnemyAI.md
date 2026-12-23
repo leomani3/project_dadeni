@@ -63,7 +63,7 @@ Movement is resolved **when the enemy acts**, on the board as it is then.
 
 Each ability names one rule. It is chosen to be explainable in one sentence, which is also the test of a good enemy: if its behaviour cannot be said in one sentence, redesign it.
 
-- **Approach**: among the cells it can act from, the one it reaches in the fewest steps.
+- **Approach**: among the cells it can act from, the one it reaches in the fewest steps. An ability used on itself works from anywhere, so the enemy walks as close as it can to its nearest opponent. **Every ability of a melee enemy uses this rule, buffs included**, so it always closes the gap.
 - **Keep distance**: among the cells it can act from, the farthest from its target, then fewest steps.
 - **Avoid opponents**: among the cells it can act from, the farthest from the nearest opponent, then fewest steps.
 - **Stay**: does not move.
@@ -88,44 +88,65 @@ Conditions on fallbacks:
 
 The intent tooltip does not write the fallback up front: the live forecast already gives the information.
 
-The pattern advances whether the ability or its fallback was used.
+The pattern advances whether the ability or its fallback was used, but **after a turn spent on a fallback, abilities the enemy uses on itself are skipped**: an enemy that could only buff last turn always threatens something next.
 
 ## The live forecast
 
 This is the feature the rest relies on.
 
 - The same planner computes the forecast and drives the real turn. They must never disagree.
-- Enemies are simulated **in order** on one board: earlier movements change later paths and lines, a unit an earlier enemy kills is gone for the later ones, and block spent against one enemy is gone against the next.
+- Enemies are simulated **in order** on one board: earlier movements change later paths and lines, a unit an earlier enemy kills is gone for the later ones, block spent against one enemy is gone against the next, and a unit an enemy pushes or pulls is where it lands for the later ones. Hovering an enemy that would move the player shows the player's ghost on the landing cell.
 - **Always visible**: each enemy's intent icon and number (damage after Strength, Weak, Vulnerable...) and the cells of locked zone attacks.
 - **The player's health bar never previews the incoming damage.** The intents must be readable enough for the player to add it up.
 - **Hovering an enemy** outlines in green the cells it can walk to, exactly like the player's own movement (never which one it will pick), and in red every cell its attack can reach this turn, movement included. Cells in range it has no line to are darkened with an X. An enemy that already marked its cells shows that zone in red instead of its whole reach. None of this, nor the unit's tooltips, shows while a card is hovered, dragged or aimed: the unit only gets its outline.
+- **Hovering the player** shows the arrow of every enemy that would hit or affect them where they stand, and stripes the cells those hit.
 - **Hovering a move cell** replays the forecast with the player on that cell: intents switch to fallbacks live, and the cells hit by every enemy that would reach the player there are striped in red, like marked attacks.
-- **The intent states facts only, and no more than needed.** Only attacks and blocks show a number. The tooltip is one sentence: "Intends to attack you for 6 damage.", "Intends to give 8 block.", "Intends to buff.", "Intends to debuff you." A buff never says which one, nor on whom. When the forecast switches to the fallback, the fallback is shown exactly as if it were the intent. The turn order is not shown. A unit's tooltips are docked at the right edge of the screen instead of beside the unit, so they never cover the board.
+- **The intent states facts only, and no more than needed.** Only attacks and blocks show a number. The tooltip is one sentence: "Intends to attack you for 6 damage.", "Intends to attack you for 4 damage and pull you.", "Intends to give 8 block.", "Intends to buff.", "Intends to debuff you." A buff never says which one, nor on whom. When the forecast switches to the fallback, the fallback is shown exactly as if it were the intent. The turn order is not shown. A unit's tooltips are docked at the right edge of the screen instead of beside the unit, so they never cover the board.
 - **Aiming a card** (push, pull, summon, kill) should replay the forecast on the board the card would leave. This needs the outcome preview to move and remove units, which is planned but not built yet.
 
 ## Choosing the next ability
 
-Not the priority for now. An enemy has an authored **pattern**: a list of abilities either cycled in order or drawn at random without repeating the last one, from a dedicated `RunRandom` channel so a seed replays the same fight. Conditions, phases and weighted branches can come later on the same structure. Scoring is deliberately not used: it would evaluate a board the player is about to change, and players learn patterns, not weights.
+Each ability has a weight, and the next one is drawn at random by weight on a dedicated `RunRandom` channel, so a seed replays the same fight. The weight depends on the distance to the player, on what already affects them, and on the last turns: an ability can have a cooldown, a first turn, or be forced after a number of turns.
+
+**Diminishing returns.** Each ability has a coefficient from 0 to 1: how much less an ally wants to announce the same thing on the same target. At 0 everybody can do it, at 1 almost nobody repeats it. Some randomness always remains. For marked cells, the coefficient is the chance to aim somewhere else than the cells already marked.
+
+An older pattern, cycled or drawn without repeating, still exists for enemies outside the families.
 
 ## Enemy abilities are not cards
 
 A card models a player's choice: cost, exhaust, upgrade, piles. Enemies need intent data instead: target, movement rule, fallback, icon. So an `EnemyAbility` shares everything below the card (zones, line of sight, `CardAction`s, effects, cast style, projectiles) through a common base with `CardConfig`, without cost, piles or upgrades. Every new card effect works for enemies for free, except those where the player picks cards. "Add a Wound to the player's deck" stays possible.
 
-## Archetypes in the first playable
+## Families and fights
 
-Every fight draws one family at random and spawns only its enemies: the **Reapers** (Gloom, Wraith, Grim Reaper) or the **Snakes** (Snakelet, Snake, Snake Naga).
+A fight uses one family of six monsters: 2 easy, 2 medium, 1 hard, 1 elite. Easy fights mix easy and medium monsters, normal fights can add the hard one, elite fights are the elite and companions of its family. The first fights of a run are easy. Each monster then rolls a level from 1 to 3, high ones being rare, which multiplies its health and damage.
 
-| Enemy | Look | Health / MP | Pattern (cycle) | Behaviour in one sentence |
-|---|---|---|---|---|
-| **Snakelet** | Small cobra | 20 / 3 | Slash (6) | Walks next to you and hits. If it cannot reach you, it rattles and gains 1 Strength. |
-| **Grim Reaper** | Large hooded reaper with a scythe | 32 / 2 | Smash (7), Smash, Enrage | Walks next to you and hits hard. If it cannot reach you, it gets angry and gains 3 Strength. |
-| **Snake** | Spiked snake, spits venom | 14 / 3 | Shoot (6) | Shoots you from as far as it can (2 to 3 cells, clear line), then backs away. If it cannot see you, it takes aim and gains 2 Strength. |
-| **Snake Naga** | Large three-headed snake with claws | 30 / 2 | Venom Rain (8, cross), Smash (7) | Marks a cross of cells around you and rains venom on it, allies included, then comes to claw you. If it cannot do either, it gets angry and gains 3 Strength. |
-| **Wraith** | Hooded spirit with burning bone wings | 20 / 4 | Swoop (5), Swoop, Haunt | Flies next to you, slashes, then flies back out of reach. If it cannot reach you, it haunts and gains 2 Strength. |
-| **Flame** (in no family, does not spawn) | Floating flame, lobs fireballs | 16 / 2 | Bombard (8, cross), Bombard, Pack Powder | Marks a cross of cells around you, bombards it from where it stands, then backs away. Hits its allies too. Packs powder keeping away from you, and when you are too far to mark, walks toward you and packs powder instead. |
-| **Gloom** | Small hooded purple spirit | 18 / 3 | Ward (8 block), Hex (2 Weak) | Wards the ally in most danger (the one closest to you, the one with the least health plus block on a tie, itself included) from as far from you as it can, then curses you from range. If it cannot, it shields itself. |
+The models are placeholders, shared by monsters of the same rank. The elite uses the model of the hard monster, larger.
 
-The abilities live in `Assets/_GameAssets/Objects/Enemy Abilities/`, the prefabs are variants of `Enemy_Snakelet`, the families in `Assets/_GameAssets/Objects/Enemy Families/`, and `CombatSandbox` lists the families it draws from.
+### Hunters (`Family_Reapers`)
+
+| Monster | Model | Health / MP | Behaviour in one sentence |
+|---|---|---|---|
+| **Tracker** (easy) | Gloom | 18 / 3 | Marks you from afar, and its next shot hurts much more. |
+| **Prowler** (easy) | Gloom | 20 / 4 | Pounces, harder for each cell it ran, then backs away. |
+| **Harpooner** (medium) | Wraith | 30 / 3 | Far away it mostly hooks you 3 cells closer, near you it mostly strikes. |
+| **Trapper** (medium) | Wraith | 28 / 3 | Places up to 2 visible traps that root, between you and the edge, and hits a rooted target twice as hard. |
+| **Huntsman** (hard) | Grim Reaper | 45 / 2 | Gains 2 Strength each turn you are 3 cells away or more. |
+| **Master Huntsman** (elite) | Grim Reaper, larger | 90 / 2 | Every 2 or 3 turns, hits you if you are outside a circle at the centre, smaller each time. |
+
+### Plague bearers (`Family_Snakes`)
+
+| Monster | Model | Health / MP | Behaviour in one sentence |
+|---|---|---|---|
+| **Spitter** (easy) | Snakelet | 16 / 3 | Poisons marked cells and leaves a toxic puddle on them. |
+| **Crawler** (easy) | Snakelet | 20 / 4 | Bites and poisons, and leaves a puddle where it dies. |
+| **Plaguebearer** (medium) | Snake | 32 / 3 | Shuffles Miasmas into your deck: unplayable, they poison you if you keep them in hand. The more you have, the less it adds. |
+| **Bloated** (medium) | Snake | 30 / 3 | Swells each turn and explodes when it dies, hurting and poisoning every unit around it. |
+| **Alchemist** (hard) | Snake Naga | 42 / 2 | Poisons you, then attacks harder for each Poison you have. |
+| **Putrid Mother** (elite) | Snake Naga, larger | 85 / 2 | Every 2 turns poisons part of the arena. While it lives, your Poison never decreases. |
+
+**Rooted** units cannot move for one turn but can be pushed and pulled. Rooting them again adds nothing.
+
+The abilities live in `Assets/_GameAssets/Objects/Enemy Abilities/`, the families in `Assets/_GameAssets/Objects/Enemy Families/`. All numbers are first guesses to tune in play.
 
 ## Not covered yet
 
@@ -133,4 +154,4 @@ The abilities live in `Assets/_GameAssets/Objects/Enemy Abilities/`, the prefabs
 - Push and Pull card actions. They become some of the strongest cards in this system.
 - Turn-start effects of enemies (poison killing an enemy before it acts) and triggered reactions are not simulated by the forecast.
 - Tackle (leaving a cell next to an enemy costs extra movement), kept in reserve if kiting proves too strong.
-- Conditional patterns and boss phases.
+- Boss phases, choosing among several groups in a room, and gold that follows the risk taken.

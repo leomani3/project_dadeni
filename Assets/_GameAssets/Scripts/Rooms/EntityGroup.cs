@@ -15,18 +15,18 @@ public class EntityGroup : MonoBehaviour
     [SerializeField] private float _minDistanceBetweenEntities = 1.5f;
 
     private readonly List<Entity> _entities = new List<Entity>();
-    private readonly List<Entity> _spawnedEntityPrefabs = new List<Entity>();
+    private readonly List<EnemySpawn> _spawns = new List<EnemySpawn>();
     private readonly Dictionary<Entity, Action> _deathHandlers = new Dictionary<Entity, Action>();
 
     private void Awake()
     {
-        Init(EnemyFamily.PickRandom(_enemyFamilies).EnemyPrefabs);
+        Init(EnemyFamily.ComposeFight(_enemyFamilies, RunManager.Instance.GetCurrentFightType()));
     }
 
-    public void Init(IReadOnlyList<Entity> _entitiesToSpawn)
+    public void Init(IReadOnlyList<EnemySpawn> _enemiesToSpawn)
     {
-        foreach (Entity _entityPrefab in _entitiesToSpawn)
-            Spawn(_entityPrefab);
+        foreach (EnemySpawn _spawn in _enemiesToSpawn)
+            Spawn(_spawn);
     }
 
     public void ClearEntities()
@@ -39,9 +39,9 @@ public class EntityGroup : MonoBehaviour
         }
     }
 
-    private Entity Spawn(Entity _entityPrefab)
+    private Entity Spawn(EnemySpawn _spawn)
     {
-        Entity _entity = Instantiate(_entityPrefab, GetFreeSpawnPosition(), CusRandom.Rotation(RotationAxis.Y), transform);
+        Entity _entity = Instantiate(_spawn.prefab, GetFreeSpawnPosition(), CusRandom.Rotation(RotationAxis.Y), transform);
         _entity.onFightQuery += OnEntityFightQuery;
 
         Action _deathHandler = () => Forget(_entity);
@@ -50,7 +50,7 @@ public class EntityGroup : MonoBehaviour
         _healthModule.OnDeathStart += _deathHandler;
 
         _entities.Add(_entity);
-        _spawnedEntityPrefabs.Add(_entityPrefab);
+        _spawns.Add(_spawn);
 
         return _entity;
     }
@@ -65,7 +65,7 @@ public class EntityGroup : MonoBehaviour
 
         int _index = _entities.IndexOf(_entity);
         _entities.RemoveAt(_index);
-        _spawnedEntityPrefabs.RemoveAt(_index);
+        _spawns.RemoveAt(_index);
     }
 
     private Vector3 GetFreeSpawnPosition()
@@ -108,7 +108,7 @@ public class EntityGroup : MonoBehaviour
     private void OnEntityFightQuery(Entity _entity)
     {
         _entity.onFightQuery -= OnEntityFightQuery;
-        RunManager.Instance.StartCombat(_spawnedEntityPrefabs);
+        RunManager.Instance.StartCombat(_spawns);
     }
 
 #if UNITY_EDITOR

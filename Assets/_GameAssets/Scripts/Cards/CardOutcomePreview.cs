@@ -4,8 +4,10 @@ using Deckbuilder.ActionResources;
 using Deckbuilder.Cards.Actions;
 using Deckbuilder.Cards.Conditions;
 using Deckbuilder.Effects;
+using Deckbuilder.EnemyAI;
 using Deckbuilder.Grid;
 using Deckbuilder.Traps;
+using Stats;
 using UnityEngine;
 
 namespace Deckbuilder.Cards
@@ -17,9 +19,12 @@ namespace Deckbuilder.Cards
         private readonly CardConditionResults m_conditions;
         private readonly ArenaGrid m_grid;
         private readonly CombatTraps m_traps;
+        private readonly CombatPuddles m_puddles;
         private readonly CombatDeck m_deck;
         private readonly Dictionary<Entity, UnitOutcomePreview> m_carriedUnitsOrNull;
+        private readonly TacticalBoard m_simulatedBoardOrNull;
         private readonly HashSet<Trap> m_triggeredTraps = new();
+        private readonly HashSet<UnitOutcomePreview> m_previewedDeaths = new();
         private readonly Queue<(Trap Trap, UnitOutcomePreview Unit)> m_pendingTraps = new();
         private CardStep m_currentStep;
         private GridOccupancyOverlay m_board;
@@ -31,21 +36,25 @@ namespace Deckbuilder.Cards
         public GridCell TargetCell { get; }
         public bool IsTrap { get; }
         public ArenaGrid Grid => m_grid;
-        public GridOccupancyOverlay Board => m_playedCard.m_board ??= new GridOccupancyOverlay(m_grid);
+        public GridOccupancyOverlay Board => m_playedCard.m_board ??= new GridOccupancyOverlay(m_playedCard.m_simulatedBoardOrNull != null ? m_playedCard.m_simulatedBoardOrNull : m_grid);
 
-        public CardOutcomePreview(CardInstance _card, CardTargets _targets, GridCell _targetCell, CombatDeck _deck, Dictionary<Entity, UnitOutcomePreview> _carriedUnits = null)
+        public CardOutcomePreview(CardInstance _card, CardTargets _targets, GridCell _targetCell, CombatDeck _deck, Dictionary<Entity, UnitOutcomePreview> _carriedUnits = null, TacticalBoard _simulatedBoard = null)
         {
             m_playedCard = this;
             m_units = new List<UnitOutcomePreview>();
             m_deck = _deck;
             m_carriedUnitsOrNull = _carriedUnits;
+            m_simulatedBoardOrNull = _simulatedBoard;
             Targets = _targets;
             TargetCell = _targetCell;
             _targets.Caster.TryGetModule(out EntityCombatMoverModule _casterMover);
             m_grid = _casterMover.Grid;
             m_traps = _casterMover.CombatManager.Traps;
+            m_puddles = _casterMover.CombatManager.Puddles;
             m_conditions = new CardConditionResults(_targets, _deck, _card, GetLivingUnitOrNull);
             Caster = new UnitOutcomePreview(_targets.Caster, _card.Type == CardType.Attack);
+            PlaceOnSimulatedBoard(Caster);
+            Caster.CellsTravelled = _targets.CasterCellsTravelled;
             Caster.PayCost(_card.CostResource, _card.Cost);
             m_units.Add(Caster);
 
@@ -59,59 +68,86 @@ namespace Deckbuilder.Cards
 
             PreviewSteps(_card.Actions);
             Caster.IsAttacking = false;
-            PreviewTriggeredTraps();
+            PreviewReactions();
         }
 
-        private CardOutcomePreview(CardOutcomePreview _playedCard, Trap _trap, UnitOutcomePreview _triggeringUnit)
+        private CardOutcomePreview(CardOutcomePreview _playedCard, UnitOutcomePreview _caster, GridCell _targetCell, ZoneDefinition _zone, IReadOnlyList<CardAction> _actions, bool _isTrap, UnitOutcomePreview _triggeringUnitOrNull)
         {
             m_playedCard = _playedCard;
             m_units = _playedCard.m_units;
             m_grid = _playedCard.m_grid;
             m_traps = _playedCard.m_traps;
-            Caster = _playedCard.GetOrAddUnit(_trap.Owner);
-            TargetCell = _trap.Cell;
-            IsTrap = true;
-            Targets = _playedCard.CreateTrapTargets(_trap, _triggeringUnit);
+            m_puddles = _playedCard.m_puddles;
+            Caster = _caster;
+            TargetCell = _targetCell;
+            IsTrap = _isTrap;
+            Targets = _playedCard.CreateReactionTargets(_caster.Entity, _targetCell, _zone, _triggeringUnitOrNull);
             m_conditions = new CardConditionResults(Targets, _playedCard.m_deck, null, GetLivingUnitOrNull);
-            PreviewSteps(_trap.Actions);
+            PreviewSteps(_actions);
         }
 
-        public IReadOnlyList<Trap> GetArmedTraps(Vector2Int _coordinate)
+        public IReadOnlyList<Trap> GetArmedTraps(UnitOutcomePreview _unit, Vector2Int _coordinate)
         {
-            return m_traps.GetAt(_coordinate).Where(_trap => !m_playedCard.m_triggeredTraps.Contains(_trap)).ToList();
+            return m_traps.GetTriggeredBy(_unit.Entity, _coordinate).Where(_trap => !m_playedCard.m_triggeredTraps.Contains(_trap)).ToList();
         }
 
-        public void TriggerTrapsUnder(UnitOutcomePreview _unit)
+        public void TriggerGroundUnder(UnitOutcomePreview _unit)
         {
             if (_unit.IsKilled)
                 return;
 
-            foreach (Trap _trap in GetArmedTraps(_unit.Coordinate))
+            if (m_puddles.TryGetSoaking(_unit.Entity, _unit.Coordinate, out Puddle _puddle))
+                _unit.ApplyEffect(_puddle.Effect, _puddle.Amount);
+
+            foreach (Trap _trap in GetArmedTraps(_unit, _unit.Coordinate))
             {
                 m_playedCard.m_triggeredTraps.Add(_trap);
                 m_playedCard.m_pendingTraps.Enqueue((_trap, _unit));
             }
         }
 
-        private void PreviewTriggeredTraps()
+        private void PreviewReactions()
         {
-            while (m_pendingTraps.Count > 0)
+            while (true)
             {
-                (Trap _trap, UnitOutcomePreview _unit) = m_pendingTraps.Dequeue();
+                while (m_pendingTraps.Count > 0)
+                {
+                    (Trap _trap, UnitOutcomePreview _unit) = m_pendingTraps.Dequeue();
+                    UnitOutcomePreview _trapOwner = GetOrAddUnit(_trap.Owner);
 
-                if (!GetOrAddUnit(_trap.Owner).IsKilled)
-                    new CardOutcomePreview(this, _trap, _unit);
+                    if (!_trapOwner.IsKilled)
+                        new CardOutcomePreview(this, _trapOwner, _trap.Cell, _trap.EffectZone, _trap.Actions, true, _unit);
+                }
+
+                UnitOutcomePreview _dead = m_units.Find(_unit => _unit.IsKilled && !m_previewedDeaths.Contains(_unit));
+
+                if (_dead == null)
+                    return;
+
+                m_previewedDeaths.Add(_dead);
+                PreviewDeathReactions(_dead);
             }
         }
 
-        private CardTargets CreateTrapTargets(Trap _trap, UnitOutcomePreview _triggeringUnit)
+        private void PreviewDeathReactions(UnitOutcomePreview _dead)
         {
-            ZoneDefinition _zone = _trap.EffectZone;
-            HashSet<Vector2Int> _cells = new HashSet<Vector2Int>(GridShapeUtility.GetCoordinates(_trap.Cell.Coordinate, _zone.Shape, _zone.MaxRange, _zone.MinRange));
+            _dead.Entity.TryGetModule(out EffectModule _module);
+            GridCell _cell = m_grid.GetCell(_dead.Coordinate);
+
+            foreach (KeyValuePair<EffectConfig, int> _effect in _dead.TakeEffects())
+            {
+                foreach (ReactToEventBehaviour _reaction in _effect.Key.Reactions.Where(_reaction => _reaction.ReactsTo(CardTrigger.OwnerDeath, null)))
+                    new CardOutcomePreview(this, _dead, _cell, _module.GetEffectZone(_effect.Key), _reaction.GetActions(_effect.Value), false, null);
+            }
+        }
+
+        private CardTargets CreateReactionTargets(Entity _caster, GridCell _targetCell, ZoneDefinition _zone, UnitOutcomePreview _triggeringUnitOrNull)
+        {
+            HashSet<Vector2Int> _cells = new HashSet<Vector2Int>(GridShapeUtility.GetCoordinates(_targetCell.Coordinate, _zone.Shape, _zone.MaxRange, _zone.MinRange));
             ILookup<Vector2Int, UnitOutcomePreview> _livingByCell = Targets.Units.Select(GetOrAddUnit).Where(_unit => _unit.HasCell && !_unit.IsKilled).ToLookup(_unit => _unit.Coordinate);
             List<UnitOutcomePreview> _living = m_grid.Cells.SelectMany(_cell => _livingByCell[_cell.Coordinate]).ToList();
-            IEnumerable<Entity> _hit = _living.Where(_unit => _unit == _triggeringUnit || _cells.Contains(_unit.Coordinate)).Select(_unit => _unit.Entity);
-            return new CardTargets(_trap.Owner, _hit, _living.Select(_unit => _unit.Entity));
+            IEnumerable<Entity> _hit = _living.Where(_unit => _unit == _triggeringUnitOrNull || _cells.Contains(_unit.Coordinate)).Select(_unit => _unit.Entity);
+            return new CardTargets(_caster, _hit, _living.Select(_unit => _unit.Entity));
         }
 
         private UnitOutcomePreview GetOrAddUnit(Entity _entity)
@@ -129,13 +165,24 @@ namespace Deckbuilder.Cards
 
         private UnitOutcomePreview CreateUnit(Entity _entity)
         {
-            if (m_carriedUnitsOrNull == null)
-                return new UnitOutcomePreview(_entity, false);
+            UnitOutcomePreview _unit = null;
 
-            if (!m_carriedUnitsOrNull.TryGetValue(_entity, out UnitOutcomePreview _unit))
-                m_carriedUnitsOrNull[_entity] = _unit = new UnitOutcomePreview(_entity, false);
+            if (m_playedCard.m_carriedUnitsOrNull == null)
+                _unit = new UnitOutcomePreview(_entity, false);
+            else if (!m_playedCard.m_carriedUnitsOrNull.TryGetValue(_entity, out _unit))
+                m_playedCard.m_carriedUnitsOrNull[_entity] = _unit = new UnitOutcomePreview(_entity, false);
 
+            PlaceOnSimulatedBoard(_unit);
             return _unit;
+        }
+
+        private void PlaceOnSimulatedBoard(UnitOutcomePreview _unit)
+        {
+            TacticalBoard _board = m_playedCard.m_simulatedBoardOrNull;
+            int _id = _unit.Entity.GetInstanceID();
+
+            if (_board != null && _board.HasUnit(_id))
+                _unit.PlaceAt(_board.GetUnit(_id).Coordinate);
         }
 
         public bool IsStepActiveFor(UnitOutcomePreview _unit)
@@ -177,6 +224,8 @@ namespace Deckbuilder.Cards
 
         public Entity Entity { get; }
         public bool IsAttacking { get; set; }
+        public int CellsTravelled { get; set; }
+        public float DamageMultiplier { get; }
         public bool TakesDamage { get; private set; }
         public float HealthLost { get; private set; }
         public float HealthGained { get; private set; }
@@ -200,6 +249,8 @@ namespace Deckbuilder.Cards
             _entity.TryGetModule(out EntityHealthModule _healthModule);
             _entity.TryGetModule(out EffectModule _effectModule);
             _entity.TryGetModule(out m_resources);
+            _entity.TryGetModule(out EntityStatModule _stats);
+            DamageMultiplier = _stats.DamageMultiplier;
 
             m_health = _healthModule.CurrentHealth;
             m_maxHealth = _healthModule.MaxHealth;
@@ -211,6 +262,29 @@ namespace Deckbuilder.Cards
 
             if (HasCell)
                 m_coordinate = _cell.Coordinate;
+        }
+
+        public int GetEffectAmount(EffectConfig _effect)
+        {
+            m_effects.TryGetValue(_effect, out int _amount);
+            return _amount;
+        }
+
+        public List<KeyValuePair<EffectConfig, int>> TakeEffects()
+        {
+            List<KeyValuePair<EffectConfig, int>> _effects = m_effects.ToList();
+            m_effects.Clear();
+            return _effects;
+        }
+
+        public void RemoveEffect(EffectConfig _effect)
+        {
+            m_effects.Remove(_effect);
+        }
+
+        public void PlaceAt(Vector2Int _coordinate)
+        {
+            m_coordinate = _coordinate;
         }
 
         public void Displace(Vector2Int _destination)

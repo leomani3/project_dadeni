@@ -436,7 +436,7 @@ namespace Deckbuilder.Player
         private bool CanAfford(CardInstance _card)
         {
             Owner.TryGetModule(out EntityActionResourceModule _resources);
-            return _resources.CanAfford(_card.CostResource, _card.Cost);
+            return !_card.IsUnplayable && _resources.CanAfford(_card.CostResource, _card.Cost);
         }
 
         private int GetRemainingMovementPoints()

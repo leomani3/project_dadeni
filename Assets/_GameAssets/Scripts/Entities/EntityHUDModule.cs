@@ -232,6 +232,12 @@ public class EntityHUDModule : EntityModule
         _lastBlock = _healthModule.Block;
     }
 
+    public void ShowLevel(int level)
+    {
+        if (level > 1)
+            _hud.SetDisplayName($"{_displayName}  Lv. {level}");
+    }
+
     private void DespawnHUD()
     {
         if (_hud == null) return;

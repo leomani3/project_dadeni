@@ -1,6 +1,10 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Deckbuilder.Cards;
 using Deckbuilder.Cards.Actions;
+using Deckbuilder.Combat;
+using Deckbuilder.EnemyAI;
 using Deckbuilder.Grid;
 using Deckbuilder.UI;
 using Sirenix.OdinInspector;
@@ -17,10 +21,12 @@ namespace Deckbuilder.Enemies
         public readonly Entity TargetOrNull;
         public readonly GridCell LockedCellOrNull;
 
-        public EnemyIntent(EnemyAbility _ability, Entity _targetOrNull, GridCell _lockedCellOrNull)
+        public AbilityGeometry Geometry => Ability.GetGeometry(Card.EffectZone);
+
+        public EnemyIntent(EnemyAbility _ability, Entity _targetOrNull, GridCell _lockedCellOrNull, ZoneDefinition _effectZoneOverrideOrNull)
         {
             Ability = _ability;
-            Card = new CardInstance(_ability, false);
+            Card = new CardInstance(_ability, false) { EffectZoneOverrideOrNull = _effectZoneOverrideOrNull };
             FallbackCardOrNull = _ability.Fallback != null ? new CardInstance(_ability.Fallback, false) : null;
             TargetOrNull = _targetOrNull;
             LockedCellOrNull = _lockedCellOrNull;
@@ -32,10 +38,15 @@ namespace Deckbuilder.Enemies
     {
         [SerializeField, Required] private EntityHUDModule m_hud;
         [SerializeField, Required] private List<EnemyAbility> m_pattern = new();
-        [SerializeField] private EnemyPatternOrder m_order;
+        [SerializeField, Tooltip("Scored: the first ability is the one used when no other is worth anything.")] private EnemyPatternOrder m_order;
+        [SerializeField, Tooltip("Applied to the enemy itself when it enters the fight. Only their actions on Self count.")] private List<EnemyAbility> m_passives = new();
 
+        private readonly Dictionary<EnemyAbility, int> m_lastUsedTurns = new();
+        private readonly Dictionary<EnemyAbility, int> m_useCounts = new();
+        private int m_turn;
         private int m_nextIndex;
         private EnemyAbility m_lastAbility;
+        private bool m_fellBackLastTurn;
         private string m_value = string.Empty;
 
         public EnemyIntent Intent { get; private set; }
@@ -51,7 +62,11 @@ namespace Deckbuilder.Enemies
             base.OnCombatEnter();
 
             m_nextIndex = 0;
+            m_turn = 0;
+            m_lastUsedTurns.Clear();
+            m_useCounts.Clear();
             m_lastAbility = null;
+            m_fellBackLastTurn = false;
             ClearIntent();
         }
 
@@ -69,23 +84,69 @@ namespace Deckbuilder.Enemies
             Intent = null;
         }
 
-        public EnemyAbility TakeNextAbility(RandomStream _random)
+        public void ApplyPassives(CombatManager _combatManager)
+        {
+            foreach (EnemyAbility _passive in m_passives)
+            {
+                CardActionContext _context = CardExecutor.CreateTriggeredContext(_combatManager, new CardInstance(_passive, false), _passive.Actions, _passive.EffectZone, Owner, CardExecutor.GetEffectiveCell(Owner), new CardResolution());
+
+                foreach (CardAction _action in _passive.Actions)
+                    _action.ApplyToCaster(_context);
+            }
+        }
+
+        public int CountPreviousUses(EnemyAbility _ability)
+        {
+            return m_useCounts[_ability] - 1;
+        }
+
+        public EnemyAbility TakeNextAbility(RandomStream _random, Func<EnemyAbility, IntentSituation> _describeSituation)
         {
             EnemyAbility _ability;
+            m_turn++;
 
-            if (m_order == EnemyPatternOrder.RandomNoRepeat && m_pattern.Count > 1)
+            if (m_order == EnemyPatternOrder.Scored)
+            {
+                _ability = m_pattern[IntentScoring.Choose(m_pattern.ConvertAll(_candidate => _candidate.Scoring), m_pattern.ConvertAll(_candidate => CompleteSituation(_candidate, _describeSituation(_candidate))), _random)];
+            }
+            else if (m_order == EnemyPatternOrder.RandomNoRepeat && m_pattern.Count > 1)
             {
                 List<EnemyAbility> _candidates = m_pattern.FindAll(_candidate => _candidate != m_lastAbility);
+
+                if (m_fellBackLastTurn && m_pattern.Exists(_candidate => _candidate.Target != EnemyAbilityTarget.Self))
+                    _candidates = m_pattern.FindAll(_candidate => _candidate.Target != EnemyAbilityTarget.Self);
+
                 _ability = _random.Pick(_candidates);
             }
             else
             {
-                _ability = m_pattern[m_nextIndex % m_pattern.Count];
-                m_nextIndex++;
+                List<bool> _isSelfAbility = m_pattern.ConvertAll(_candidate => _candidate.Target == EnemyAbilityTarget.Self);
+                int _index = EnemyPlanner.ChoosePatternIndex(_isSelfAbility, m_nextIndex, m_fellBackLastTurn);
+                _ability = m_pattern[_index];
+                m_nextIndex = _index + 1;
             }
 
+            m_useCounts.TryGetValue(_ability, out int _useCount);
+            m_useCounts[_ability] = _useCount + 1;
+            m_lastUsedTurns[_ability] = m_turn;
             m_lastAbility = _ability;
             return _ability;
+        }
+
+        private IntentSituation CompleteSituation(EnemyAbility _ability, IntentSituation _situation)
+        {
+            _situation.Turn = m_turn;
+            _situation.LastUsedTurn = m_lastUsedTurns.TryGetValue(_ability, out int _lastUsedTurn) ? _lastUsedTurn : null;
+
+            if (m_fellBackLastTurn && _ability.Target == EnemyAbilityTarget.Self)
+                _situation.Factor = 0f;
+
+            return _situation;
+        }
+
+        public void RecordTurn(bool _fellBack)
+        {
+            m_fellBackLastTurn = _fellBack;
         }
 
         public void SetIntent(EnemyIntent _intent)
@@ -142,13 +203,16 @@ namespace Deckbuilder.Enemies
 
         private string DescribeIntent(EnemyAbility _ability, Entity _targetOrNull)
         {
+            if (!string.IsNullOrEmpty(_ability.IntentSentence))
+                return string.Format(_ability.IntentSentence, m_value);
+
             string _target = DescribeTarget(_targetOrNull);
 
             switch (_ability.Actions.Count > 0 ? _ability.Actions[0] : null)
             {
                 case DealDamageCardAction:
                     string _attacked = _ability.Target == EnemyAbilityTarget.MarkedCells ? "the marked cells" : _target;
-                    return $"Intends to attack {_attacked}{WithValue(" for {0} damage")}.";
+                    return $"Intends to attack {_attacked}{WithValue(" for {0} damage")}{DescribeDisplacement(_ability, _target)}.";
 
                 case GainBlockCardAction:
                     return $"Intends to give{WithValue(" {0}")} block.";
@@ -159,6 +223,16 @@ namespace Deckbuilder.Enemies
                 default:
                     return "Intends to act.";
             }
+        }
+
+        private static string DescribeDisplacement(EnemyAbility _ability, string _target)
+        {
+            DisplaceCardAction _displacement = _ability.Actions.OfType<DisplaceCardAction>().FirstOrDefault();
+
+            if (_displacement == null)
+                return string.Empty;
+
+            return _displacement.Kind == DisplacementKind.Pull ? $" and pull {_target}" : $" and push {_target}";
         }
 
         private string DescribeTarget(Entity _targetOrNull)

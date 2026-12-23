@@ -53,6 +53,17 @@ namespace Deckbuilder.Traps
         public float SpringDuration => m_springDuration;
         public override bool IsDocked => true;
 
+        public static bool BelongsToEnemies(Entity _owner)
+        {
+            _owner.TryGetModule(out EntityTeamModule _team);
+            return _team.Team == Team.Enemy;
+        }
+
+        public bool IsTriggeredBy(Entity _unit)
+        {
+            return !BelongsToEnemies(Owner) || EntityCardAction.AreOpponents(Owner, _unit);
+        }
+
         public void Arm(CardActionContext _context, IReadOnlyList<CardAction> _actions, List<GridCell> _coveredCells, CellHighlightSource _zoneHighlight)
         {
             Card = _context.Card;

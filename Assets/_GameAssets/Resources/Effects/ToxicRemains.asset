@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1349c8bde035ad897f9aa6b8a03e5964, type: 3}
+  m_Name: ToxicRemains
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Effects.EffectConfig
+  m_id: status.toxic_remains
+  m_displayName: Toxic Remains
+  m_otherSpellings: []
+  m_icon: {fileID: 21300000, guid: f6a53643dca46274e9544d6e57aae8a1, type: 3}
+  m_isDebuff: 0
+  m_usesAmount: 0
+  m_isSpelledOut: 0
+  m_behaviours:
+  - rid: 7000113285632422330
+  m_description: "Leaves a Poison puddle where it dies."
+  m_generalDescription: "Leaves a Poison puddle where it dies."
+  references:
+    version: 2
+    RefIds:
+    - rid: 7000113285632422330
+      type: {class: ReactToEventBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_trigger: 4
+        m_playedCardFilter: 0
+        m_steps:
+        - action:
+            rid: 7000158940270756983
+          scalesWithAmount: 0
+    - rid: 7000158940270756983
+      type: {class: PlacePuddleCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_effect: {fileID: 11400000, guid: 105e73f71ad64b4aafcb6dce5732689a, type: 2}
+        m_amount: 2
+        m_turnCount: 3

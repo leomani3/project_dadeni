@@ -69,7 +69,7 @@ namespace Deckbuilder.Cards
             _owner.TryGetModule(out EffectModule _module);
             _module.BeginTurn();
             Queue(_module.TakeActivations(CardTrigger.OwnerTurnStart));
-            _module.CompleteTurnStart();
+            _module.CompleteTurnStart(CollectEffectsPreservedOn(_owner));
         }
 
         public void QueueTurnEnd(Entity _owner)
@@ -81,13 +81,41 @@ namespace Deckbuilder.Cards
         public void EndTurn(Entity _owner)
         {
             _owner.TryGetModule(out EffectModule _module);
-            _module.EndTurn();
+            _module.EndTurn(CollectEffectsPreservedOn(_owner));
         }
 
         public void QueueUnitDeath()
         {
             foreach (EffectModule _module in m_modules.ToList())
                 Queue(_module.TakeActivations(CardTrigger.UnitDeath));
+        }
+
+        public List<EffectActivation> TakeDeathActivations(Entity _dyingUnit)
+        {
+            _dyingUnit.TryGetModule(out EffectModule _module);
+            return _module.TakeActivations(CardTrigger.OwnerDeath);
+        }
+
+        public void QueueDeath(IEnumerable<EffectActivation> _activations, GridCell _deathCell)
+        {
+            m_pendingActivations.AddRange(_activations.Select(_activation => new PendingActivation(_activation.Application.Owner, () => ActivateAfterDeath(_activation, _deathCell))));
+        }
+
+        public void QueueCardsHeldAtTurnEnd(Entity _owner, IReadOnlyList<CardInstance> _hand)
+        {
+            foreach (CardInstance _card in _hand)
+            {
+                foreach (HeldAtTurnEndCardAction _held in _card.Actions.OfType<HeldAtTurnEndCardAction>())
+                    m_pendingActivations.Add(new PendingActivation(_owner, () => Apply(CardExecutor.CreateTriggeredContext(m_combatManager, _card, _held.NestedActions, ZoneDefinition.Self, _owner, CardExecutor.GetEffectiveCell(_owner), new CardResolution()))));
+            }
+        }
+
+        public void QueuePuddle(Puddle _puddle, Entity _unit)
+        {
+            CardInstance _card = _puddle.Card;
+            EffectConfig _effect = _puddle.Effect;
+            int _amount = _puddle.Amount;
+            m_pendingActivations.Add(new PendingActivation(_unit, () => SoakIn(_card, _effect, _amount, _unit)));
         }
 
         public void QueueCardPlayed(CardInstance _card, Entity _caster)
@@ -154,6 +182,34 @@ namespace Deckbuilder.Cards
             GridCell _cell = _application.FixedCellOrNull != null ? _application.FixedCellOrNull : CardExecutor.GetEffectiveCell(_application.Owner);
             CardActionContext _context = CardExecutor.CreateTriggeredContext(m_combatManager, _application.Card, _activation.Reaction.GetActions(_activation.Amount), _application.EffectZone, _application.Owner, _cell, _application.Resolution.Copy());
             return Apply(_context);
+        }
+
+        private IEnumerator ActivateAfterDeath(EffectActivation _activation, GridCell _deathCell)
+        {
+            EffectApplication _application = _activation.Application;
+            CardActionContext _context = CardExecutor.CreateTriggeredContext(m_combatManager, _application.Card, _activation.Reaction.GetActions(_activation.Amount), _application.EffectZone, _application.Owner, _deathCell, _application.Resolution.Copy());
+
+            yield return new WaitForSeconds(m_combatManager.DeathReactionDelay);
+
+            if (_context.Actions.OfType<DealDamageCardAction>().Any())
+                m_combatManager.PlayDeathReactionVFX(_deathCell);
+
+            IEnumerator _effects = Apply(_context);
+            while (_effects.MoveNext())
+                yield return _effects.Current;
+        }
+
+        private IEnumerator SoakIn(CardInstance _card, EffectConfig _effect, int _amount, Entity _unit)
+        {
+            CardActionContext _context = CardExecutor.CreateTriggeredContext(m_combatManager, _card, Array.Empty<CardAction>(), ZoneDefinition.Self, _unit, CardExecutor.GetEffectiveCell(_unit), new CardResolution());
+            _unit.TryGetModule(out EffectModule _effects);
+            _effects.Apply(_context, _effect, _amount, TriggerSchedule.WholeCombat(CardTrigger.None, CardTypeFilter.Any), false);
+            yield break;
+        }
+
+        private List<EffectConfig> CollectEffectsPreservedOn(Entity _unit)
+        {
+            return m_modules.Where(_module => EntityCardAction.AreOpponents(_module.Owner, _unit)).SelectMany(_module => _module.PreservedOpponentsEffects).ToList();
         }
 
         private IEnumerator SpringTrap(Trap _trap, Entity _triggeringUnit)

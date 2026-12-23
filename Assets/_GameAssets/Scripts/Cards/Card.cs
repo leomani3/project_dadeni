@@ -55,6 +55,7 @@ namespace Deckbuilder.Cards
 
         private const string UPGRADED_TITLE_SUFFIX = "+";
         private const string EXHAUST_KEYWORD = "Exhaust";
+        private const string UNPLAYABLE_KEYWORD = "Unplayable";
         private const string RETAIN_KEYWORD = "Retain";
 
         public event Action<Card> onPressed;
@@ -209,6 +210,7 @@ namespace Deckbuilder.Cards
             _highlightUpgradeDifferences = _displayedCard.IsUpgraded && _highlightDifferences;
 
             _titleLabel.text = BuildTitle();
+            _costBadge.gameObject.SetActive(!_displayedCard.IsUnplayable);
             _costBadge.Show(_displayedCard.CostResource);
             _costBadge.NumberLabel.text = HighlightIfChanged(FormatValue(_displayedCard.Cost), FormatValue(_displayedCard.CostModifiers.Apply(Config.GetCost(false))));
             _descriptionText.SetText(BuildDescription(), true);
@@ -652,6 +654,9 @@ namespace Deckbuilder.Cards
         private string BuildDescription()
         {
             List<string> _lines = CardText.BuildLines(_displayedCard.Actions, Config.GetActions(false), false, BuildActionLine, HighlightIfChanged);
+
+            if (_displayedCard.IsUnplayable)
+                _lines.Insert(0, UNPLAYABLE_KEYWORD);
 
             if (Instance.IsRetainedThisTurn)
                 _lines.Add(RETAIN_KEYWORD);

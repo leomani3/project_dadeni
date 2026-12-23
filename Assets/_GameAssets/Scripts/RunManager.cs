@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Deckbuilder.Cards;
+using Deckbuilder.Enemies;
+using Deckbuilder.EnemyAI;
 using MyBox;
 using Stats;
 using UnityEngine;
@@ -84,6 +87,15 @@ public class RunManager : Singleton<RunManager>
         onRunEnded?.Invoke(_outcome);
     }
 
+    public FightType GetCurrentFightType()
+    {
+        if (CurrentMap.GetRoomType(CurrentRoomIndex) == RoomType.Elite)
+            return FightType.Elite;
+
+        int _previousFights = CurrentRun.visitedRoomIndices.Count(_index => _index != CurrentRoomIndex && CurrentMap.GetRoomType(_index) == RoomType.Fight);
+        return _previousFights < GameConfig.Instance.gameSettings.encounters.guaranteedEasyFights ? FightType.Easy : FightType.Normal;
+    }
+
     public void CompleteCurrentRoom()
     {
         CurrentRoom.Complete();
@@ -114,13 +126,13 @@ public class RunManager : Singleton<RunManager>
         });
     }
 
-    public void StartCombat(IReadOnlyList<Entity> _enemyPrefabs)
+    public void StartCombat(IReadOnlyList<EnemySpawn> _enemies)
     {
         CurrentRun.phase = RunPhase.InCombat;
         CaptureRunState();
         SaveSystem.SaveRun(CurrentRun);
 
-        GameFlow.Instance.SetCombatEnemies(_enemyPrefabs);
+        GameFlow.Instance.SetCombatEnemies(_enemies);
         CurrentRoom.ClearEntityGroups();
 
         _playerPoseBeforeCombat = new Pose(Player.transform.position, Player.transform.rotation);

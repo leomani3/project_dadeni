@@ -188,12 +188,17 @@ public class EntityHUD : MonoBehaviour
     {
         _target = target;
         _body = body;
-        _nameLabel.text = displayName;
-        _nameLabel.gameObject.SetActive(displayName.Length > 0);
+        SetDisplayName(displayName);
         ApplyBlock(block, animate: false);
         _compactHealth.gauge.Setup(currentHealth, maxHealth);
         _detailedHealth.gauge.Setup(currentHealth, maxHealth);
         FollowTarget();
+    }
+
+    public void SetDisplayName(string displayName)
+    {
+        _nameLabel.text = displayName;
+        _nameLabel.gameObject.SetActive(displayName.Length > 0);
     }
 
     public Rect GetContentBoundsAroundAnchor()
@@ -215,6 +220,20 @@ public class EntityHUD : MonoBehaviour
 
         bounds.position -= (Vector2)transform.position;
         return bounds;
+    }
+
+    public bool TryGetBodyDamageBounds(out Rect bounds)
+    {
+        bounds = default;
+
+        if (!_bodyDamage.gameObject.activeInHierarchy)
+            return false;
+
+        Bounds textBounds = _bodyDamageLabel.textBounds;
+        Vector2 min = _bodyDamageLabel.transform.TransformPoint(textBounds.min);
+        Vector2 max = _bodyDamageLabel.transform.TransformPoint(textBounds.max);
+        bounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        return true;
     }
 
     public void SetTargetOffset(Vector2 offset)

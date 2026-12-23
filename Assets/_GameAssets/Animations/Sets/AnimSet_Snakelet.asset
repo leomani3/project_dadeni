@@ -27,3 +27,6 @@ MonoBehaviour:
   - style: 2
     move: {fileID: 11400000, guid: f1e21d168021d3b47a929c5907a6cdfe, type: 2}
     speed: 1
+  - style: 4
+    move: {fileID: 11400000, guid: 2649cffdf991dcf4580f4f0a83e7e52d, type: 2}
+    speed: 1

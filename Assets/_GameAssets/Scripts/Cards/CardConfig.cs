@@ -18,6 +18,7 @@ namespace Deckbuilder.Cards
         [SerializeField, Min(1f)] private float m_illustrationHeight = 200f;
         [SerializeField] private bool m_illustrationCoversLowerFrame;
         [SerializeField] private CastStyle m_castStyle;
+        [SerializeField, Tooltip("The card can never be played and shows no cost.")] private bool m_isUnplayable;
 
         [SerializeField, Min(0)] private int m_cost;
         [SerializeField] private ActionResourceConfig m_costResource;
@@ -39,6 +40,7 @@ namespace Deckbuilder.Cards
         public override string Title => m_title;
         public override CardType Type => m_type;
         public override bool IsPower => m_type == CardType.Power;
+        public override bool IsUnplayable => m_isUnplayable;
         public CardRarity Rarity => m_rarity;
         public Sprite Illustration => m_illustration;
         public Texture2D IllustrationOutline => m_illustrationOutline;

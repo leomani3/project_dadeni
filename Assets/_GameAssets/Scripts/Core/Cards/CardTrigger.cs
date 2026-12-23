@@ -6,6 +6,7 @@ namespace Deckbuilder.Cards
         OwnerTurnStart = 0,
         OwnerTurnEnd = 1,
         UnitDeath = 2,
-        OwnerPlaysCard = 3
+        OwnerPlaysCard = 3,
+        OwnerDeath = 4
     }
 }

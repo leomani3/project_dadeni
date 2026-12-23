@@ -190,7 +190,8 @@ public class CombatCanvas : CanvasHandler
 
     private void HandleUnaffordableCardRejected(CardInstance card)
     {
-        ShowNotEnoughResource(card.CostResource);
+        if (!card.IsUnplayable)
+            ShowNotEnoughResource(card.CostResource);
     }
 
     private void HandleEndTurnButtonClicked(int buttonIndex)

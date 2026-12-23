@@ -76,7 +76,7 @@ namespace Deckbuilder.Cards.Actions
                 UnitOutcomePreview _movedUnit = _movedUnits.Find(_unit => _unit.Entity == _entity);
 
                 if (_movedUnit != null)
-                    _preview.TriggerTrapsUnder(_movedUnit);
+                    _preview.TriggerGroundUnder(_movedUnit);
             }
         }
 
@@ -126,11 +126,11 @@ namespace Deckbuilder.Cards.Actions
             GridOccupancyOverlay _board = new GridOccupancyOverlay(_context.CombatManager.Grid);
             Vector2Int _casterCoordinate = CardExecutor.GetEffectiveCell(_context.Caster).Coordinate;
 
-            ResolveInOrder(_board, _casterCoordinate, _context.TargetCell.Coordinate, _context.IsTrap, _context.CombatManager.Traps.GetAt, _units, _unit => CardExecutor.GetEffectiveCell(_unit).Coordinate, (_unit, _result) => _plan[_unit] = _result);
+            ResolveInOrder(_board, _casterCoordinate, _context.TargetCell.Coordinate, _context.IsTrap, _context.CombatManager.Traps.GetTriggeredBy, _units, _unit => CardExecutor.GetEffectiveCell(_unit).Coordinate, (_unit, _result) => _plan[_unit] = _result);
             return _plan;
         }
 
-        private void ResolveInOrder<T>(GridOccupancyOverlay _board, Vector2Int _caster, Vector2Int _targetCell, bool _isTrap, Func<Vector2Int, IReadOnlyList<Trap>> _getTraps, List<T> _units, Func<T, Vector2Int> _getCoordinate, Action<T, DisplacementResult> _onResolved)
+        private void ResolveInOrder<T>(GridOccupancyOverlay _board, Vector2Int _caster, Vector2Int _targetCell, bool _isTrap, Func<T, Vector2Int, IReadOnlyList<Trap>> _getTraps, List<T> _units, Func<T, Vector2Int> _getCoordinate, Action<T, DisplacementResult> _onResolved)
         {
             List<(T Unit, Vector2Int Coordinate, Vector2Int Origin)> _ordered = new List<(T, Vector2Int, Vector2Int)>();
 
@@ -152,7 +152,7 @@ namespace Deckbuilder.Cards.Actions
             {
                 DisplacementResult _result = GridDisplacement.Resolve(_board, m_kind, _origin, _coordinate, m_distance, m_untilBlocked, _cell =>
                 {
-                    IReadOnlyList<Trap> _traps = _getTraps(_cell);
+                    IReadOnlyList<Trap> _traps = _getTraps(_unit, _cell);
                     bool _isStopped = _traps.Any(_trap => !_reachedTraps.Contains(_trap));
                     _reachedTraps.UnionWith(_traps);
                     return _isStopped;

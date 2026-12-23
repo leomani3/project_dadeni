@@ -1,4 +1,5 @@
-﻿using Sirenix.OdinInspector;
+﻿using Deckbuilder.EnemyAI;
+using Sirenix.OdinInspector;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -91,6 +92,9 @@ public class GameConfig : ScriptableObject
         [Space, Header("Combat")]
         public bool retainBlockBetweenTurns = false;
         [Min(0f)] public float pushCollisionDamagePerCell = 3f;
+
+        [Space, Header("Encounters")]
+        public EncounterSettings encounters = new EncounterSettings();
 
         [Space, Header("Rewards")]
         [Min(1)] public int cardRewardChoiceCount = 3;

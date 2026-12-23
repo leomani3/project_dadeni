@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Deckbuilder.Cards;
+using Deckbuilder.Effects;
+using DG.Tweening;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using Utils;
@@ -33,12 +35,18 @@ public class EntityAnimationModule : EntityModule
     [SerializeField, Required] private Transform m_castOrigin;
     [SerializeField, Required] private Transform m_hitPoint;
     [SerializeField] private float m_speedDamping = 0.12f;
+    [SerializeField, Min(0f)] private float m_bodyGrowthDuration = 0.35f;
 
     private AnimatorOverrideController m_overrideController;
     private float m_targetLocomotionSpeed;
     private float m_idlePlaybackSpeed;
     private float m_runPlaybackSpeed;
     private float m_runClipGroundSpeed;
+    private EffectModule m_effectModule;
+    private EntityHealthModule m_healthModule;
+    private Vector3 m_modelScale;
+    private float m_shownBodyScale = 1f;
+    private Tween m_growthTween;
 
     public Animator Animator => m_animator;
     public CharacterAnimationSet AnimationSet => m_animationSet;
@@ -60,6 +68,28 @@ public class EntityAnimationModule : EntityModule
         m_runClipGroundSpeed = _modelRunSpeed * m_animator.transform.lossyScale.y;
         if (m_runClipGroundSpeed <= 0.01f)
             throw new InvalidOperationException($"The run clip '{m_animationSet.Run.name}' of '{m_animationSet.name}' carries no forward root motion and the set gives no in-place run ground speed, so its stride cannot be matched to the ground speed.");
+    }
+
+    public override void OnAllModuleInitialized()
+    {
+        base.OnAllModuleInitialized();
+
+        Owner.TryGetModule(out m_healthModule);
+        Owner.TryGetModule(out m_effectModule);
+        m_modelScale = m_animator.transform.localScale;
+        m_effectModule.OnEffectsChanged += RefreshBodyScale;
+    }
+
+    private void RefreshBodyScale()
+    {
+        float _bodyScale = m_effectModule.BodyScale;
+
+        if (m_healthModule.IsDead || Mathf.Approximately(_bodyScale, m_shownBodyScale))
+            return;
+
+        m_shownBodyScale = _bodyScale;
+        m_growthTween?.Kill();
+        m_growthTween = m_animator.transform.DOScale(m_modelScale * _bodyScale, m_bodyGrowthDuration).SetEase(Ease.OutBack).SetLink(gameObject);
     }
 
     public void SetGroundSpeed(float _unitsPerSecond)
@@ -141,6 +171,7 @@ public class EntityAnimationModule : EntityModule
     {
         float _deathSpeed = m_animationSet.DeathSpeed;
 
+        m_growthTween?.Kill();
         m_animator.SetFloat(DeathSpeedParameter, _deathSpeed);
         m_animator.Play(DeathState, 0, 0f);
         yield return new WaitForSeconds(m_animationSet.Death.length / _deathSpeed);

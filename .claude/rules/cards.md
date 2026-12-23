@@ -46,8 +46,13 @@ A new event needs a `CardTrigger` entry (append, never renumber), its wording in
 
 **An action can refuse a target cell** with `CardAction.CanTargetCell` (a trap needs a free cell that is not the center of another trap). `CardExecutor.CanTarget` checks it and the launch zone leaves refused cells out. Enemy planning does not read it.
 
+### Cards that hurt the player
+`CardConfig.m_isUnplayable` makes a card impossible to play: it shows "Unplayable" and no cost. `HeldAtTurnEndCardAction` applies its nested actions if the card is in the hand when the player's turn ends, and does nothing when played. Miasma uses both; it is in no card pool.
+
+`DealScalingDamageCardAction` adds damage for each point of an effect on the target, which it can remove, and for each cell its caster walked this turn (`EntityCombatMoverModule.CellsTravelledThisTurn`).
+
 ### Conditions on cards (`Cards/Conditions/`)
-**`ConditionalCardAction` is one `CardCondition` plus the actions it guards**, written on a card or an effect step like any action. Conditions: `BlockCondition`, `HealthCondition` (percent of max), `EffectCondition`, `ResourceCondition`, `KillCondition`, `PileCondition`, `CardsPlayedCondition`. Put one conditional inside another for "and".
+**`ConditionalCardAction` is one `CardCondition` plus the actions it guards**, written on a card or an effect step like any action. Conditions: `BlockCondition`, `HealthCondition` (percent of max), `EffectCondition`, `OpponentDistanceCondition`, `ResourceCondition`, `KillCondition`, `PileCondition`, `CardsPlayedCondition`. Put one conditional inside another for "and".
 
 - **It is never applied itself.** `CardStep.Expand` flattens it, and `CardExecutor` and `CardOutcomePreview` both ask `CardConditionResults`. Code that walks actions to apply them must do the same.
 - **A condition is checked once, when its first action is reached**, so the block its first action gives does not cancel the second. Two separate conditionals are each checked, and their texts are never merged.

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Deckbuilder.ActionResources;
 using Deckbuilder.Combat;
+using Deckbuilder.Effects;
 using Deckbuilder.Grid;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -22,7 +23,9 @@ public class EntityCombatMoverModule : EntityModule
     public bool IsMoving { get; private set; }
     public bool IsBeingDisplaced { get; private set; }
     public ActionResourceConfig MovementResource => m_movementResource;
-    public int RemainingMovementPoints => m_resourceModule.GetRemaining(m_movementResource);
+    public bool IsRooted => m_effectModule.IsRooted;
+    public int RemainingMovementPoints => IsRooted ? 0 : m_resourceModule.GetRemaining(m_movementResource);
+    public int CellsTravelledThisTurn { get; private set; }
 
     public GridCell EffectiveCell => IsMoving && DestinationCell != null ? DestinationCell : CurrentCell;
 
@@ -30,6 +33,7 @@ public class EntityCombatMoverModule : EntityModule
     private EntityAnimationModule m_animationModule;
     private EntityActionResourceModule m_resourceModule;
     private EntityHealthModule m_healthModule;
+    private EffectModule m_effectModule;
     private Coroutine m_moveRoutine;
     private Coroutine m_displaceRoutine;
     private bool m_cancelMoveRequested;
@@ -41,6 +45,14 @@ public class EntityCombatMoverModule : EntityModule
         Owner.TryGetModule(out m_animationModule);
         Owner.TryGetModule(out m_resourceModule);
         Owner.TryGetModule(out m_healthModule);
+        Owner.TryGetModule(out m_effectModule);
+    }
+
+    public override void OnTurnStart()
+    {
+        base.OnTurnStart();
+
+        CellsTravelledThisTurn = 0;
     }
 
     public override void OnCombatExit()
@@ -115,6 +127,7 @@ public class EntityCombatMoverModule : EntityModule
         {
             Grid.MoveEntity(Owner, Grid.GetCell(_result.End));
 
+            CombatManager.Puddles.Soak(Owner, CurrentCell);
             CombatManager.Traps.TryTrigger(Owner, CurrentCell);
         }
 
@@ -198,6 +211,7 @@ public class EntityCombatMoverModule : EntityModule
         }
 
         IsBeingDisplaced = false;
+        CellsTravelledThisTurn = 0;
         CombatManager = null;
         CurrentCell = null;
         DestinationCell = null;
@@ -215,6 +229,8 @@ public class EntityCombatMoverModule : EntityModule
             GridCell _targetCell = m_path[_i];
             yield return MoveToCell(_targetCell);
             Grid.MoveEntity(Owner, _targetCell);
+            CellsTravelledThisTurn++;
+            CombatManager.Puddles.Soak(Owner, _targetCell);
 
             if (CombatManager.Traps.TryTrigger(Owner, _targetCell))
             {
@@ -226,7 +242,7 @@ public class EntityCombatMoverModule : EntityModule
             if (m_healthModule.IsDead)
                 break;
 
-            bool _isPathBroken = CurrentCell != _targetCell || (_i + 1 < m_path.Count && !m_path[_i + 1].IsWalkable);
+            bool _isPathBroken = CurrentCell != _targetCell || (_i + 1 < m_path.Count && (!m_path[_i + 1].IsWalkable || IsRooted));
 
             if (m_cancelMoveRequested || _isPathBroken)
             {

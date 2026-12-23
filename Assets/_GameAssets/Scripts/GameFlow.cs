@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Deckbuilder.Cards;
+using Deckbuilder.Enemies;
 using Lean.Pool;
 using MyBox;
 using UnityEngine;
@@ -21,9 +22,9 @@ public class GameFlow : Singleton<GameFlow>
     public Entity Player { get; private set; }
     public bool IsPlayerControlEnabled { get; private set; }
 
-    private readonly List<Entity> _combatEnemyPrefabs = new List<Entity>();
+    private readonly List<EnemySpawn> _combatEnemies = new List<EnemySpawn>();
 
-    public IReadOnlyList<Entity> CombatEnemyPrefabs => _combatEnemyPrefabs;
+    public IReadOnlyList<EnemySpawn> CombatEnemies => _combatEnemies;
     public bool IsInGameplay => State == GameFlowState.Run || State == GameFlowState.SandboxCombat;
     public bool IsInSandboxCombat => State == GameFlowState.SandboxCombat;
 
@@ -81,6 +82,7 @@ public class GameFlow : Singleton<GameFlow>
         SetState(GameFlowState.SandboxCombat);
 
         RunRandom.Initialize(_sandbox.Seed);
+        _sandbox.RestartFightSequence();
         SelectCharacter(_sandbox.Character);
 
         EnterSandboxCombat(_sandbox.BuildDeck());
@@ -117,9 +119,9 @@ public class GameFlow : Singleton<GameFlow>
 
         SpawnPlayer();
         LoadDeckAndRefillPlayer(_deck);
-        SetCombatEnemies(_sandbox.BuildEnemyPrefabs());
+        SetCombatEnemies(_sandbox.TakeNextFight());
 
-        this.Log($"Starting sandbox combat on seed {RunRandom.SeedString} with {_deck.Count} cards - {_sandbox.ToDebugString()}");
+        this.Log($"Starting sandbox combat on seed {RunRandom.SeedString} with {_deck.Count} cards - {_sandbox.ToDebugString()} - enemies=[{string.Join(", ", _combatEnemies)}]");
 
         SceneManager.LoadSceneAsync(CombatSceneName);
     }
@@ -139,15 +141,15 @@ public class GameFlow : Singleton<GameFlow>
         this.Log($"{_card.Title} added to the deck ({_deckModule.Cards.Count} cards).");
     }
 
-    public void SetCombatEnemies(IReadOnlyList<Entity> _enemyPrefabs)
+    public void SetCombatEnemies(IReadOnlyList<EnemySpawn> _enemies)
     {
-        _combatEnemyPrefabs.Clear();
-        _combatEnemyPrefabs.AddRange(_enemyPrefabs);
+        _combatEnemies.Clear();
+        _combatEnemies.AddRange(_enemies);
     }
 
     public void EndCombat(bool _playerWon)
     {
-        _combatEnemyPrefabs.Clear();
+        _combatEnemies.Clear();
 
         if (IsInSandboxCombat && _playerWon)
         {

@@ -18,6 +18,7 @@ MonoBehaviour:
   _enemyFamilies:
   - {fileID: 11400000, guid: 2271e647db71afd4393852d344e2fd48, type: 2}
   - {fileID: 11400000, guid: 05c870dcbfc88ef4cbcfbdaf47174380, type: 2}
-  _maxEnemiesPerCombat: 1
+  _openingFights: 0000000000000000
+  _loopedFights: 010000000100000002000000
   _forcedEnemies: []
   _testDeck: []

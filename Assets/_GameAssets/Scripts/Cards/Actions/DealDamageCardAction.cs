@@ -1,5 +1,6 @@
 using System;
 using Deckbuilder.Effects;
+using Stats;
 using UnityEngine;
 
 namespace Deckbuilder.Cards.Actions
@@ -27,20 +28,20 @@ namespace Deckbuilder.Cards.Actions
 
         protected override void PreviewOn(UnitOutcomePreview _unit, UnitOutcomePreview _caster)
         {
-            _unit.TakeDamage(_caster.ModifyDamageDealt(m_damage));
+            _unit.TakeDamage(_caster.ModifyDamageDealt((m_damage + GetBonusDamage(_unit.GetEffectAmount, _caster.CellsTravelled)) * _caster.DamageMultiplier));
         }
 
         protected override void ApplyTo(Entity _entity, CardActionContext _context)
         {
             if (_entity.TryGetModule(out EntityHealthModule _health))
-                _health.TakeDamage(GetDamageDealtBy(_context.Caster, _context.IsAttack), false);
+                _health.TakeDamage(GetDamageDealtBy(_context.Targets, _entity, _context.IsAttack), false);
         }
 
         protected override float? AmountBeforeStatusEffects => m_damage;
 
-        protected override float ModifyAmountByStatusEffects(Entity _caster, Entity _targetOrNull, bool _isAttack)
+        protected override float ModifyAmountByStatusEffects(CardTargets _targets, Entity _targetOrNull, bool _isAttack)
         {
-            float _damage = GetDamageDealtBy(_caster, _isAttack);
+            float _damage = GetDamageDealtBy(_targets, _targetOrNull, _isAttack);
 
             if (_targetOrNull == null)
                 return _damage;
@@ -49,10 +50,26 @@ namespace Deckbuilder.Cards.Actions
             return _targetStatusEffects.ModifyDamageTaken(_damage);
         }
 
-        private float GetDamageDealtBy(Entity _caster, bool _isAttack)
+        protected virtual float GetBonusDamage(Func<EffectConfig, int> _getTargetEffectAmount, int _cellsTravelled)
         {
-            _caster.TryGetModule(out EffectModule _casterStatusEffects);
-            return _casterStatusEffects.ModifyDamageDealt(m_damage, _isAttack);
+            return 0f;
+        }
+
+        private float GetDamageDealtBy(CardTargets _targets, Entity _targetOrNull, bool _isAttack)
+        {
+            _targets.Caster.TryGetModule(out EffectModule _casterStatusEffects);
+            _targets.Caster.TryGetModule(out EntityStatModule _casterStats);
+            float _damage = m_damage + GetBonusDamage(_effect => GetEffectAmount(_targetOrNull, _effect), _targets.CasterCellsTravelled);
+            return _casterStatusEffects.ModifyDamageDealt(_damage * _casterStats.DamageMultiplier, _isAttack);
+        }
+
+        private static int GetEffectAmount(Entity _targetOrNull, EffectConfig _effect)
+        {
+            if (_targetOrNull == null)
+                return 0;
+
+            _targetOrNull.TryGetModule(out EffectModule _targetStatusEffects);
+            return _targetStatusEffects.GetAmount(_effect);
         }
     }
 }

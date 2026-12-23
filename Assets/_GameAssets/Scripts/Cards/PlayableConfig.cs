@@ -11,6 +11,7 @@ namespace Deckbuilder.Cards
         public abstract CardType Type { get; }
         public abstract CastStyle CastStyle { get; }
         public virtual bool IsPower => false;
+        public virtual bool IsUnplayable => false;
 
         public abstract int GetCost(bool _upgraded);
         public abstract ActionResourceConfig GetCostResource(bool _upgraded);

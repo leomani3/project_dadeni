@@ -50,7 +50,7 @@ namespace Deckbuilder.EditorTools
             _builder.Append(" room=").Append(_runManager.CurrentRoomIndex);
             _builder.Append(" roomType=").Append(_runManager.CurrentMap != null ? _runManager.CurrentMap.GetRoomType(_runManager.CurrentRoomIndex).ToString() : "-");
             _builder.Append(" roomReady=").Append(_runManager.CurrentRoom != null);
-            _builder.Append(" enemies=").Append(_gameFlow.CombatEnemyPrefabs.Count);
+            _builder.Append(" enemies=").Append(_gameFlow.CombatEnemies.Count);
 
             return _builder.ToString();
         }

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1349c8bde035ad897f9aa6b8a03e5964, type: 3}
+  m_Name: RotAura
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Effects.EffectConfig
+  m_id: status.rot_aura
+  m_displayName: Rot Aura
+  m_otherSpellings: []
+  m_icon: {fileID: 21300000, guid: f6a53643dca46274e9544d6e57aae8a1, type: 3}
+  m_isDebuff: 0
+  m_usesAmount: 0
+  m_isSpelledOut: 0
+  m_behaviours:
+  - rid: 7000121064177421004
+  m_description: "While it lives, the Poison of its enemies never decreases."
+  m_generalDescription: "While it lives, the Poison of its enemies never decreases."
+  references:
+    version: 2
+    RefIds:
+    - rid: 7000121064177421004
+      type: {class: PreserveOpponentsEffectBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_effect: {fileID: 11400000, guid: 105e73f71ad64b4aafcb6dce5732689a, type: 2}

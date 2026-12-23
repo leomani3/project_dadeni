@@ -16,6 +16,7 @@ namespace Deckbuilder.Enemies
     public class EnemyDirector
     {
         private const int NoUnit = int.MinValue;
+        private const int MaxTrapDistance = 3;
 
         private readonly CombatManager m_combatManager;
         private readonly CellHighlightStyle m_pathStyle;
@@ -36,6 +37,7 @@ namespace Deckbuilder.Enemies
         private readonly List<GridCell> m_movementRangeCells = new();
         private readonly HashSet<Vector2Int> m_outOfSightCoordinates = new();
         private readonly List<GridCell> m_outOfSightCells = new();
+        private readonly HashSet<Vector2Int> m_plannedTrapCells = new();
         private readonly EnemyPlan m_plan = new();
 
         public bool RevealsMovement { get; set; }
@@ -72,23 +74,67 @@ namespace Deckbuilder.Enemies
             TacticalBoard _board = BuildBoard(null, null);
             RandomStream _random = RunRandom.GetStream(RandomChannel.EnemyIntent);
 
+            List<EnemyIntent> _announcedIntents = new List<EnemyIntent>();
+            HashSet<Vector2Int> _claimedCells = new HashSet<Vector2Int>();
+
             foreach (Entity _enemy in m_combatManager.Enemies)
             {
                 _enemy.TryGetModule(out EnemyIntentModule _module);
 
-                EnemyAbility _ability = _module.TakeNextAbility(_random);
+                EnemyAbility _ability = _module.TakeNextAbility(_random, _candidate => DescribeSituation(_enemy, _candidate, _announcedIntents));
                 Entity _target = ChooseTarget(_enemy, _ability);
                 GridCell _lockedCell = null;
+                ZoneDefinition _effectZoneOverride = null;
 
-                if (_ability.Target == EnemyAbilityTarget.MarkedCells
-                    && _target != null
-                    && EnemyPlanner.TryChooseLockedCell(_board, GetId(_enemy), _ability.Geometry, GetId(_target), out Vector2Int _cell))
-                    _lockedCell = Grid.GetCell(_cell);
+                if (_ability.Target == EnemyAbilityTarget.ArenaOutskirts)
+                {
+                    _lockedCell = Grid.GetCell(EnemyPlanner.FindCenter(_board));
+                    _effectZoneOverride = _ability.GetOutskirtsZone(_module.CountPreviousUses(_ability));
+                }
+                else if (_ability.Target == EnemyAbilityTarget.MarkedCells && _target != null)
+                {
+                    bool _avoidsClaimedCells = _claimedCells.Count > 0 && _random.Value() < _ability.Scoring.diminishingReturns;
 
-                _module.SetIntent(new EnemyIntent(_ability, _target, _lockedCell));
+                    if (EnemyPlanner.TryChooseLockedCell(_board, GetId(_enemy), _ability.GetGeometry(_ability.EffectZone), GetId(_target), out Vector2Int _cell, _avoidsClaimedCells ? _claimedCells : null))
+                    {
+                        _lockedCell = Grid.GetCell(_cell);
+                        _claimedCells.UnionWith(_ability.GetGeometry(_ability.EffectZone).GetEffectCells(_cell));
+                    }
+                }
+
+                EnemyIntent _intent = new EnemyIntent(_ability, _target, _lockedCell, _effectZoneOverride);
+                _announcedIntents.Add(_intent);
+                _module.SetIntent(_intent);
             }
 
             RefreshTelegraphs();
+        }
+
+        private IntentSituation DescribeSituation(Entity _enemy, EnemyAbility _ability, IReadOnlyList<EnemyIntent> _announcedIntents)
+        {
+            Entity _target = ChooseTarget(_enemy, _ability);
+
+            return new IntentSituation
+            {
+                DistanceToTarget = GetDistanceToNearestOpponent(_enemy),
+                AlliesWithSameIntent = _ability.Target == EnemyAbilityTarget.MarkedCells ? 0 : _announcedIntents.Count(_intent => _intent.TargetOrNull == _target && _intent.Ability.SharesIntentWith(_ability)),
+                Factor = _ability.GetEffectFactor(_target) * GetTrapFactor(_enemy, _ability) * GetDeckFactor(_ability)
+            };
+        }
+
+        private float GetTrapFactor(Entity _enemy, EnemyAbility _ability)
+        {
+            return _ability.MaxOwnedTraps > 0 && m_combatManager.Traps.CountOwnedBy(_enemy) >= _ability.MaxOwnedTraps ? 0f : 1f;
+        }
+
+        private float GetDeckFactor(EnemyAbility _ability)
+        {
+            if (_ability.AddedCards == null)
+                return 1f;
+
+            CombatDeck _deck = m_combatManager.Deck;
+            int _copies = new[] { _deck.Hand, _deck.DrawPile, _deck.DiscardPile }.Sum(_pile => _pile.Cards.Count(_card => _card.Rules == _ability.AddedCards.Card));
+            return Mathf.Pow(_ability.FactorPerCopyInDeck, _copies);
         }
 
         public void UpdateForecast(GridCell _playerPreviewCellOrNull, Entity _hoveredEntityOrNull)
@@ -105,6 +151,7 @@ namespace Deckbuilder.Enemies
             m_outOfSightCells.Clear();
             m_forecastHitCells.Clear();
             m_enemiesShowingPath.Clear();
+            m_plannedTrapCells.Clear();
 
             for (int _index = 0; _index < _enemies.Count; _index++)
             {
@@ -124,7 +171,11 @@ namespace Deckbuilder.Enemies
                 }
 
                 CollectAvoidedCells(_enemy, _index + 1);
-                EnemyPlanner.Plan(_board, BuildRequest(_enemy, _intent, GetMaxMovementPoints(_enemy)), m_plan);
+                EnemyPlanner.Plan(_board, BuildRequest(_board, _enemy, _intent, GetMaxMovementPoints(_enemy)), m_plan);
+
+                if (m_plan.CanAct && _intent.Ability.Target == EnemyAbilityTarget.ExitCell)
+                    m_plannedTrapCells.Add(m_plan.TargetCell);
+
                 CardInstance _card = m_plan.CanAct ? _intent.Card : _intent.FallbackCardOrNull;
                 _module.ShowForecast(!m_plan.CanAct, FormatIntentValue(_enemy, _intent, _card));
 
@@ -133,7 +184,7 @@ namespace Deckbuilder.Enemies
                 if (_enemy == _hoveredEntityOrNull)
                     ShowRange(_boardBeforeEnemiesMove, _enemy, _intent);
 
-                bool _hitsPreviewedPlayer = _playerPreviewCellOrNull != null && _hitsPlayer;
+                bool _hitsPreviewedPlayer = (_playerPreviewCellOrNull != null || _hoveredEntityOrNull == _player) && _hitsPlayer;
 
                 bool _aimsAtAnotherCell = m_plan.CanAct && m_plan.TargetCell != m_plan.ActionCell;
 
@@ -150,22 +201,27 @@ namespace Deckbuilder.Enemies
                 }
 
                 List<Entity> _entitiesInZone = CollectEntitiesInZone(_board, _card, _enemyId);
-                EnemyPlanner.ApplyToBoard(_board, _enemyId, m_plan);
+                _board.MoveUnit(_enemyId, m_plan.ActionCell);
 
                 if (_card == null)
                     continue;
 
-                CardTargets _targets = new CardTargets(_enemy, _entitiesInZone, CollectLivingEntities(_board));
-                CardOutcomePreview _preview = new CardOutcomePreview(_card, _targets, Grid.GetCell(m_plan.TargetCell), m_combatManager.Deck, _carriedUnits);
+                CardTargets _targets = new CardTargets(_enemy, _entitiesInZone, CollectLivingEntities(_board), m_plan.Path.Count - 1);
+                CardOutcomePreview _preview = new CardOutcomePreview(_card, _targets, Grid.GetCell(m_plan.TargetCell), m_combatManager.Deck, _carriedUnits, _board);
 
                 if (_enemy == _hoveredEntityOrNull && _hitsPlayer)
-                    ShowHoveredEnemyOutcomeOnPlayer(_card, _targets, Grid.GetCell(m_plan.TargetCell), _player);
+                    ShowHoveredEnemyOutcomeOnPlayer(_card, _targets, Grid.GetCell(m_plan.TargetCell), _player, _board);
 
                 foreach (UnitOutcomePreview _unit in _preview.Units)
                 {
                     if (_unit.IsKilled)
                         _board.RemoveUnit(GetId(_unit.Entity));
                 }
+
+                ApplyDisplacements(_board, _preview);
+
+                if (_board.HasUnit(_enemyId))
+                    EnemyPlanner.ApplyToBoard(_board, _enemyId, m_plan);
             }
 
             if (_hoveredEntityOrNull == _player && _carriedUnits.TryGetValue(_player, out UnitOutcomePreview _incomingTotal) && _incomingTotal.IsAffected)
@@ -181,9 +237,22 @@ namespace Deckbuilder.Enemies
             ClearPathsNotShown();
         }
 
-        private void ShowHoveredEnemyOutcomeOnPlayer(CardInstance _card, CardTargets _targets, GridCell _targetCell, Entity _player)
+        private static void ApplyDisplacements(TacticalBoard _board, CardOutcomePreview _preview)
         {
-            CardOutcomePreview _hoveredEnemyPreview = new CardOutcomePreview(_card, _targets, _targetCell, m_combatManager.Deck);
+            Dictionary<int, Vector2Int> _destinations = new Dictionary<int, Vector2Int>();
+
+            foreach (UnitOutcomePreview _unit in _preview.Units)
+            {
+                if (_unit.IsDisplaced && !_unit.IsKilled)
+                    _destinations[GetId(_unit.Entity)] = _unit.Coordinate;
+            }
+
+            _board.MoveUnits(_destinations);
+        }
+
+        private void ShowHoveredEnemyOutcomeOnPlayer(CardInstance _card, CardTargets _targets, GridCell _targetCell, Entity _player, TacticalBoard _board)
+        {
+            CardOutcomePreview _hoveredEnemyPreview = new CardOutcomePreview(_card, _targets, _targetCell, m_combatManager.Deck, null, _board);
             UnitOutcomePreview _playerOutcome = _hoveredEnemyPreview.Units.FirstOrDefault(_unit => _unit.Entity == _player);
 
             if (_playerOutcome == null || !_playerOutcome.IsAffected)
@@ -216,7 +285,10 @@ namespace Deckbuilder.Enemies
             _enemy.TryGetModule(out EntityActionQueueModule _queue);
 
             CollectAvoidedCells(_enemy, 0);
-            EnemyPlanner.Plan(BuildBoard(null, null), BuildRequest(_enemy, _intent, _mover.RemainingMovementPoints), m_plan);
+            m_plannedTrapCells.Clear();
+            TacticalBoard _board = BuildBoard(null, null);
+            EnemyPlanner.Plan(_board, BuildRequest(_board, _enemy, _intent, _mover.RemainingMovementPoints), m_plan);
+            _module.RecordTurn(!m_plan.CanAct);
             CardInstance _card = m_plan.CanAct ? _intent.Card : _intent.FallbackCardOrNull;
 
             if (m_plan.Path.Count > 1)
@@ -284,7 +356,7 @@ namespace Deckbuilder.Enemies
                 _enemy.TryGetModule(out EnemyIntentModule _module);
                 EnemyIntent _intent = _module.Intent;
 
-                if (_intent == null || _intent.LockedCellOrNull == null)
+                if (_intent == null || _intent.LockedCellOrNull == null || !_intent.Ability.CanAffect(_actor))
                     continue;
 
                 ZoneDefinition _zone = _intent.Card.EffectZone;
@@ -329,7 +401,7 @@ namespace Deckbuilder.Enemies
 
             m_rangeCells.Clear();
             m_outOfSightCoordinates.Clear();
-            EnemyPlanner.CollectThreatenedCells(_board, _enemyId, _movementPoints, _ability.Movement, _ability.Geometry, m_rangeCells, m_outOfSightCoordinates);
+            EnemyPlanner.CollectThreatenedCells(_board, _enemyId, _movementPoints, _ability.Movement, _intent.Geometry, m_rangeCells, m_outOfSightCoordinates);
 
             foreach (Vector2Int _coordinate in m_rangeCells)
                 AddThreatCell(Grid.GetCell(_coordinate));
@@ -437,7 +509,9 @@ namespace Deckbuilder.Enemies
 
         private string FormatIntentValue(Entity _enemy, EnemyIntent _intent, CardInstance _cardOrNull)
         {
-            if (_cardOrNull == null || _cardOrNull.Actions.Count == 0 || _cardOrNull.Actions[0] is not (DealDamageCardAction or GainBlockCardAction))
+            CardAction _valuedAction = _cardOrNull?.Actions.FirstOrDefault(_action => _action is DealDamageCardAction or GainBlockCardAction);
+
+            if (_valuedAction == null)
                 return string.Empty;
 
             bool _isFallback = _cardOrNull != _intent.Card;
@@ -448,7 +522,7 @@ namespace Deckbuilder.Enemies
             else if (_intent.TargetOrNull != null)
                 _targets.Add(_intent.TargetOrNull);
 
-            CardAmountPreview? _amount = _cardOrNull.Actions[0].PreviewFirstDescriptionValue(new CardTargets(_enemy, _targets, _targets), _cardOrNull.Type == CardType.Attack);
+            CardAmountPreview? _amount = _valuedAction.PreviewFirstDescriptionValue(new CardTargets(_enemy, _targets, _targets, m_plan.Path.Count - 1), _cardOrNull.Type == CardType.Attack);
             return _amount.HasValue ? _amount.Value.CurrentAmount.ToString(CultureInfo.InvariantCulture) : string.Empty;
         }
 
@@ -585,14 +659,14 @@ namespace Deckbuilder.Enemies
             m_entitiesById[_id] = _unit;
         }
 
-        private EnemyPlanRequest BuildRequest(Entity _enemy, EnemyIntent _intent, int _movementPoints)
+        private EnemyPlanRequest BuildRequest(TacticalBoard _board, Entity _enemy, EnemyIntent _intent, int _movementPoints)
         {
             EnemyAbility _ability = _intent.Ability;
             EnemyPlanRequest _request = new EnemyPlanRequest
             {
                 ActorId = GetId(_enemy),
                 MovementPoints = _movementPoints,
-                Geometry = _ability.Geometry,
+                Geometry = _intent.Geometry,
                 Movement = _ability.Movement,
                 RetreatsAfterActing = _ability.RetreatsAfterActing,
                 AvoidedCells = m_avoidedCells,
@@ -604,7 +678,15 @@ namespace Deckbuilder.Enemies
             {
                 _request.TargetMode = EnemyTargetMode.Self;
             }
-            else if (_ability.Target == EnemyAbilityTarget.MarkedCells)
+            else if (_ability.Target == EnemyAbilityTarget.ExitCell)
+            {
+                HashSet<Vector2Int> _closedCells = new HashSet<Vector2Int>(m_combatManager.Traps.Centers);
+                _closedCells.UnionWith(m_plannedTrapCells);
+                bool _hasExit = EnemyPlanner.TryChooseExitCell(_board, _request.TargetUnitId, MaxTrapDistance, _closedCells, out Vector2Int _exitCell);
+                _request.TargetMode = _hasExit ? EnemyTargetMode.LockedCell : EnemyTargetMode.ApproachUnitOnly;
+                _request.LockedCell = _exitCell;
+            }
+            else if (_ability.Target == EnemyAbilityTarget.MarkedCells || _ability.Target == EnemyAbilityTarget.ArenaOutskirts)
             {
                 if (_intent.LockedCellOrNull != null)
                 {
@@ -624,7 +706,7 @@ namespace Deckbuilder.Enemies
         {
             _enemy.TryGetModule(out EntityCombatMoverModule _mover);
             _enemy.TryGetModule(out EntityActionResourceModule _resources);
-            return _resources.GetMax(_mover.MovementResource);
+            return _mover.IsRooted ? 0 : _resources.GetMax(_mover.MovementResource);
         }
 
         private List<GridCell> ToCells(List<Vector2Int> _coordinates)

@@ -1,13 +1,16 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Deckbuilder.ActionResources;
 using Deckbuilder.Actions;
 using Deckbuilder.Cards;
+using Deckbuilder.Effects;
 using Deckbuilder.Enemies;
 using Deckbuilder.Grid;
 using Deckbuilder.Traps;
 using Sirenix.OdinInspector;
+using Stats;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -37,6 +40,11 @@ namespace Deckbuilder.Combat
         [SerializeField, Required] private CellHighlightStyle m_enemyOutOfSightStyle;
         [SerializeField, Required] private Trap m_trapPrefab;
         [SerializeField, Required] private CellHighlightStyle m_trapZoneStyle;
+        [SerializeField, Required] private CellHighlightStyle m_enemyTrapZoneStyle;
+        [SerializeField, Required] private CellHighlightStyle m_puddleStyle;
+        [SerializeField, Required, Tooltip("Played on the cell of a unit that hurts others by dying.")] private ParticleSystem m_deathReactionVFXPrefab;
+        [SerializeField, Min(0f)] private float m_deathReactionVFXLifetime = 3f;
+        [SerializeField, Min(0f)] private float m_deathReactionDelay = 0.35f;
         [SerializeField, Tooltip("Shows where each enemy will walk. Off by default, for a relic to turn on.")] private bool m_revealsEnemyMovement;
         [SerializeField, Min(0f)] private float m_combatStartDelay = 0.75f;
         [SerializeField, Min(0f)] private float m_turnTransitionDelay = 0.35f;
@@ -47,6 +55,8 @@ namespace Deckbuilder.Combat
         public CombatDeck Deck => m_deck;
         public TriggeredEffects TriggeredEffects { get; private set; }
         public CombatTraps Traps { get; private set; }
+        public CombatPuddles Puddles { get; private set; }
+        public float DeathReactionDelay => m_deathReactionDelay;
         public CombatDeckView DeckView => m_combatCanvas.DeckView;
         public IReadOnlyList<Entity> Enemies => m_enemies;
         public Entity Player => m_player;
@@ -95,10 +105,10 @@ namespace Deckbuilder.Combat
         {
             SceneManager.SetActiveScene(gameObject.scene);
             CameraManager.Instance.FocusOn(m_cameraFocusPoint);
-            StartCombat(GameFlow.Instance.Player, GameFlow.Instance.CombatEnemyPrefabs);
+            StartCombat(GameFlow.Instance.Player, GameFlow.Instance.CombatEnemies);
         }
 
-        private void StartCombat(Entity _player, IReadOnlyList<Entity> _enemyPrefabs)
+        private void StartCombat(Entity _player, IReadOnlyList<EnemySpawn> _enemiesToSpawn)
         {
             IsCombatRunning = true;
             TriggeredEffects = new TriggeredEffects(this);
@@ -106,13 +116,14 @@ namespace Deckbuilder.Combat
             EntityManager.Instance.onEntityUnregistered += Forget;
 
             m_grid.BuildIfNeeded();
-            Traps = new CombatTraps(this, m_trapPrefab, m_trapZoneStyle);
+            Traps = new CombatTraps(this, m_trapPrefab, m_trapZoneStyle, m_enemyTrapZoneStyle);
+            Puddles = new CombatPuddles(this, m_puddleStyle);
             m_hoveredCellHighlight = m_grid.CreateHighlightSource(m_hoveredCellStyle);
             m_enemyDirector = new EnemyDirector(this, m_enemyPathStyle, m_enemyThreatStyle, m_enemyTelegraphStyle, m_enemyMovementRangeStyle, m_enemyOutOfSightStyle, m_revealsEnemyMovement);
             m_turnCursor = Instantiate(m_turnCursorPrefab);
             m_turnCursor.SetCellSize(m_grid.CellSize);
 
-            SpawnEnemies(_enemyPrefabs);
+            SpawnEnemies(_enemiesToSpawn);
 
             m_combatCanvas = UIManager.Instance.GetCanvas<CombatCanvas>();
             m_combatCanvas.onEndTurnClicked += EndPlayerTurn;
@@ -160,6 +171,7 @@ namespace Deckbuilder.Combat
             m_deck.EndCombat();
             TriggeredEffects.Clear();
             Traps.Clear();
+            Puddles.Clear();
 
             onCombatEnded?.Invoke();
 
@@ -277,6 +289,7 @@ namespace Deckbuilder.Combat
 
             PlaceOnCell(m_player, m_placementCells[0]);
             FaceEnemiesTowardsPlayer();
+            FacePlayerTowardsClosestEnemy();
             SetActiveEntity(m_player);
         }
 
@@ -297,7 +310,9 @@ namespace Deckbuilder.Combat
 
             ShowHoveredCell(_hoveredCell);
             SetHoveredUnit(IsViewingPile ? null : GetHoveredUnit(_hoveredCell), DeckView.FocusedCard == null);
-            Traps.ShowTooltipOf(m_hoveredUnit == null && !IsViewingPile && DeckView.FocusedCard == null ? _hoveredCell : null);
+            GridCell _describedCell = m_hoveredUnit == null && !IsViewingPile && DeckView.FocusedCard == null ? _hoveredCell : null;
+            Traps.ShowTooltipOf(_describedCell);
+            Puddles.ShowTooltipOf(_describedCell != null && Traps.GetAt(_describedCell.Coordinate).Count == 0 ? _describedCell : null);
 
             if (Phase == CombatPhase.Placement && !IsViewingPile)
                 UpdatePlacement(_hoveredCell);
@@ -422,6 +437,7 @@ namespace Deckbuilder.Combat
                 this.LogWarning($"Cell {_cell.name} is already occupied by {_cell.Occupant.name}.");
 
             FaceEnemiesTowardsPlayer();
+            FacePlayerTowardsClosestEnemy();
         }
 
         private void LockPlacement()
@@ -468,6 +484,7 @@ namespace Deckbuilder.Combat
             yield return TriggerTurnEnd(_player);
             _player.OnTurnEnd();
             m_deck.EndTurn();
+            Puddles.PassTurn();
 
             m_combatCanvas.ShowTurnBanner(CombatPhase.EnemyTurn);
 
@@ -513,6 +530,13 @@ namespace Deckbuilder.Combat
         private IEnumerator TriggerTurnEnd(Entity _owner)
         {
             TriggeredEffects.QueueTurnEnd(_owner);
+
+            if (_owner == m_player)
+                TriggeredEffects.QueueCardsHeldAtTurnEnd(_owner, m_deck.Hand.Cards);
+
+            if (_owner != null && CardExecutor.GetEffectiveCell(_owner) != null)
+                Puddles.Soak(_owner, CardExecutor.GetEffectiveCell(_owner));
+
             yield return ResolveTriggeredEffects();
             TriggeredEffects.EndTurn(_owner);
         }
@@ -603,20 +627,44 @@ namespace Deckbuilder.Combat
             m_combatCanvas.DeckView.Bind(m_deck, m_player);
         }
 
-        private void SpawnEnemies(IReadOnlyList<Entity> _enemyPrefabs)
+        private void SpawnEnemies(IReadOnlyList<EnemySpawn> _enemiesToSpawn)
         {
             List<GridCell> _spawnCells = m_grid.GetFreeSpawnCells(CellType.EnemySpawn, true);
 
-            for (int _i = 0; _i < _enemyPrefabs.Count; _i++)
+            for (int _i = 0; _i < _enemiesToSpawn.Count; _i++)
             {
                 if (_i >= _spawnCells.Count)
                 {
-                    this.LogError($"The grid has {_spawnCells.Count} free {CellType.EnemySpawn} cells for {_enemyPrefabs.Count} enemies, the remaining ones are not spawned.");
+                    this.LogError($"The grid has {_spawnCells.Count} free {CellType.EnemySpawn} cells for {_enemiesToSpawn.Count} enemies, the remaining ones are not spawned.");
                     return;
                 }
 
-                m_enemies.Add(SpawnEntity(_enemyPrefabs[_i], _spawnCells[_i]));
+                Entity _enemy = SpawnEntity(_enemiesToSpawn[_i].prefab, _spawnCells[_i]);
+                SetLevel(_enemy, _enemiesToSpawn[_i].level);
+                m_enemies.Add(_enemy);
             }
+
+            foreach (Entity _enemy in m_enemies)
+            {
+                _enemy.TryGetModule(out EnemyIntentModule _intentModule);
+                _intentModule.ApplyPassives(this);
+            }
+        }
+
+        private static void SetLevel(Entity _enemy, int _level)
+        {
+            _enemy.TryGetModule(out EntityStatModule _stats);
+            _enemy.TryGetModule(out EntityHealthModule _health);
+            _enemy.TryGetModule(out EntityHUDModule _hud);
+
+            _stats.SetLevel(_level, GameConfig.Instance.gameSettings.encounters.GetStatMultiplier(_level));
+            _health.RefillToMaxHealth();
+            _hud.ShowLevel(_level);
+        }
+
+        public void PlayDeathReactionVFX(GridCell _cell)
+        {
+            Destroy(Instantiate(m_deathReactionVFXPrefab, _cell.transform.position + Vector3.up * 0.5f, m_deathReactionVFXPrefab.transform.rotation).gameObject, m_deathReactionVFXLifetime);
         }
 
         private void PlaceOnCell(Entity _entity, GridCell _cell)
@@ -637,6 +685,18 @@ namespace Deckbuilder.Combat
                 FaceTowardsPlayer(_enemy);
         }
 
+        private void FacePlayerTowardsClosestEnemy()
+        {
+            if (m_enemies.Count == 0)
+                return;
+
+            Vector3 _playerPosition = m_player.transform.position;
+            Entity _closestEnemy = m_enemies.OrderBy(_enemy => (_enemy.transform.position - _playerPosition).sqrMagnitude).First();
+
+            m_player.TryGetModule(out EntityCombatMoverModule _combatMover);
+            _combatMover.FaceTowards(_closestEnemy.transform.position);
+        }
+
         private void FaceTowardsPlayer(Entity _entity)
         {
             if (_entity.TryGetModule(out EntityCombatMoverModule _combatMover))
@@ -651,6 +711,10 @@ namespace Deckbuilder.Combat
 
         private void Forget(Entity _entity)
         {
+            bool _isDead = _entity.TryGetModule(out EntityHealthModule _health) && _health.IsDead;
+            GridCell _deathCell = CardExecutor.GetEffectiveCell(_entity);
+            List<EffectActivation> _deathActivations = _isDead ? TriggeredEffects.TakeDeathActivations(_entity) : new List<EffectActivation>();
+
             ReleaseCell(_entity);
 
             m_enemies.Remove(_entity);
@@ -664,8 +728,11 @@ namespace Deckbuilder.Combat
             TriggeredEffects.RemoveAllOwnedBy(_entity);
             Traps.RemoveAllOwnedBy(_entity);
 
-            if (_entity.TryGetModule(out EntityHealthModule _health) && _health.IsDead)
-                TriggeredEffects.QueueUnitDeath();
+            if (!_isDead)
+                return;
+
+            TriggeredEffects.QueueDeath(_deathActivations, _deathCell);
+            TriggeredEffects.QueueUnitDeath();
         }
     }
 }

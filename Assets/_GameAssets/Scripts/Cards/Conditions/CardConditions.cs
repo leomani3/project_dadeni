@@ -1,7 +1,9 @@
 using System;
 using System.Linq;
 using Deckbuilder.ActionResources;
+using Deckbuilder.Cards.Actions;
 using Deckbuilder.Effects;
+using Deckbuilder.Grid;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -74,6 +76,20 @@ namespace Deckbuilder.Cards.Conditions
         {
             _unit.Effects.TryGetValue(m_effect, out int _amount);
             return m_comparison.IsMet(_amount, m_amount);
+        }
+    }
+
+    [Serializable]
+    public class OpponentDistanceCondition : UnitCondition
+    {
+        [SerializeField, Min(1)] private int m_minDistance = 3;
+
+        public override string Clause => $"no opponent is within {m_minDistance - 1} cells";
+
+        public override bool IsMet(UnitOutcomePreview _unit)
+        {
+            _unit.Entity.TryGetModule(out EntityCombatMoverModule _mover);
+            return !_mover.Grid.Cells.Any(_cell => _cell.Occupant != null && EntityCardAction.AreOpponents(_unit.Entity, _cell.Occupant) && GridShapeUtility.ManhattanDistance(_unit.Coordinate, _cell.Coordinate) < m_minDistance);
         }
     }
 

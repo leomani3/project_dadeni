@@ -13,15 +13,19 @@ namespace Deckbuilder.Traps
         private readonly CombatManager m_combatManager;
         private readonly Trap m_prefab;
         private readonly CellHighlightStyle m_zoneStyle;
+        private readonly CellHighlightStyle m_enemyZoneStyle;
         private readonly TrapMap<Trap> m_map;
         private readonly List<Trap> m_unsprungTraps = new List<Trap>();
         private readonly List<Trap> m_hoveredTraps = new List<Trap>();
 
-        public CombatTraps(CombatManager _combatManager, Trap _prefab, CellHighlightStyle _zoneStyle)
+        public IEnumerable<Vector2Int> Centers => m_unsprungTraps.Select(_trap => _trap.Cell.Coordinate);
+
+        public CombatTraps(CombatManager _combatManager, Trap _prefab, CellHighlightStyle _zoneStyle, CellHighlightStyle _enemyZoneStyle)
         {
             m_combatManager = _combatManager;
             m_prefab = _prefab;
             m_zoneStyle = _zoneStyle;
+            m_enemyZoneStyle = _enemyZoneStyle;
             m_map = new TrapMap<Trap>(_combatManager.Grid);
         }
 
@@ -38,13 +42,23 @@ namespace Deckbuilder.Traps
 
             Trap _trap = Object.Instantiate(m_prefab, _context.TargetCell.transform.position, Quaternion.identity);
             List<GridCell> _coveredCells = m_map.Place(_trap, _context.TargetCell.Coordinate, _coordinates).Select(_coordinate => _grid.GetCell(_coordinate)).ToList();
-            _trap.Arm(_context, _actions, _coveredCells, _grid.CreateHighlightSource(m_zoneStyle));
+            _trap.Arm(_context, _actions, _coveredCells, _grid.CreateHighlightSource(Trap.BelongsToEnemies(_context.Caster) ? m_enemyZoneStyle : m_zoneStyle));
             m_unsprungTraps.Add(_trap);
         }
 
         public IReadOnlyList<Trap> GetAt(Vector2Int _coordinate)
         {
             return m_map.GetAt(_coordinate);
+        }
+
+        public IReadOnlyList<Trap> GetTriggeredBy(Entity _unit, Vector2Int _coordinate)
+        {
+            return m_map.GetAt(_coordinate).Where(_trap => _trap.IsTriggeredBy(_unit)).ToList();
+        }
+
+        public int CountOwnedBy(Entity _owner)
+        {
+            return m_unsprungTraps.Count(_trap => _trap.Owner == _owner);
         }
 
         public bool TryTrigger(Entity _unit, GridCell _cell)
@@ -54,7 +68,7 @@ namespace Deckbuilder.Traps
             if (_health.IsDead)
                 return false;
 
-            List<Trap> _traps = m_map.GetAt(_cell.Coordinate).ToList();
+            IReadOnlyList<Trap> _traps = GetTriggeredBy(_unit, _cell.Coordinate);
 
             foreach (Trap _trap in _traps)
             {

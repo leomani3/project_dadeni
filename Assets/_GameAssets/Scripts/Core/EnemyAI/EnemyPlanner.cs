@@ -106,6 +106,16 @@ namespace Deckbuilder.EnemyAI
             Reach _reach = ComputeReach(_board, _start, _request.MovementPoints);
             bool _hasReference = TryGetReference(_board, _request, out Vector2Int _reference);
 
+            if (_request.TargetMode == EnemyTargetMode.Self && _request.Movement == EnemyMovementRule.Approach && TryGetNearestOpponent(_board, _actor, out Vector2Int _opponent))
+            {
+                Vector2Int _closestCell = ChooseAdvanceCell(_board, _request, _reach, _opponent);
+                _plan.CanAct = true;
+                _plan.TargetCell = _closestCell;
+                BuildPath(_reach, _start, _closestCell, _plan.Path);
+                CollectHits(_board, _request, _closestCell, _plan);
+                return;
+            }
+
             Vector2Int? _bestCell = null;
             Vector2Int _bestTarget = default;
 
@@ -140,7 +150,7 @@ namespace Deckbuilder.EnemyAI
             Vector2Int _fallbackCell = _start;
 
             if (_hasReference && _request.Movement != EnemyMovementRule.Stay)
-                _fallbackCell = ChooseFallbackCell(_board, _request, _reach, _reference);
+                _fallbackCell = ChooseAdvanceCell(_board, _request, _reach, _reference);
 
             BuildPath(_reach, _start, _fallbackCell, _plan.Path);
             _plan.TargetCell = _fallbackCell;
@@ -201,12 +211,31 @@ namespace Deckbuilder.EnemyAI
             }
         }
 
-        public static void ApplyToBoard(TacticalBoard _board, int _actorId, EnemyPlan _plan)
+        public static int ChoosePatternIndex(IReadOnlyList<bool> _isSelfAbility, int _nextIndex, bool _fellBackLastTurn)
         {
-            _board.MoveUnit(_actorId, _plan.EndCell);
+            int _count = _isSelfAbility.Count;
+
+            if (_fellBackLastTurn)
+            {
+                for (int _offset = 0; _offset < _count; _offset++)
+                {
+                    int _index = (_nextIndex + _offset) % _count;
+
+                    if (!_isSelfAbility[_index])
+                        return _index;
+                }
+            }
+
+            return _nextIndex % _count;
         }
 
-        public static bool TryChooseLockedCell(TacticalBoard _board, int _actorId, AbilityGeometry _geometry, int _targetUnitId, out Vector2Int _lockedCell)
+        public static void ApplyToBoard(TacticalBoard _board, int _actorId, EnemyPlan _plan)
+        {
+            if (!_board.TryGetUnitAt(_plan.EndCell, out BoardUnit _occupant))
+                _board.MoveUnit(_actorId, _plan.EndCell);
+        }
+
+        public static bool TryChooseLockedCell(TacticalBoard _board, int _actorId, AbilityGeometry _geometry, int _targetUnitId, out Vector2Int _lockedCell, ICollection<Vector2Int> _claimedCells = null)
         {
             _lockedCell = default;
 
@@ -216,23 +245,30 @@ namespace Deckbuilder.EnemyAI
             BoardUnit _actor = _board.GetUnit(_actorId);
             Vector2Int _target = _board.GetUnit(_targetUnitId).Coordinate;
             bool _found = false;
+            Vector2Int _bestCell = default;
+            int _bestClaimed = 0;
             int _bestMisses = 0;
             int _bestAlliesHit = 0;
             int _bestDistance = 0;
+            int _bestSafety = 0;
 
             foreach (Vector2Int _candidate in _geometry.GetTargetCells(_actor.Coordinate))
             {
-                if (!_board.Contains(_candidate))
+                if (!_board.Contains(_candidate) || _board.IsObstacle(_candidate))
                     continue;
 
                 if (_geometry.RequiresLineOfSight && !GridLineOfSight.HasLineOfSight(_board, _actor.Coordinate, _candidate, out Vector2Int _blocking))
                     continue;
 
+                int _claimed = 0;
                 int _misses = 1;
                 int _alliesHit = 0;
 
                 foreach (Vector2Int _cell in _geometry.GetEffectCells(_candidate))
                 {
+                    if (_claimedCells != null && _claimedCells.Contains(_cell))
+                        _claimed++;
+
                     if (_cell == _target)
                         _misses = 0;
 
@@ -241,23 +277,160 @@ namespace Deckbuilder.EnemyAI
                 }
 
                 int _distance = GridShapeUtility.ManhattanDistance(_candidate, _target);
-                bool _isBetter = !_found
-                    || _misses < _bestMisses
-                    || (_misses == _bestMisses && _alliesHit < _bestAlliesHit)
-                    || (_misses == _bestMisses && _alliesHit == _bestAlliesHit && _distance < _bestDistance)
-                    || (_misses == _bestMisses && _alliesHit == _bestAlliesHit && _distance == _bestDistance && CompareCells(_candidate, _lockedCell) < 0);
+                int _safety = _claimedCells != null ? GetDistanceToNearestAlly(_board, _actor, _candidate) : 0;
 
-                if (!_isBetter)
+                if (_found && !IsBetterLockedCell())
                     continue;
 
                 _found = true;
                 _lockedCell = _candidate;
+                _bestClaimed = _claimed;
                 _bestMisses = _misses;
                 _bestAlliesHit = _alliesHit;
                 _bestDistance = _distance;
+                _bestSafety = _safety;
+                _bestCell = _candidate;
+
+                bool IsBetterLockedCell()
+                {
+                    if (_claimed != _bestClaimed)
+                        return _claimed < _bestClaimed;
+
+                    if (_misses != _bestMisses)
+                        return _misses < _bestMisses;
+
+                    if (_alliesHit != _bestAlliesHit)
+                        return _alliesHit < _bestAlliesHit;
+
+                    if (_distance != _bestDistance)
+                        return _distance < _bestDistance;
+
+                    if (_safety != _bestSafety)
+                        return _safety > _bestSafety;
+
+                    return CompareCells(_candidate, _bestCell) < 0;
+                }
             }
 
             return _found;
+        }
+
+        public static bool TryChooseExitCell(TacticalBoard _board, int _targetUnitId, int _maxDistance, ICollection<Vector2Int> _closedCells, out Vector2Int _exitCell)
+        {
+            _exitCell = default;
+
+            if (!_board.HasUnit(_targetUnitId))
+                return false;
+
+            BoardUnit _target = _board.GetUnit(_targetUnitId);
+            Dictionary<Vector2Int, int> _stepsToEdge = ComputeStepsToEdge(_board);
+            Dictionary<Vector2Int, int> _travel = ComputeTravelDistances(_board, _target.Coordinate);
+            bool _found = false;
+            (int Travel, int ToEdge, int Safety) _best = default;
+
+            foreach (KeyValuePair<Vector2Int, int> _reached in _travel)
+            {
+                Vector2Int _cell = _reached.Key;
+
+                if (_reached.Value == 0 || _reached.Value > _maxDistance || _closedCells.Contains(_cell) || _board.TryGetUnitAt(_cell, out BoardUnit _occupant))
+                    continue;
+
+                (int Travel, int ToEdge, int Safety) _candidate = (_reached.Value, _stepsToEdge[_cell], -GetDistanceToNearestOpponent(_board, _target, _cell));
+                int _comparison = _candidate.CompareTo(_best);
+
+                if (_found && (_comparison > 0 || (_comparison == 0 && CompareCells(_cell, _exitCell) >= 0)))
+                    continue;
+
+                _found = true;
+                _best = _candidate;
+                _exitCell = _cell;
+            }
+
+            return _found;
+        }
+
+        public static Vector2Int FindCenter(TacticalBoard _board)
+        {
+            Vector2 _sum = Vector2.zero;
+            int _count = 0;
+
+            foreach (Vector2Int _cell in _board.Cells)
+            {
+                _sum += _cell;
+                _count++;
+            }
+
+            Vector2 _middle = _sum / _count;
+            Vector2Int? _center = null;
+            float _bestDistance = 0f;
+
+            foreach (Vector2Int _cell in _board.Cells)
+            {
+                float _distance = (_cell - _middle).sqrMagnitude;
+
+                if (_center.HasValue && (_distance > _bestDistance || (_distance == _bestDistance && CompareCells(_cell, _center.Value) >= 0)))
+                    continue;
+
+                _center = _cell;
+                _bestDistance = _distance;
+            }
+
+            return _center.Value;
+        }
+
+        public static int GetRingRadius(int _startRadius, int _smallestRadius, int _previousUses)
+        {
+            return Mathf.Max(_smallestRadius, _startRadius - _previousUses);
+        }
+
+        private static Dictionary<Vector2Int, int> ComputeStepsToEdge(TacticalBoard _board)
+        {
+            Dictionary<Vector2Int, int> _steps = new Dictionary<Vector2Int, int>();
+            Queue<Vector2Int> _frontier = new Queue<Vector2Int>();
+
+            foreach (Vector2Int _cell in _board.Cells)
+            {
+                foreach (GridDirection _direction in GridDirectionUtility.Orthogonal)
+                {
+                    if (_board.Contains(_cell + GridDirectionUtility.GetOffset(_direction)))
+                        continue;
+
+                    _steps[_cell] = 0;
+                    _frontier.Enqueue(_cell);
+                    break;
+                }
+            }
+
+            while (_frontier.Count > 0)
+            {
+                Vector2Int _current = _frontier.Dequeue();
+
+                foreach (GridDirection _direction in GridDirectionUtility.Orthogonal)
+                {
+                    Vector2Int _neighbor = _current + GridDirectionUtility.GetOffset(_direction);
+
+                    if (!_board.Contains(_neighbor) || _steps.ContainsKey(_neighbor))
+                        continue;
+
+                    _steps[_neighbor] = _steps[_current] + 1;
+                    _frontier.Enqueue(_neighbor);
+                }
+            }
+
+            return _steps;
+        }
+
+        private static int GetDistanceToNearestAlly(TacticalBoard _board, BoardUnit _actor, Vector2Int _cell)
+        {
+            int _nearest = Unreachable;
+
+            foreach (BoardUnit _unit in _board.Units)
+            {
+                if (_unit.Team == _actor.Team)
+                    _nearest = Mathf.Min(_nearest, GridShapeUtility.ManhattanDistance(_cell, _unit.Coordinate));
+            }
+
+            return _nearest;
         }
 
         private static bool TryGetReference(TacticalBoard _board, EnemyPlanRequest _request, out Vector2Int _reference)
@@ -367,10 +540,10 @@ namespace Deckbuilder.EnemyAI
             return CompareCells(_cell, _best) < 0;
         }
 
-        private static Vector2Int ChooseFallbackCell(TacticalBoard _board, EnemyPlanRequest _request, Reach _reach, Vector2Int _reference)
+        private static Vector2Int ChooseAdvanceCell(TacticalBoard _board, EnemyPlanRequest _request, Reach _reach, Vector2Int _reference)
         {
             Dictionary<Vector2Int, int> _travel = ComputeTravelDistances(_board, _reference);
-            int _reachRadius = _request.Geometry.TargetReach;
+            int _reachRadius = _request.Movement == EnemyMovementRule.Approach ? 0 : _request.Geometry.TargetReach;
             Vector2Int _best = default;
             int _bestGap = 0;
             int _bestSteps = 0;
@@ -475,6 +648,28 @@ namespace Deckbuilder.EnemyAI
                 if (_board.TryGetUnitAt(_cell, out BoardUnit _unit) && _unit.Id != _request.ActorId)
                     _plan.HitUnitIds.Add(_unit.Id);
             }
+        }
+
+        private static bool TryGetNearestOpponent(TacticalBoard _board, BoardUnit _actor, out Vector2Int _nearest)
+        {
+            _nearest = default;
+            int _nearestDistance = Unreachable;
+
+            foreach (BoardUnit _unit in _board.Units)
+            {
+                if (_unit.Team == _actor.Team)
+                    continue;
+
+                int _distance = GridShapeUtility.ManhattanDistance(_actor.Coordinate, _unit.Coordinate);
+
+                if (_distance > _nearestDistance || (_distance == _nearestDistance && CompareCells(_unit.Coordinate, _nearest) >= 0))
+                    continue;
+
+                _nearest = _unit.Coordinate;
+                _nearestDistance = _distance;
+            }
+
+            return _nearestDistance != Unreachable;
         }
 
         private static int GetDistanceToNearestOpponent(TacticalBoard _board, BoardUnit _actor, Vector2Int _cell)

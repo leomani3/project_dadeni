@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1349c8bde035ad897f9aa6b8a03e5964, type: 3}
+  m_Name: Bloating
+  m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Effects.EffectConfig
+  m_id: status.bloating
+  m_displayName: Bloating
+  m_otherSpellings: []
+  m_icon: {fileID: 21300000, guid: 51a2093b00a88fa428e3b0f28ce24403, type: 3}
+  m_isDebuff: 0
+  m_usesAmount: 1
+  m_isSpelledOut: 0
+  m_behaviours:
+  - rid: 7000146760682775850
+  - rid: 7000135936431919081
+  - rid: 7000242085182185494
+  m_description: "Gains 1 Bloating each turn. When it dies, it explodes: every unit around it takes damage and gains Poison for each stack."
+  m_generalDescription: "Gains 1 Bloating each turn. When it dies, it explodes: every unit around it takes damage and gains Poison for each stack."
+  references:
+    version: 2
+    RefIds:
+    - rid: 7000146760682775850
+      type: {class: ReactToEventBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_trigger: 1
+        m_playedCardFilter: 0
+        m_steps:
+        - action:
+            rid: 7000204441514201450
+          scalesWithAmount: 0
+    - rid: 7000204441514201450
+      type: {class: ApplyEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 1
+        m_targetTeams: 2
+        m_effect: {fileID: 11400000, guid: 73882719f172307f0c31061146e34107, type: 2}
+        m_amount: 1
+        m_delayInTurns: 0
+        m_duration: 0
+        m_turnCount: 1
+        m_maxActivations: 0
+        m_staysOnTargetCell: 0
+    - rid: 7000135936431919081
+      type: {class: ReactToEventBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_trigger: 4
+        m_playedCardFilter: 0
+        m_steps:
+        - action:
+            rid: 7000144191637822625
+          scalesWithAmount: 1
+        - action:
+            rid: 7000209466977762496
+          scalesWithAmount: 1
+    - rid: 7000144191637822625
+      type: {class: DealDamageCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 0
+        m_targetTeams: 3
+        m_damage: 2
+    - rid: 7000209466977762496
+      type: {class: ApplyEffectCardAction, ns: Deckbuilder.Cards.Actions, asm: Assembly-CSharp}
+      data:
+        m_targets: 0
+        m_targetTeams: 3
+        m_effect: {fileID: 11400000, guid: 105e73f71ad64b4aafcb6dce5732689a, type: 2}
+        m_amount: 1
+        m_delayInTurns: 0
+        m_duration: 0
+        m_turnCount: 1
+        m_maxActivations: 0
+        m_staysOnTargetCell: 0
+    - rid: 7000242085182185494
+      type: {class: GrowBodyBehaviour, ns: Deckbuilder.Effects, asm: Assembly-CSharp}
+      data:
+        m_scalePerAmount: 0.07

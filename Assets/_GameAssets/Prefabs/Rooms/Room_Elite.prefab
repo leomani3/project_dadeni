@@ -1,5 +1,54 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2498628636723203332
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1590565130752997492}
+  - component: {fileID: 7999162874857272777}
+  m_Layer: 0
+  m_Name: EntityGroup
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1590565130752997492
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2498628636723203332}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2165005529875281214}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7999162874857272777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2498628636723203332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54a4957421b4d4b46bfee76de40416e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EntityGroup
+  _enemyFamilies:
+  - {fileID: 11400000, guid: 2271e647db71afd4393852d344e2fd48, type: 2}
+  - {fileID: 11400000, guid: 05c870dcbfc88ef4cbcfbdaf47174380, type: 2}
+  _spawnRadius: 3
+  _minDistanceBetweenEntities: 1.5
 --- !u!1001 &5748198332145355598
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16,6 +65,14 @@ PrefabInstance:
       propertyPath: _roomType
       value: 5
       objectReference: {fileID: 0}
+    - target: {fileID: 5495386804820778012, guid: a834c71019e87a746953cb7e4a104c9c, type: 3}
+      propertyPath: _entityGroups.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5495386804820778012, guid: a834c71019e87a746953cb7e4a104c9c, type: 3}
+      propertyPath: '_entityGroups.Array.data[0]'
+      value: 
+      objectReference: {fileID: 7999162874857272777}
     - target: {fileID: 5894674124591906416, guid: a834c71019e87a746953cb7e4a104c9c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -58,6 +115,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 5894674124591906416, guid: a834c71019e87a746953cb7e4a104c9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1590565130752997492}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a834c71019e87a746953cb7e4a104c9c, type: 3}
+--- !u!4 &2165005529875281214 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5894674124591906416, guid: a834c71019e87a746953cb7e4a104c9c, type: 3}
+  m_PrefabInstance: {fileID: 5748198332145355598}
+  m_PrefabAsset: {fileID: 0}

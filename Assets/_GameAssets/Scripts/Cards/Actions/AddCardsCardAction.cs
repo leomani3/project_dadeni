@@ -13,6 +13,7 @@ namespace Deckbuilder.Cards.Actions
         [SerializeField, Min(1)] private int m_count = 1;
         [SerializeField] private CardDestination m_destination = CardDestination.Hand;
 
+        public CardConfig Card => m_card;
         public override bool TargetsCaster => true;
         public override object[] DescriptionValues => new object[] { m_count, new CardInstance(m_card, m_isUpgraded).AccentedName };
 

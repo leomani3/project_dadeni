@@ -859,7 +859,7 @@ namespace Deckbuilder.EditorTools
             for (int i = 0; i < GetList(_listPath).arraySize; i++)
                 BuildActionBlock(_nested, _listPath, i, i < _comparedCount ? ElementPath(_comparedListPathOrNull, i) : null, _comparedListPathOrNull != null && i >= _comparedCount);
 
-            AddAddButton(_nested, _listPath, GetAction(_listPath.Substring(0, _listPath.LastIndexOf('.'))) is PlaceTrapCardAction ? "+ Add action to this trap" : "+ Add action to this condition");
+            AddAddButton(_nested, _listPath, GetAction(_listPath.Substring(0, _listPath.LastIndexOf('.'))) is ConditionalCardAction ? "+ Add action to this condition" : "+ Add nested action");
         }
 
         private VisualElement BuildField(SerializedProperty _property)

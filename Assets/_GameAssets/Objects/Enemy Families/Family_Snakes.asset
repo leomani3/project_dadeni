@@ -12,7 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1c6fd0a985a7c8488de65f444abfe7e, type: 3}
   m_Name: Family_Snakes
   m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Enemies.EnemyFamily
-  m_enemyPrefabs:
-  - {fileID: 845353323258429797, guid: 2c80ce9f5d49a5149818e3516ddc9071, type: 3}
-  - {fileID: 4910194197765102098, guid: c3e3b9ddc2a32e14985496bd1de0c75e, type: 3}
-  - {fileID: 4999255635189913541, guid: 372e43de07045a44c9abace47e420de4, type: 3}
+  m_members:
+  - prefab: {fileID: 7133117098331467569, guid: c25a6b29c8250994cb56b3c234c87466, type: 3}
+    rank: 0
+  - prefab: {fileID: 1279756719177462609, guid: dae657a92251a6744925db1692102c05, type: 3}
+    rank: 0
+  - prefab: {fileID: 5720072226357858449, guid: 645e848d0e0480144b4fd8338af481f8, type: 3}
+    rank: 1
+  - prefab: {fileID: 5352792440680066445, guid: 4f3983ab86f059e4f835c7d98ab3f814, type: 3}
+    rank: 1
+  - prefab: {fileID: 5827866918704898250, guid: f4bc1c2bfc2f97d4c9d7620d958e5bad, type: 3}
+    rank: 2
+  - prefab: {fileID: 5883541160629796970, guid: 267b03a462ed97141a34f7b07b39305e, type: 3}
+    rank: 3

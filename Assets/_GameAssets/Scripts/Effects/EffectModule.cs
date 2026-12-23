@@ -20,6 +20,10 @@ namespace Deckbuilder.Effects
         private readonly Dictionary<EffectConfig, int> m_activeAmounts = new Dictionary<EffectConfig, int>();
         private readonly HashSet<EffectConfig> m_skippingNextLoss = new HashSet<EffectConfig>();
 
+        public bool IsRooted => m_activeAmounts.Keys.Any(_effect => _effect.PreventsMovement);
+        public float BodyScale => 1f + m_activeAmounts.Sum(_active => _active.Key.BodyScalePerAmount * _active.Value);
+        public IEnumerable<EffectConfig> PreservedOpponentsEffects => m_activeAmounts.Keys.SelectMany(_effect => _effect.PreservedOpponentsEffects);
+
         public override void Cleanup()
         {
             base.Cleanup();
@@ -75,7 +79,7 @@ namespace Deckbuilder.Effects
         {
             EffectApplication _application = new EffectApplication(_context, Owner, _effect, _amount, _schedule, _staysOnTargetCell);
 
-            if (_application.HasStarted && TryNegate(_application))
+            if (_application.HasStarted && (IsAlreadyRunning(_effect) || TryNegate(_application)))
                 return;
 
             m_applications.Add(_application);
@@ -84,6 +88,23 @@ namespace Deckbuilder.Effects
             if (_application.HasStarted)
                 HandleStarted(_application);
 
+            RemoveExpiredAndRefresh();
+        }
+
+        public int GetAmount(EffectConfig _effect)
+        {
+            m_activeAmounts.TryGetValue(_effect, out int _amount);
+            return _amount;
+        }
+
+        public ZoneDefinition GetEffectZone(EffectConfig _effect)
+        {
+            return m_applications.First(_application => _application.Effect == _effect && _application.HasStarted).EffectZone;
+        }
+
+        public void Remove(EffectConfig _effect)
+        {
+            m_applications.RemoveAll(_application => _application.Effect == _effect && _application.HasStarted);
             RemoveExpiredAndRefresh();
         }
 
@@ -106,22 +127,22 @@ namespace Deckbuilder.Effects
             RemoveExpiredAndRefresh();
         }
 
-        public void CompleteTurnStart()
+        public void CompleteTurnStart(ICollection<EffectConfig> _preservedEffects)
         {
             foreach (EffectApplication _application in m_applications)
                 _application.Subscription.CompleteOwnerTurnStart();
 
-            LoseAmounts(AmountLossTiming.OwnerTurnStart);
+            LoseAmounts(AmountLossTiming.OwnerTurnStart, _preservedEffects);
             RemoveExpiredAndRefresh();
         }
 
-        public void EndTurn()
+        public void EndTurn(ICollection<EffectConfig> _preservedEffects)
         {
             foreach (EffectApplication _application in m_applications)
                 _application.Subscription.EndOwnerTurn();
 
-            LoseAmounts(AmountLossTiming.OwnerTurnEnd);
-            LoseAmounts(AmountLossTiming.OwnerTurnEndIncludingCurrent);
+            LoseAmounts(AmountLossTiming.OwnerTurnEnd, _preservedEffects);
+            LoseAmounts(AmountLossTiming.OwnerTurnEndIncludingCurrent, _preservedEffects);
             RemoveExpiredAndRefresh();
         }
 
@@ -210,10 +231,18 @@ namespace Deckbuilder.Effects
                 OnEffectApplied?.Invoke(_application.Effect, _application.Amount);
         }
 
-        private void LoseAmounts(AmountLossTiming _timing)
+        private bool IsAlreadyRunning(EffectConfig _effect)
+        {
+            return !_effect.UsesAmount && _effect.LosesAmount && m_activeAmounts.ContainsKey(_effect);
+        }
+
+        private void LoseAmounts(AmountLossTiming _timing, ICollection<EffectConfig> _preservedEffects)
         {
             foreach (EffectConfig _effect in GetStartedEffects())
             {
+                if (_preservedEffects.Contains(_effect))
+                    continue;
+
                 if (_effect.LosesAmountAt(_timing) && !m_skippingNextLoss.Remove(_effect))
                     LoseOne(_effect);
             }

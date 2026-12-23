@@ -19,6 +19,9 @@ namespace Deckbuilder.Cards
                 case CardTrigger.UnitDeath:
                     return GetEventPrefix(_schedule, "when", "a unit dies") + ", ";
 
+                case CardTrigger.OwnerDeath:
+                    return GetEventPrefix(_schedule, "when", "this unit dies") + ", ";
+
                 case CardTrigger.OwnerPlaysCard:
                     return GetEventPrefix(_schedule, "whenever", "you play " + GetPlayedCardName(_schedule.PlayedCardFilter)) + ", ";
 

@@ -112,4 +112,25 @@ namespace Deckbuilder.Effects
     public class NegateDebuffsBehaviour : EffectBehaviour
     {
     }
+
+    [Serializable]
+    public class PreventMovementBehaviour : EffectBehaviour
+    {
+    }
+
+    [Serializable]
+    public class PreserveOpponentsEffectBehaviour : EffectBehaviour
+    {
+        [SerializeField, Tooltip("While a living unit has this behaviour, its opponents stop losing this effect each turn.")] private EffectConfig m_effect;
+
+        public EffectConfig Effect => m_effect;
+    }
+
+    [Serializable]
+    public class GrowBodyBehaviour : EffectBehaviour
+    {
+        [SerializeField, Tooltip("Added to the size of the model for each point of the effect's amount.")] private float m_scalePerAmount = 0.08f;
+
+        public float ScalePerAmount => m_scalePerAmount;
+    }
 }

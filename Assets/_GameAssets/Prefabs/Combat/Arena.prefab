@@ -100,6 +100,11 @@ MonoBehaviour:
   m_enemyOutOfSightStyle: {fileID: 0}
   m_trapPrefab: {fileID: 3589405729443345310, guid: 2e311401867150d42ba5984606ae17b2, type: 3}
   m_trapZoneStyle: {fileID: 11400000, guid: 5cc7c15e3e2c9ab48a1cef094e22535a, type: 2}
+  m_enemyTrapZoneStyle: {fileID: 11400000, guid: a95d4c927a423d8fd00276c974923299, type: 2}
+  m_puddleStyle: {fileID: 11400000, guid: a9fe7b54e2b1006c3e4cc856baa5a4b7, type: 2}
+  m_deathReactionVFXPrefab: {fileID: 2868928326373817619, guid: b4920b7e3a4cd754d8c99b537a3c5e3e, type: 3}
+  m_deathReactionVFXLifetime: 3
+  m_deathReactionDelay: 0.35
   m_revealsEnemyMovement: 0
   m_combatStartDelay: 0.75
   m_turnTransitionDelay: 0.35

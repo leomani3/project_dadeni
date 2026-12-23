@@ -13,6 +13,18 @@ public enum EntityType
     Gloom      = 1 << 6,
     Wraith     = 1 << 7,
     SnakeNaga  = 1 << 8,
+    Tracker        = 1 << 9,
+    Prowler        = 1 << 10,
+    Harpooner      = 1 << 11,
+    Trapper        = 1 << 12,
+    Huntsman       = 1 << 13,
+    MasterHuntsman = 1 << 14,
+    Spitter        = 1 << 15,
+    Crawler        = 1 << 16,
+    Plaguebearer   = 1 << 17,
+    Bloated        = 1 << 18,
+    Alchemist      = 1 << 19,
+    PutridMother   = 1 << 20,
 }
 
 public static class EntityTypeExtensions

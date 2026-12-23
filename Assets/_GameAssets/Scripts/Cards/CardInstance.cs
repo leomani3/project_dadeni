@@ -23,7 +23,9 @@ namespace Deckbuilder.Cards
         public bool Exhausts => Rules.GetExhausts(IsUpgraded);
         public ZoneDefinition TargetZone => Rules.GetTargetZone(IsUpgraded);
         public bool RequiresLineOfSight => Rules.GetRequiresLineOfSight(IsUpgraded);
-        public ZoneDefinition EffectZone => Rules.GetEffectZone(IsUpgraded);
+        public ZoneDefinition EffectZoneOverrideOrNull { get; set; }
+        public ZoneDefinition EffectZone => EffectZoneOverrideOrNull ?? Rules.GetEffectZone(IsUpgraded);
+        public bool IsUnplayable => Rules.IsUnplayable;
         public IReadOnlyList<CardAction> Actions => Rules.GetActions(IsUpgraded);
 
         public CardInstance(PlayableConfig _rules, bool _isUpgraded)

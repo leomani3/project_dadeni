@@ -65,6 +65,18 @@ namespace Deckbuilder.EnemyAI
             m_unitsById[_id] = _unit.MovedTo(_coordinate);
         }
 
+        public void MoveUnits(IReadOnlyDictionary<int, Vector2Int> _destinations)
+        {
+            foreach (int _id in _destinations.Keys)
+                m_unitIdByCell.Remove(m_unitsById[_id].Coordinate);
+
+            foreach (KeyValuePair<int, Vector2Int> _destination in _destinations)
+            {
+                m_unitIdByCell.Add(_destination.Value, _destination.Key);
+                m_unitsById[_destination.Key] = m_unitsById[_destination.Key].MovedTo(_destination.Value);
+            }
+        }
+
         public void RemoveUnit(int _id)
         {
             if (!m_unitsById.TryGetValue(_id, out BoardUnit _unit))

@@ -17,12 +17,12 @@ namespace Deckbuilder.Cards.Actions
 
         protected override float? AmountBeforeStatusEffects => m_block;
 
-        protected override float ModifyAmountByStatusEffects(Entity _caster, Entity _targetOrNull, bool _isAttack)
+        protected override float ModifyAmountByStatusEffects(CardTargets _targets, Entity _targetOrNull, bool _isAttack)
         {
             if (m_block <= 0f)
                 return m_block;
 
-            Entity _receiver = _targetOrNull != null ? _targetOrNull : _caster;
+            Entity _receiver = _targetOrNull != null ? _targetOrNull : _targets.Caster;
             _receiver.TryGetModule(out EffectModule _targetStatusEffects);
             return _targetStatusEffects.ModifyBlockGained(m_block);
         }

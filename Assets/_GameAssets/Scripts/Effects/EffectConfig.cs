@@ -37,6 +37,10 @@ namespace Deckbuilder.Effects
         public bool LosesAmount => m_behaviours.OfType<LoseAmountBehaviour>().Any();
         public bool NegatesDebuffs => m_behaviours.OfType<NegateDebuffsBehaviour>().Any();
 
+        public bool PreventsMovement => m_behaviours.OfType<PreventMovementBehaviour>().Any();
+        public IEnumerable<EffectConfig> PreservedOpponentsEffects => m_behaviours.OfType<PreserveOpponentsEffectBehaviour>().Select(_behaviour => _behaviour.Effect);
+        public float BodyScalePerAmount => m_behaviours.OfType<GrowBodyBehaviour>().Sum(_behaviour => _behaviour.ScalePerAmount);
+
         private float FirstChangedValue => Mathf.Abs(m_behaviours.OfType<ModifyNumberBehaviour>().FirstOrDefault()?.Value ?? 1f);
 
         public bool LosesAmountAt(AmountLossTiming _timing)

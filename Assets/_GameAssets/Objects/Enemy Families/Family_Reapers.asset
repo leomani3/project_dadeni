@@ -12,7 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1c6fd0a985a7c8488de65f444abfe7e, type: 3}
   m_Name: Family_Reapers
   m_EditorClassIdentifier: Assembly-CSharp::Deckbuilder.Enemies.EnemyFamily
-  m_enemyPrefabs:
-  - {fileID: 7481374591949930612, guid: d8271653609e46742bf793cc703b0971, type: 3}
-  - {fileID: 4999255635189913541, guid: ae4b2fc154e176c40838e98ef768e978, type: 3}
-  - {fileID: 4999255635189913541, guid: 204c071a50ae5aa40b35659310f6b59d, type: 3}
+  m_members:
+  - prefab: {fileID: 8697822344365071493, guid: 899f2077ae4d6ea4a9404e320f0461c4, type: 3}
+    rank: 0
+  - prefab: {fileID: 8566960203216246838, guid: 815babba0bbac0e48bce60a2a943eec5, type: 3}
+    rank: 0
+  - prefab: {fileID: 5343368781000570511, guid: 793a250c7a6f0354987aab009d9dce5b, type: 3}
+    rank: 1
+  - prefab: {fileID: 1955822491680193245, guid: d597353e1900a574dbb98e8b0ce274c1, type: 3}
+    rank: 1
+  - prefab: {fileID: 1286029836560853175, guid: b54b1806ad4260341a42248d1a16e0e4, type: 3}
+    rank: 2
+  - prefab: {fileID: 43029705263951705, guid: 471ccadd872a53843b8ba14b00f53177, type: 3}
+    rank: 3
